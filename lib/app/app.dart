@@ -1,0 +1,86 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../features/settings/presentation/lock_screen.dart';
+import 'app_coordinator.dart';
+import 'app_lock.dart';
+import 'localization/generated/app_localizations.dart';
+import 'providers.dart';
+import 'router.dart';
+import 'theme/app_theme.dart';
+
+class App extends ConsumerStatefulWidget {
+  const App({super.key});
+
+  @override
+  ConsumerState<App> createState() => _AppState();
+}
+
+class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
+  StreamSubscription<DateTime>? _taps;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(appCoordinatorProvider).start();
+      final reminders = ref.read(reminderServiceProvider);
+      final router = ref.read(routerProvider);
+      _taps = reminders.taps.listen((day) => router.go('/reports?day=${_key(day)}'));
+      final launch = reminders.launchDay;
+      if (launch != null) router.go('/reports?day=${_key(launch)}');
+    });
+  }
+
+  static int _key(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_taps?.cancel());
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final lock = ref.read(lockStateProvider.notifier);
+    switch (state) {
+      case AppLifecycleState.paused:
+        lock.onPaused();
+      case AppLifecycleState.resumed:
+        unawaited(lock.onResumed());
+        ref.read(appCoordinatorProvider).onResume();
+      default:
+        break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final language = ref.watch(settingsProvider.select((s) => s.value?.preferredLanguage)) ?? 'en';
+    final router = ref.watch(routerProvider);
+
+    return MaterialApp.router(
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      routerConfig: router,
+      locale: Locale(language),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      builder: (context, child) => AppLockGate(
+        lockScreen: const LockScreen(),
+        child: child ?? const SizedBox.shrink(),
+      ),
+    );
+  }
+}

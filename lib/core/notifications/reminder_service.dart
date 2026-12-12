@@ -1,0 +1,160 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+
+import '../../app/localization/generated/app_localizations.dart';
+import '../../features/reports/domain/report_models.dart';
+import '../database/app_database.dart';
+import '../utils/date_ranges.dart';
+import 'reminder_content.dart';
+
+/// Schedules the daily evening summary.
+///
+/// Android cannot run our code at 8 PM without a background service, so
+/// instead every time the data changes the summary for each of the next
+/// [daysAhead] days is computed from the local database and scheduled as one
+/// notification per day. Each day has a fixed ID (yyyymmdd), so rescheduling
+/// replaces rather than duplicates. The plugin's boot receiver restores the
+/// schedule after the phone restarts.
+class ReminderService {
+  ReminderService({FlutterLocalNotificationsPlugin? plugin})
+    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+
+  final FlutterLocalNotificationsPlugin _plugin;
+  final _taps = StreamController<DateTime>.broadcast();
+  bool _ready = false;
+
+  static const daysAhead = 14;
+  static const _payloadPrefix = 'daily-summary:';
+  static const channelId = 'daily_summary';
+
+  /// Emits the day whose summary notification was tapped.
+  Stream<DateTime> get taps => _taps.stream;
+
+  /// The day of the notification that launched the app, if any.
+  DateTime? launchDay;
+
+  Future<void> initialize() async {
+    try {
+      tzdata.initializeTimeZones();
+      try {
+        final info = await FlutterTimezone.getLocalTimezone();
+        tz.setLocalLocation(tz.getLocation(info.identifier));
+      } catch (_) {
+        tz.setLocalLocation(tz.getLocation('Asia/Kathmandu'));
+      }
+      await _plugin.initialize(
+        settings: const InitializationSettings(
+          android: AndroidInitializationSettings('ic_stat_notify'),
+        ),
+        onDidReceiveNotificationResponse: (response) {
+          final day = _dayFromPayload(response.payload);
+          if (day != null) _taps.add(day);
+        },
+      );
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp ?? false) {
+        launchDay = _dayFromPayload(launch!.notificationResponse?.payload);
+      }
+      _ready = true;
+    } catch (e) {
+      debugPrint('Notifications unavailable: $e');
+    }
+  }
+
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+  Future<bool> areEnabled() async {
+    if (!_ready) return false;
+    return await _android?.areNotificationsEnabled() ?? false;
+  }
+
+  /// Shows the Android 13+ permission prompt. Returns whether allowed.
+  Future<bool> requestPermission() async {
+    if (!_ready) return false;
+    return await _android?.requestNotificationsPermission() ?? false;
+  }
+
+  Future<void> reschedule({
+    required AppSettingsData settings,
+    required Future<PeriodReport> Function(DateRange day) loadDay,
+    required AppLocalizations l,
+    required String Function(int paisa) money,
+  }) async {
+    if (!_ready) return;
+    final pending = await _plugin.pendingNotificationRequests();
+    for (final p in pending) {
+      if (p.payload?.startsWith(_payloadPrefix) ?? false) {
+        await _plugin.cancel(id: p.id);
+      }
+    }
+    if (!settings.reminderEnabled) return;
+
+    final canExact = await _android?.canScheduleExactNotifications() ?? false;
+    final mode = canExact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
+    final now = tz.TZDateTime.now(tz.local);
+    final hour = settings.reminderMinutes ~/ 60;
+    final minute = settings.reminderMinutes % 60;
+
+    for (var i = 0; i < daysAhead; i++) {
+      final day = DateTime(now.year, now.month, now.day + i);
+      final fireAt = tz.TZDateTime(tz.local, day.year, day.month, day.day, hour, minute);
+      if (!fireAt.isAfter(now)) continue;
+      final content = buildReminderContent(await loadDay(DateRange.day(day)), l, money);
+      try {
+        await _plugin.zonedSchedule(
+          id: idForDay(day),
+          scheduledDate: fireAt,
+          notificationDetails: _details(l, content),
+          androidScheduleMode: mode,
+          title: content.title,
+          body: content.body,
+          payload: '$_payloadPrefix${idForDay(day)}',
+        );
+      } catch (e) {
+        debugPrint('Could not schedule reminder for $day: $e');
+      }
+    }
+  }
+
+  /// Shows a day's summary immediately (used by "Show today's summary now").
+  Future<void> showNow(ReminderContent content, DateTime day, AppLocalizations l) async {
+    if (!_ready) return;
+    await _plugin.show(
+      id: idForDay(day) + 1,
+      title: content.title,
+      body: content.body,
+      notificationDetails: _details(l, content),
+      payload: '$_payloadPrefix${idForDay(day)}',
+    );
+  }
+
+  NotificationDetails _details(AppLocalizations l, ReminderContent content) => NotificationDetails(
+    android: AndroidNotificationDetails(
+      channelId,
+      l.reminderChannelName,
+      channelDescription: l.reminderChannelDescription,
+      importance: Importance.high,
+      priority: Priority.high,
+      styleInformation: BigTextStyleInformation(content.body, contentTitle: content.title),
+    ),
+  );
+
+  static int idForDay(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
+
+  static DateTime? _dayFromPayload(String? payload) {
+    if (payload == null || !payload.startsWith(_payloadPrefix)) return null;
+    final v = int.tryParse(payload.substring(_payloadPrefix.length));
+    if (v == null) return null;
+    return DateTime(v ~/ 10000, (v ~/ 100) % 100, v % 100);
+  }
+
+  void dispose() => _taps.close();
+}

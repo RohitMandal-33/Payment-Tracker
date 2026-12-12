@@ -1,0 +1,108 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../core/backup/backup_status_repository.dart';
+import '../core/backup/cloud_config.dart';
+import '../core/backup/cloud_sync_service.dart';
+import '../core/backup/local_backup_service.dart';
+import '../core/backup/remote_store.dart';
+import '../core/backup/sync_controller.dart';
+import '../core/database/app_database.dart';
+import '../core/exports/export_service.dart';
+import '../core/notifications/reminder_service.dart';
+import '../core/security/biometric_service.dart';
+import '../core/security/pin_service.dart';
+import '../core/utils/clock.dart';
+import '../features/expenses/data/expense_categories_repository.dart';
+import '../features/expenses/data/expenses_repository.dart';
+import '../features/payments/data/payments_repository.dart';
+import '../features/people/data/people_repository.dart';
+import '../features/reports/data/reports_repository.dart';
+import '../features/settings/data/settings_repository.dart';
+
+// ---- Core services (overridden in main.dart and in tests) ----
+
+final databaseProvider = Provider<AppDatabase>(
+  (ref) => throw UnimplementedError('databaseProvider must be overridden'),
+);
+
+final reminderServiceProvider = Provider<ReminderService>((ref) => ReminderService());
+
+/// Null when cloud backup is not configured in this build.
+final supabaseClientProvider = Provider<SupabaseClient?>((ref) => null);
+
+final clockProvider = Provider<Clock>((ref) => const Clock());
+
+final pinServiceProvider = Provider<PinService>((ref) => PinService(const SecureSecretStore()));
+
+final biometricServiceProvider = Provider<BiometricService>((ref) => BiometricService());
+
+final exportServiceProvider = Provider<ExportService>((ref) => const ExportService());
+
+// ---- Repositories ----
+
+final peopleRepositoryProvider = Provider(
+  (ref) => PeopleRepository(ref.watch(databaseProvider), clock: ref.watch(clockProvider)),
+);
+
+final paymentsRepositoryProvider = Provider(
+  (ref) => PaymentsRepository(ref.watch(databaseProvider), clock: ref.watch(clockProvider)),
+);
+
+final expensesRepositoryProvider = Provider(
+  (ref) => ExpensesRepository(ref.watch(databaseProvider), clock: ref.watch(clockProvider)),
+);
+
+final expenseCategoriesRepositoryProvider = Provider(
+  (ref) => ExpenseCategoriesRepository(ref.watch(databaseProvider), clock: ref.watch(clockProvider)),
+);
+
+final reportsRepositoryProvider = Provider(
+  (ref) => ReportsRepository(
+    ref.watch(databaseProvider),
+    ref.watch(paymentsRepositoryProvider),
+    ref.watch(expensesRepositoryProvider),
+  ),
+);
+
+final settingsRepositoryProvider = Provider(
+  (ref) => SettingsRepository(ref.watch(databaseProvider)),
+);
+
+final settingsProvider = StreamProvider<AppSettingsData>(
+  (ref) => ref.watch(settingsRepositoryProvider).watch(),
+);
+
+// ---- Backup ----
+
+final localBackupServiceProvider = Provider(
+  (ref) => LocalBackupService(ref.watch(databaseProvider), clock: ref.watch(clockProvider)),
+);
+
+final backupStatusRepositoryProvider = Provider(
+  (ref) => BackupStatusRepository(ref.watch(databaseProvider)),
+);
+
+final pendingBackupCountProvider = StreamProvider<int>(
+  (ref) => ref.watch(backupStatusRepositoryProvider).watchPendingCount(),
+);
+
+final syncMetadataProvider = StreamProvider<SyncMetadataData>(
+  (ref) => ref.watch(backupStatusRepositoryProvider).watchMeta(),
+);
+
+final cloudAuthProvider = Provider((ref) => CloudAuth(ref.watch(supabaseClientProvider)));
+
+final cloudUserProvider = StreamProvider<User?>((ref) => ref.watch(cloudAuthProvider).watchUser());
+
+final cloudSyncServiceProvider = Provider<CloudSyncService?>((ref) {
+  final client = ref.watch(supabaseClientProvider);
+  if (client == null) return null;
+  return CloudSyncService(
+    ref.watch(databaseProvider),
+    SupabaseRemoteStore(client),
+    clock: ref.watch(clockProvider),
+  );
+});
+
+final syncControllerProvider = NotifierProvider<SyncController, SyncState>(SyncController.new);
