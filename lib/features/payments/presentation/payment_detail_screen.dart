@@ -9,7 +9,18 @@ import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/cards.dart';
 import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/dialogs.dart';
+import '../../../core/database/app_database.dart';
+import '../../../shared/models/enums.dart';
+import '../../sales/domain/sales_models.dart' show Qty;
+import '../../sales/presentation/sales_widgets.dart' show unitLabel;
+import '../domain/payment_models.dart';
 import 'payment_providers.dart';
+
+/// "2,000 KG × NPR 35" with the product name first when there is one.
+String _goodsText(Payment p, Fmt f, AppLocalizations l) {
+  final line = '${Qty.format(p.goodsQuantityMilli!)} ${unitLabel(p.goodsUnit!, l)} × ${f.money(p.goodsRate!)}';
+  return p.goodsName == null ? line : '${p.goodsName}: $line';
+}
 
 class PaymentDetailScreen extends ConsumerWidget {
   const PaymentDetailScreen({super.key, required this.paymentId});
@@ -101,6 +112,22 @@ class PaymentDetailScreen extends ConsumerWidget {
                   ),
                   const Divider(),
                   DetailRow(label: l.purpose, value: p.purpose),
+                  if (p.hasGoods) ...[
+                    const Divider(),
+                    DetailRow(
+                      label: p.paymentType == PaymentType.advance ? l.goodsPromisedTitle : l.goodsBoughtTitle,
+                      value: _goodsText(p, f, l),
+                    ),
+                    const Divider(),
+                    DetailRow(
+                      label: p.paymentType == PaymentType.advance ? l.goodsAgreedValue : l.goodsValue,
+                      value: f.money(p.goodsValue ?? 0),
+                    ),
+                    if (p.paymentType == PaymentType.advance && (p.goodsValue ?? 0) > p.amount) ...[
+                      const Divider(),
+                      DetailRow(label: l.goodsAdvanceLeftLabel, value: f.money((p.goodsValue ?? 0) - p.amount)),
+                    ],
+                  ],
                   const Divider(),
                   DetailRow(label: l.remarks, value: p.remarks ?? '—'),
                   const Divider(),

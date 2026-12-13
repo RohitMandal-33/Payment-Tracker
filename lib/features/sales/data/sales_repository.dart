@@ -301,9 +301,7 @@ class SalesRepository {
       final isCheque = input.method == IncomingMethod.cheque;
       final chequeInput = input.cheque;
       if (isCheque) {
-        if (chequeInput == null ||
-            chequeInput.number.trim().isEmpty ||
-            chequeInput.bank.trim().isEmpty) {
+        if (chequeInput == null || chequeInput.bank.trim().isEmpty) {
           throw const AppException(AppErrorCode.chequeDetailsRequired);
         }
         _requireUniqueCheque(snapshot, chequeInput.number, chequeInput.bank, exceptPaymentId: null);
@@ -339,7 +337,7 @@ class SalesRepository {
           ChequesCompanion.insert(
             id: chequeId,
             incomingPaymentId: paymentId,
-            chequeNumber: _limit(c.number.trim(), 40),
+            chequeNumber: c.number.trim().isEmpty ? noChequeNumber : _limit(c.number.trim(), 40),
             bankName: _limit(c.bank.trim(), 80),
             chequeAmount: input.amount,
             receivedDate: input.date,
@@ -364,7 +362,7 @@ class SalesRepository {
           'method': input.method.name,
           'amount': input.amount,
           'allocations': [for (final a in allocations) {'saleId': a.saleId, 'amount': a.amount}],
-          'cheque': ?(chequeId == null ? null : '${chequeInput!.bank.trim()} ${chequeInput.number.trim()}'),
+          'cheque': ?(chequeId == null ? null : '${chequeInput!.bank.trim()} ${hasChequeNumber(chequeInput.number) ? chequeInput.number.trim() : ''}'.trim()),
         },
       );
     });
@@ -504,14 +502,14 @@ class SalesRepository {
     await _db.transaction(() async {
       final snapshot = await LedgerSnapshot.load(_db);
       final cheque = await _cheque(chequeId);
-      if (input.number.trim().isEmpty || input.bank.trim().isEmpty) {
+      if (input.bank.trim().isEmpty) {
         throw const AppException(AppErrorCode.chequeDetailsRequired);
       }
       _requireUniqueCheque(snapshot, input.number, input.bank, exceptPaymentId: cheque.incomingPaymentId);
       final now = _clock.now();
       await (_db.update(_db.cheques)..where((c) => c.id.equals(chequeId))).write(
         ChequesCompanion(
-          chequeNumber: Value(_limit(input.number.trim(), 40)),
+          chequeNumber: Value(input.number.trim().isEmpty ? noChequeNumber : _limit(input.number.trim(), 40)),
           bankName: Value(_limit(input.bank.trim(), 80)),
           chequeDate: Value(input.chequeDate),
           depositDate: Value(input.depositDate ?? cheque.depositDate),
@@ -675,6 +673,9 @@ class SalesRepository {
     String bank, {
     required String? exceptPaymentId,
   }) {
+    // Cheques are saved without a number now, so only older ones that have
+    // one can be compared.
+    if (!hasChequeNumber(number)) return;
     final n = number.trim().toLowerCase();
     final b = bank.trim().toLowerCase();
     for (final p in snapshot.payments) {

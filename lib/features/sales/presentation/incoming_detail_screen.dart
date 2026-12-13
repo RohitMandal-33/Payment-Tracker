@@ -20,6 +20,7 @@ import '../data/cheque_photo.dart';
 import '../domain/ledger.dart';
 import '../domain/sales_models.dart';
 import 'audit_trail.dart';
+import 'bank_field.dart';
 import 'sales_widgets.dart';
 
 /// One received payment. For a cheque this is the place to deposit it,
@@ -248,7 +249,7 @@ class IncomingDetailScreen extends ConsumerWidget {
                   ),
                   DetailRow(label: l.method, value: methodLabel(p.method, l)),
                   if (c != null) ...[
-                    DetailRow(label: l.chequeNumber, value: c.chequeNumber),
+                    if (hasChequeNumber(c.chequeNumber)) DetailRow(label: l.chequeNumber, value: c.chequeNumber),
                     DetailRow(label: l.issuingBank, value: c.bankName),
                     DetailRow(label: l.chequeReceivedDate, value: f.date(c.receivedDate)),
                     DetailRow(label: l.chequeDateLabel, value: f.date(c.chequeDate)),
@@ -508,7 +509,7 @@ class _ConfirmDialogState extends State<_ConfirmDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l.confirmPaymentQuestion(f.money(c.chequeAmount), c.chequeNumber, c.bankName),
+              l.confirmPaymentQuestion(f.money(c.chequeAmount), c.bankName),
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 16),
@@ -580,13 +581,12 @@ class _EditChequeDialog extends StatefulWidget {
 }
 
 class _EditChequeDialogState extends State<_EditChequeDialog> {
-  late final _number = TextEditingController(text: widget.cheque.chequeNumber);
   late final _bank = TextEditingController(text: widget.cheque.bankName);
   late final _remarks = TextEditingController(text: widget.cheque.remarks ?? '');
   late DateTime _chequeDate = dateOnly(widget.cheque.chequeDate);
   String? _photo;
   bool _photoInit = false;
-  String? _error;
+  final _formKey = GlobalKey<FormState>();
 
   @override
   void initState() {
@@ -597,7 +597,6 @@ class _EditChequeDialogState extends State<_EditChequeDialog> {
 
   @override
   void dispose() {
-    _number.dispose();
     _bank.dispose();
     _remarks.dispose();
     super.dispose();
@@ -614,13 +613,7 @@ class _EditChequeDialogState extends State<_EditChequeDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(controller: _number, decoration: InputDecoration(labelText: l.chequeNumber, errorText: _error)),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _bank,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(labelText: l.issuingBank),
-            ),
+            Form(key: _formKey, child: BankField(controller: _bank)),
             const SizedBox(height: 10),
             InkWell(
               onTap: () async {
@@ -660,13 +653,10 @@ class _EditChequeDialogState extends State<_EditChequeDialog> {
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
         FilledButton(
           onPressed: () {
-            if (_number.text.trim().isEmpty || _bank.text.trim().isEmpty) {
-              setState(() => _error = l.chequeNumberRequired);
-              return;
-            }
+            if (!_formKey.currentState!.validate()) return;
             Navigator.of(context).pop(
               ChequeInput(
-                number: _number.text,
+                number: widget.cheque.chequeNumber, // not asked any more; kept as it was
                 bank: _bank.text,
                 chequeDate: _chequeDate,
                 remarks: _remarks.text,

@@ -18,6 +18,7 @@ import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/dialogs.dart';
 import '../data/cheque_photo.dart';
 import '../domain/sales_models.dart';
+import 'bank_field.dart';
 import 'sales_widgets.dart';
 
 /// Record money received from a customer — cash, bank transfer or a cheque —
@@ -36,7 +37,6 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _amount = TextEditingController();
   final _remarks = TextEditingController();
-  final _chequeNumber = TextEditingController();
   final _bank = TextEditingController();
   final _allocControllers = <String, TextEditingController>{};
   final String _draftId = const IdGenerator().newId();
@@ -66,7 +66,6 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
   void dispose() {
     _amount.dispose();
     _remarks.dispose();
-    _chequeNumber.dispose();
     _bank.dispose();
     for (final c in _allocControllers.values) {
       c.dispose();
@@ -184,7 +183,6 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
           remarks: _remarks.text,
           cheque: _method == IncomingMethod.cheque
               ? ChequeInput(
-                  number: _chequeNumber.text,
                   bank: _bank.text,
                   chequeDate: _chequeDate,
                   depositDate: _depositDate,
@@ -220,7 +218,6 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
     final amount = Money.parse(_amount.text) ?? 0;
     final allocated = _allocated();
     final remainder = amount - allocated;
-    final banks = ledger?.bankNames() ?? const <String>[];
     final isCheque = _method == IncomingMethod.cheque;
 
     return Scaffold(
@@ -279,41 +276,7 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
             ),
             if (isCheque) ...[
               SectionHeader(l.chequeDetails),
-              TextFormField(
-                key: const ValueKey('cheque-number'),
-                controller: _chequeNumber,
-                keyboardType: TextInputType.text,
-                textInputAction: TextInputAction.next,
-                maxLength: 40,
-                style: theme.textTheme.titleLarge,
-                decoration: InputDecoration(labelText: l.chequeNumber, counterText: ''),
-                validator: (v) => (v == null || v.trim().isEmpty) ? l.chequeNumberRequired : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                key: const ValueKey('cheque-bank'),
-                controller: _bank,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-                maxLength: 80,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(labelText: l.issuingBank, counterText: ''),
-                validator: (v) => (v == null || v.trim().isEmpty) ? l.bankRequired : null,
-              ),
-              if (banks.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    for (final b in banks.take(6))
-                      ActionChip(
-                        label: Text(b),
-                        onPressed: () => setState(() => _bank.text = b),
-                      ),
-                  ],
-                ),
-              ],
+              BankField(controller: _bank, onChanged: () => setState(() {})),
               const SizedBox(height: 12),
               Card(
                 child: ListTile(

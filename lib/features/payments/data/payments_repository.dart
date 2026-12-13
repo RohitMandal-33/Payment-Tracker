@@ -4,6 +4,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/utils/app_exception.dart';
 import '../../../core/utils/clock.dart';
 import '../../../shared/models/enums.dart';
+import '../../sales/domain/sales_models.dart' show Qty;
 import '../domain/payment_models.dart';
 
 class PaymentsRepository {
@@ -101,6 +102,10 @@ class PaymentsRepository {
           paymentType: input.type,
           purpose: clean.purpose,
           remarks: Value(clean.remarks),
+          goodsName: Value(clean.goods?.name),
+          goodsQuantityMilli: Value(clean.goods?.quantityMilli),
+          goodsUnit: Value(clean.goods?.unit),
+          goodsRate: Value(clean.goods?.ratePaisa),
           paymentDate: input.date,
           createdAt: now,
           updatedAt: now,
@@ -122,6 +127,10 @@ class PaymentsRepository {
           paymentType: Value(input.type),
           purpose: Value(clean.purpose),
           remarks: Value(clean.remarks),
+          goodsName: Value(clean.goods?.name),
+          goodsQuantityMilli: Value(clean.goods?.quantityMilli),
+          goodsUnit: Value(clean.goods?.unit),
+          goodsRate: Value(clean.goods?.ratePaisa),
           paymentDate: Value(input.date),
           updatedAt: Value(_clock.now()),
           syncStatus: const Value(SyncStatus.pending),
@@ -203,13 +212,33 @@ class PaymentsRepository {
     if (person.deletedAt != null) throw const AppException(AppErrorCode.personDeleted);
   }
 
-  ({String purpose, String? remarks}) _validate(PaymentInput input) {
+  ({String purpose, String? remarks, GoodsInput? goods}) _validate(PaymentInput input) {
     if (input.amount <= 0) throw const AppException(AppErrorCode.invalidAmount);
+    final g = input.goods;
+    GoodsInput? goods;
+    if (g != null) {
+      if (g.quantityMilli <= 0 || g.quantityMilli > Qty.maxMilli) {
+        throw const AppException(AppErrorCode.invalidQuantity);
+      }
+      if (g.ratePaisa <= 0 || g.value == null) {
+        throw const AppException(AppErrorCode.invalidAmount);
+      }
+      final unit = g.unit.trim();
+      if (unit.isEmpty) throw const AppException(AppErrorCode.invalidQuantity);
+      final name = cleanOptional(g.name);
+      goods = GoodsInput(
+        name: name == null || name.length <= 80 ? name : name.substring(0, 80),
+        quantityMilli: g.quantityMilli,
+        unit: unit.length > 40 ? unit.substring(0, 40) : unit,
+        ratePaisa: g.ratePaisa,
+      );
+    }
     final purpose = input.purpose.trim();
     if (purpose.isEmpty) throw const AppException(AppErrorCode.purposeRequired);
     return (
       purpose: purpose.length > 200 ? purpose.substring(0, 200) : purpose,
       remarks: cleanOptional(input.remarks),
+      goods: goods,
     );
   }
 }

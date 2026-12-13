@@ -123,9 +123,19 @@ class AllocationInput {
   final int amount;
 }
 
+/// What is stored when a cheque has no number: the column cannot be empty.
+const noChequeNumber = '-';
+
+/// True when [stored] is a real cheque number the owner typed (older records
+/// have one; new cheques are saved without).
+bool hasChequeNumber(String stored) {
+  final n = stored.trim();
+  return n.isNotEmpty && n != noChequeNumber;
+}
+
 class ChequeInput {
   const ChequeInput({
-    required this.number,
+    this.number = '',
     required this.bank,
     required this.chequeDate,
     this.depositDate,

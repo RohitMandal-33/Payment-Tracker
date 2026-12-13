@@ -38,7 +38,7 @@ class AppDatabase extends _$AppDatabase {
       AppDatabase(driftDatabase(name: 'business_register'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -61,6 +61,13 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(cheques);
         await m.createTable(auditLogs);
         await seedDefaultProducts();
+      }
+      if (from < 3) {
+        // Goods, quantity and rate on person payments.
+        await m.addColumn(payments, payments.goodsName);
+        await m.addColumn(payments, payments.goodsQuantityMilli);
+        await m.addColumn(payments, payments.goodsUnit);
+        await m.addColumn(payments, payments.goodsRate);
       }
     },
     beforeOpen: (details) async {

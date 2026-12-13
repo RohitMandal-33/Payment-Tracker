@@ -364,6 +364,16 @@ void main() {
       expect(ledger.sale(b)!.money.outstanding, rs(5000));
     });
 
+    test('a cheque needs only a bank, not a number', () async {
+      final sale = await specSale();
+      await chequePayment(sale, 40000, number: '');
+      await chequePayment(sale, 30000, number: '', bank: 'Nabil Bank');
+      final cheques = (await r.sales.loadLedger()).cheques();
+      expect(cheques, hasLength(2));
+      expect(cheques.map((c) => hasChequeNumber(c.cheque.chequeNumber)), everyElement(isFalse));
+      expect(() => chequePayment(sale, 1000, number: '', bank: ' '), throwsCode(AppErrorCode.chequeDetailsRequired));
+    });
+
     test('over-allocation and duplicates are prevented; credit must be explicit', () async {
       final sale = await specSale();
       await chequePayment(sale, 90000, number: '55');

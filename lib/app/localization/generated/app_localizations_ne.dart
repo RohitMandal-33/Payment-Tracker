@@ -1822,8 +1822,8 @@ class AppLocalizationsNe extends AppLocalizations {
   String get confirmPayment => 'भुक्तानी पुष्टि गर्नुहोस्';
 
   @override
-  String confirmPaymentQuestion(String amount, String number, String bank) {
-    return '$bank को चेक नं. $number ($amount) बैंकले तिर्‍यो?';
+  String confirmPaymentQuestion(String amount, String bank) {
+    return '$bank को $amount को चेक बैंकले तिर्‍यो?';
   }
 
   @override
@@ -2109,4 +2109,67 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get errInvalidChequeChange =>
       'चेक क्लियर जनाउन \"भुक्तानी पुष्टि गर्नुहोस्\" प्रयोग गर्नुहोस्।';
+
+  @override
+  String get chooseBank => 'बैंक छान्नुहोस्';
+
+  @override
+  String get otherBank => 'अन्य बैंक';
+
+  @override
+  String get otherBankName => 'बैंकको नाम';
+
+  @override
+  String get goodsPromisedTitle => 'वाचा गरिएको सामान (ऐच्छिक)';
+
+  @override
+  String get goodsBoughtTitle => 'किनेको सामान (ऐच्छिक)';
+
+  @override
+  String get goodsPromisedHelp =>
+      'यो पेस्कीबापत ग्राहकले दिन वाचा गरेको सामान र तय गरिएको दर।';
+
+  @override
+  String get goodsBoughtHelp =>
+      'यो भुक्तानी केको लागि हो। रकम परिमाण × दरबाट आफैं भरिन्छ; चाहे भने अर्को रकम लेख्न सक्नुहुन्छ।';
+
+  @override
+  String get promisedQuantity => 'वाचा गरिएको परिमाण';
+
+  @override
+  String agreedRatePerUnit(String unit) {
+    return 'तय गरिएको दर प्रति $unit';
+  }
+
+  @override
+  String get goodsAgreedValue => 'सामानको तय गरिएको मूल्य';
+
+  @override
+  String get goodsValue => 'सामानको मूल्य';
+
+  @override
+  String goodsAdvanceLeft(String paid, String left) {
+    return 'पेस्की $paid। यो सामानको लागि तिर्न बाँकी: $left।';
+  }
+
+  @override
+  String get goodsAdvanceCoversAll => 'पेस्कीले सामानको पूरा मूल्य बराबर छ।';
+
+  @override
+  String goodsAdvanceMoreThanValue(String extra) {
+    return 'पेस्की सामानको मूल्यभन्दा $extra बढी छ।';
+  }
+
+  @override
+  String get goodsNeedBoth =>
+      'परिमाण र दर दुवै लेख्नुहोस्, वा दुवै खाली छोड्नुहोस्।';
+
+  @override
+  String get goodsAdvanceLeftLabel => 'सामानको लागि तिर्न बाँकी';
+
+  @override
+  String get goodsPromisedShort => 'वाचा गरिएको';
+
+  @override
+  String get goodsColumn => 'सामान';
 }

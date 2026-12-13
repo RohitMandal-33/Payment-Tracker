@@ -168,6 +168,7 @@ class ExportBuilders {
         if (includePerson) l.category,
         l.paymentType,
         l.purpose,
+        l.goodsColumn,
         l.remarks,
         l.amount,
       ],
@@ -180,6 +181,7 @@ class ExportBuilders {
             if (includePerson) TextCell(r.person.category.label(l)),
             TextCell(r.payment.paymentType.label(l)),
             TextCell(r.payment.purpose),
+            TextCell(_goodsText(r.payment)),
             TextCell(r.payment.remarks ?? ''),
             MoneyCell(r.payment.amount),
           ],
@@ -192,9 +194,18 @@ class ExportBuilders {
         const TextCell(''),
         const TextCell(''),
         const TextCell(''),
+        const TextCell(''),
         MoneyCell(total),
       ],
     );
+  }
+
+  /// "Paddy 2,000 KG × NPR 35", with "(promised)" for an advance.
+  String _goodsText(Payment p) {
+    if (!p.hasGoods) return '';
+    final text = '${p.goodsName == null ? '' : '${p.goodsName} '}'
+        '${Qty.format(p.goodsQuantityMilli!)} ${p.goodsUnit} × ${Money.format(p.goodsRate!)}';
+    return p.paymentType == PaymentType.advance ? '$text (${l.goodsPromisedShort})' : text;
   }
 
   ExportTable _expensesTable(List<ExpenseWithCategory> rows) {
@@ -418,7 +429,7 @@ class ExportBuilders {
               [
                 TextCell(_date.format(p.payment.paymentDate)),
                 TextCell(methodLabel(p.payment.method, l)),
-                TextCell(p.cheque?.chequeNumber ?? ''),
+                TextCell(p.cheque == null || !hasChequeNumber(p.cheque!.chequeNumber) ? '' : p.cheque!.chequeNumber),
                 TextCell(p.cheque?.bankName ?? ''),
                 TextCell(p.cheque == null ? '' : _date.format(p.cheque!.chequeDate)),
                 TextCell(p.cheque == null ? l.stateConfirmed : chequeStatusLabel(p.cheque!.status, l)),
@@ -481,7 +492,7 @@ class ExportBuilders {
               [
                 TextCell(c.customer.name),
                 TextCell(c.cheque.bankName),
-                TextCell(c.cheque.chequeNumber),
+                TextCell(hasChequeNumber(c.cheque.chequeNumber) ? c.cheque.chequeNumber : ''),
                 TextCell(d(c.cheque.receivedDate)),
                 TextCell(d(c.cheque.chequeDate)),
                 TextCell(d(c.cheque.depositDate)),

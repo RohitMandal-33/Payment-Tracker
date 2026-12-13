@@ -314,7 +314,7 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
                         dense: true,
                         leading: const Icon(Icons.event, color: AppColors.warning),
                         title: Text('${d.customer.name} · ${f.money(d.cheque.chequeAmount)}'),
-                        subtitle: Text('${f.date(d.cheque.chequeDate)} · ${d.cheque.bankName} ${d.cheque.chequeNumber}'),
+                        subtitle: Text('${f.date(d.cheque.chequeDate)} · ${d.cheque.bankName}${hasChequeNumber(d.cheque.chequeNumber) ? ' ${d.cheque.chequeNumber}' : ''}'),
                         trailing: ChequeStatusPill(d.cheque.status),
                         onTap: () => context.push<void>('/incoming/${d.record.payment.id}'),
                       ),

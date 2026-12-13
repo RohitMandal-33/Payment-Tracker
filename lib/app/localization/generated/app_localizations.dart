@@ -3298,8 +3298,8 @@ abstract class AppLocalizations {
   /// No description provided for @confirmPaymentQuestion.
   ///
   /// In en, this message translates to:
-  /// **'Did the bank pay the cheque of {amount} (no. {number}, {bank})?'**
-  String confirmPaymentQuestion(String amount, String number, String bank);
+  /// **'Did the bank pay the cheque of {amount} from {bank}?'**
+  String confirmPaymentQuestion(String amount, String bank);
 
   /// No description provided for @actualClearanceDate.
   ///
@@ -3768,6 +3768,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use \"Confirm Payment\" to mark a cheque as cleared.'**
   String get errInvalidChequeChange;
+
+  /// No description provided for @chooseBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose bank'**
+  String get chooseBank;
+
+  /// No description provided for @otherBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Other bank'**
+  String get otherBank;
+
+  /// No description provided for @otherBankName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank name'**
+  String get otherBankName;
+
+  /// No description provided for @goodsPromisedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods promised (optional)'**
+  String get goodsPromisedTitle;
+
+  /// No description provided for @goodsBoughtTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods bought (optional)'**
+  String get goodsBoughtTitle;
+
+  /// No description provided for @goodsPromisedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What the client has promised to deliver for this advance, and the rate agreed.'**
+  String get goodsPromisedHelp;
+
+  /// No description provided for @goodsBoughtHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What this payment is for. The amount fills in from quantity × rate; you can still type a different amount.'**
+  String get goodsBoughtHelp;
+
+  /// No description provided for @promisedQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity promised'**
+  String get promisedQuantity;
+
+  /// No description provided for @agreedRatePerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed rate per {unit}'**
+  String agreedRatePerUnit(String unit);
+
+  /// No description provided for @goodsAgreedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed value of goods'**
+  String get goodsAgreedValue;
+
+  /// No description provided for @goodsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value of goods'**
+  String get goodsValue;
+
+  /// No description provided for @goodsAdvanceLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance {paid}. Still to pay for these goods: {left}.'**
+  String goodsAdvanceLeft(String paid, String left);
+
+  /// No description provided for @goodsAdvanceCoversAll.
+  ///
+  /// In en, this message translates to:
+  /// **'The advance covers the whole value of the goods.'**
+  String get goodsAdvanceCoversAll;
+
+  /// No description provided for @goodsAdvanceMoreThanValue.
+  ///
+  /// In en, this message translates to:
+  /// **'The advance is {extra} more than the value of the goods.'**
+  String goodsAdvanceMoreThanValue(String extra);
+
+  /// No description provided for @goodsNeedBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter both the quantity and the rate, or leave both empty.'**
+  String get goodsNeedBoth;
+
+  /// No description provided for @goodsAdvanceLeftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to pay for goods'**
+  String get goodsAdvanceLeftLabel;
+
+  /// No description provided for @goodsPromisedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Promised'**
+  String get goodsPromisedShort;
+
+  /// No description provided for @goodsColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods'**
+  String get goodsColumn;
 }
 
 class _AppLocalizationsDelegate

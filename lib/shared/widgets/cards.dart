@@ -7,6 +7,7 @@ import '../../core/utils/formatters.dart';
 import '../../features/expenses/domain/expense_models.dart';
 import '../../features/people/domain/person_models.dart';
 import '../../features/payments/domain/payment_models.dart';
+import '../../features/sales/domain/sales_models.dart' show Qty;
 import '../models/enums.dart';
 import 'common.dart';
 
@@ -105,6 +106,18 @@ class PaymentCard extends StatelessWidget {
                     if (showPerson)
                       Text(row.person.name, style: theme.textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
                     Text(p.purpose, style: theme.textTheme.bodyLarge, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    if (p.hasGoods)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          '${p.paymentType == PaymentType.advance ? '${context.l10n.goodsPromisedShort}: ' : ''}'
+                          '${p.goodsName == null ? '' : '${p.goodsName} '}'
+                          '${Qty.format(p.goodsQuantityMilli!)} ${p.goodsUnit} × ${f.money(p.goodsRate!)}',
+                          style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.seed, fontWeight: FontWeight.w600),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     if (p.remarks != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),

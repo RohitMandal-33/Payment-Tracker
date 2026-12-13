@@ -28,7 +28,8 @@ Only the public (publishable / anon) key belongs in the app. Never put a service
 1. Create a project and run [supabase/migrations/0001_backup_schema.sql](supabase/migrations/0001_backup_schema.sql) in the SQL editor. It creates four tables with Row Level Security (each account sees only its own rows) and a trigger that refuses to replace a row with an older copy.
 2. Authentication → Providers: keep Email enabled. If "Confirm email" is on, a new account must confirm its email before the first sign-in.
 3. Run [supabase/migrations/0002_sales_schema.sql](supabase/migrations/0002_sales_schema.sql) too (after 0001). It adds the sales tables (customers, products, sales, sale items, incoming payments, cheques, payment allocations, audit log) with the same protections. Until it is run, cloud backup still saves people, payments and expenses and reports "cloud tables missing" for the rest; nothing local is touched.
-4. Build with the two `--dart-define` values above.
+4. Run [supabase/migrations/0003_payment_goods.sql](supabase/migrations/0003_payment_goods.sql). It adds the goods columns (name, quantity, unit, rate) to `payments`. Until it is run, payments *with* goods details fail to back up (the error is shown on the Backup screen); payments without goods still back up.
+5. Build with the two `--dart-define` values above.
 
 ## How the main pieces work
 
@@ -59,6 +60,10 @@ An extension of the payment and expense features, not a replacement.
 | Reports | Daily, weekly, monthly sales, customer ledger, product report and cheque list, as PDF and Excel. |
 | Cheque photo | Optional, and stays on the phone: it is not included in backup files or cloud backup. |
 
+### Goods on payments to clients
+
+For a client, the payment form has an optional **goods** section: product, quantity, unit and rate per unit. On a normal payment the amount fills in as quantity × rate (type a different amount for a part payment and it is left alone). On an **advance** the same fields are the **promised quantity and agreed rate**, and the form shows how much of the goods value is still to be paid. Units are never converted. The details appear on the payment card, the payment page and the PDF/Excel payment lists.
+
 ## Tests
 
 ```
@@ -80,4 +85,5 @@ Not covered by automated tests (need a real phone): notification delivery at the
 * Conflicts are resolved per record (newest edit wins), not field by field.
 * Cheque photos are not backed up. After restoring on a new phone, the cheque details are there but the photo must be added again.
 * Quantities are limited to 9,999,999.999 and a single amount to NPR 99,99,99,999.
+* If you remove the goods details from a payment that was already backed up to the cloud, the cloud copy keeps the old goods details until the payment is edited again with goods. The phone and backup files are always correct.
 * Android only.

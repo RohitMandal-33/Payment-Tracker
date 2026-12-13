@@ -18,6 +18,7 @@ import '../../../shared/widgets/dialogs.dart';
 import '../../people/presentation/people_providers.dart';
 import '../../people/presentation/people_screen.dart';
 import '../domain/payment_models.dart';
+import 'goods_fields.dart';
 import 'payment_providers.dart';
 
 /// Record a payment (or edit one when [paymentId] is given).
@@ -39,6 +40,11 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
   final _purpose = TextEditingController();
   final _remarks = TextEditingController();
   final _purposeFocus = FocusNode();
+  final _goods = GoodsDraft();
+
+  /// Once the owner types an amount themselves, goods never overwrite it.
+  bool _amountEdited = false;
+  bool _showGoodsErrors = false;
 
   /// Created once per screen, so saving the same form twice stores one payment.
   final String _draftId = const IdGenerator().newId();
@@ -70,6 +76,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
     _purpose.dispose();
     _remarks.dispose();
     _purposeFocus.dispose();
+    _goods.dispose();
     super.dispose();
   }
 
@@ -89,6 +96,8 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
     _purpose.text = p.purpose;
     _remarks.text = p.remarks ?? '';
     _date = dateOnly(p.paymentDate);
+    _goods.load(p);
+    _amountEdited = true;
   }
 
   Future<void> _choosePerson() async {
@@ -122,6 +131,18 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
     return withTimeOf(_date, timeSource);
   }
 
+  /// A normal payment for goods is quantity × rate, until the owner types
+  /// a different amount (for example when paying only part of it).
+  void _goodsChanged() {
+    setState(() {
+      _showGoodsErrors = false;
+      final value = _goods.value;
+      if (_type == PaymentType.normal && !_amountEdited && value != null) {
+        _amount.text = Money.toInputText(value);
+      }
+    });
+  }
+
   void _pickPurpose(String purpose, {required bool isOther}) {
     setState(() {
       _purpose.text = isOther ? '' : purpose;
@@ -141,6 +162,11 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
     if (!formValid) return;
     final amount = Money.parse(_amount.text);
     if (amount == null) return;
+    // Quantity and rate go together: both, or neither.
+    if (!_goods.isEmpty && !_goods.isComplete) {
+      setState(() => _showGoodsErrors = true);
+      return;
+    }
 
     setState(() => _saving = true);
     final repo = ref.read(paymentsRepositoryProvider);
@@ -151,6 +177,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
       purpose: _purpose.text,
       remarks: _remarks.text,
       date: _timestamp(),
+      goods: _goods.toInput(),
     );
     try {
       if (!_editing) {
@@ -236,11 +263,34 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
                 child: Text(l.choosePersonFirst, style: const TextStyle(color: AppColors.danger)),
               ),
             const SizedBox(height: 18),
-            AmountField(controller: _amount, autofocus: widget.initialPersonId != null && !_editing),
+            AmountField(
+              controller: _amount,
+              autofocus: widget.initialPersonId != null && !_editing,
+              onChanged: (_) => setState(() => _amountEdited = true),
+            ),
             const SizedBox(height: 18),
             Text(l.paymentType, style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
-            PaymentTypeSelector(value: _type, onChanged: (t) => setState(() => _type = t)),
+            PaymentTypeSelector(
+              value: _type,
+              onChanged: (t) => setState(() {
+                _type = t;
+                // An advance is part of the goods value, so do not keep the
+                // full value that was filled in for a normal payment.
+                if (t == PaymentType.advance && !_amountEdited) _amount.clear();
+                if (t == PaymentType.normal && !_amountEdited && _goods.value != null) {
+                  _amount.text = Money.toInputText(_goods.value!);
+                }
+              }),
+            ),
+            if (person?.category == PersonCategory.client || !_goods.isEmpty)
+              GoodsFields(
+                draft: _goods,
+                type: _type,
+                advanceAmount: Money.parse(_amount.text),
+                showErrors: _showGoodsErrors,
+                onChanged: _goodsChanged,
+              ),
             const SizedBox(height: 18),
             Text(l.purpose, style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),

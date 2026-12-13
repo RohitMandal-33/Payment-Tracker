@@ -88,6 +88,14 @@ class RecordCodec {
     'payment_type': p.paymentType.name,
     'purpose': p.purpose,
     'remarks': p.remarks,
+    // Only present when the payment has goods, so a cloud project that has
+    // not had migration 0003 yet still accepts every other payment.
+    if (p.goodsRate != null) ...{
+      'goods_name': p.goodsName,
+      'goods_quantity_milli': p.goodsQuantityMilli,
+      'goods_unit': p.goodsUnit,
+      'goods_rate': p.goodsRate,
+    },
     'payment_date': ts(p.paymentDate),
     'created_at': ts(p.createdAt),
     'updated_at': ts(p.updatedAt),
@@ -245,6 +253,10 @@ class RecordCodec {
     paymentType: _enum(PaymentType.values, m, 'payment_type'),
     purpose: _text(m, 'purpose', max: 200),
     remarks: _optText(m, 'remarks'),
+    goodsName: _optText(m, 'goods_name'),
+    goodsQuantityMilli: _optPositive(m, 'goods_quantity_milli'),
+    goodsUnit: _optText(m, 'goods_unit'),
+    goodsRate: _optPositive(m, 'goods_rate'),
     paymentDate: _date(m, 'payment_date'),
     createdAt: _date(m, 'created_at'),
     updatedAt: _date(m, 'updated_at'),
@@ -415,6 +427,13 @@ class RecordCodec {
 
   static int _positive(Map<String, dynamic> m, String k) {
     final v = m[k];
+    if (v is int && v > 0) return v;
+    _bad(k, v);
+  }
+
+  static int? _optPositive(Map<String, dynamic> m, String k) {
+    final v = m[k];
+    if (v == null) return null;
     if (v is int && v > 0) return v;
     _bad(k, v);
   }

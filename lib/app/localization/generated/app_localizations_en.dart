@@ -1830,8 +1830,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmPayment => 'Confirm Payment';
 
   @override
-  String confirmPaymentQuestion(String amount, String number, String bank) {
-    return 'Did the bank pay the cheque of $amount (no. $number, $bank)?';
+  String confirmPaymentQuestion(String amount, String bank) {
+    return 'Did the bank pay the cheque of $amount from $bank?';
   }
 
   @override
@@ -2119,4 +2119,68 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errInvalidChequeChange =>
       'Use \"Confirm Payment\" to mark a cheque as cleared.';
+
+  @override
+  String get chooseBank => 'Choose bank';
+
+  @override
+  String get otherBank => 'Other bank';
+
+  @override
+  String get otherBankName => 'Bank name';
+
+  @override
+  String get goodsPromisedTitle => 'Goods promised (optional)';
+
+  @override
+  String get goodsBoughtTitle => 'Goods bought (optional)';
+
+  @override
+  String get goodsPromisedHelp =>
+      'What the client has promised to deliver for this advance, and the rate agreed.';
+
+  @override
+  String get goodsBoughtHelp =>
+      'What this payment is for. The amount fills in from quantity × rate; you can still type a different amount.';
+
+  @override
+  String get promisedQuantity => 'Quantity promised';
+
+  @override
+  String agreedRatePerUnit(String unit) {
+    return 'Agreed rate per $unit';
+  }
+
+  @override
+  String get goodsAgreedValue => 'Agreed value of goods';
+
+  @override
+  String get goodsValue => 'Value of goods';
+
+  @override
+  String goodsAdvanceLeft(String paid, String left) {
+    return 'Advance $paid. Still to pay for these goods: $left.';
+  }
+
+  @override
+  String get goodsAdvanceCoversAll =>
+      'The advance covers the whole value of the goods.';
+
+  @override
+  String goodsAdvanceMoreThanValue(String extra) {
+    return 'The advance is $extra more than the value of the goods.';
+  }
+
+  @override
+  String get goodsNeedBoth =>
+      'Enter both the quantity and the rate, or leave both empty.';
+
+  @override
+  String get goodsAdvanceLeftLabel => 'Still to pay for goods';
+
+  @override
+  String get goodsPromisedShort => 'Promised';
+
+  @override
+  String get goodsColumn => 'Goods';
 }

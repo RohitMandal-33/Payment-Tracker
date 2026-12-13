@@ -15,7 +15,8 @@ import '../../../core/utils/money.dart';
 import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/dialogs.dart';
 import '../domain/sales_models.dart';
-import 'products_screen.dart';
+import 'product_picker.dart';
+import 'products_screen.dart' show productsProvider;
 import 'sales_widgets.dart';
 import 'unit_picker.dart';
 
@@ -143,12 +144,7 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
   }
 
   Future<void> _pickProduct(_Line line) async {
-    final id = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => _ProductPicker(selectedId: line.productId),
-    );
+    final id = await showProductPicker(context, selectedId: line.productId);
     if (id == null || !mounted) return;
     final product = await ref.read(productsRepositoryProvider).getProduct(id);
     if (product == null || !mounted) return;
@@ -528,67 +524,6 @@ class _LineCard extends ConsumerWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Bottom sheet with the active products; the owner can add a new one.
-class _ProductPicker extends ConsumerWidget {
-  const _ProductPicker({this.selectedId});
-  final String? selectedId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final products = ref.watch(productsProvider);
-    return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
-            child: Row(
-              children: [
-                Expanded(child: Text(l.chooseProduct, style: Theme.of(context).textTheme.titleLarge)),
-                TextButton.icon(
-                  onPressed: () async {
-                    Navigator.of(context).pop();
-                    await context.push<void>('/settings/products');
-                  },
-                  icon: const Icon(Icons.edit_outlined),
-                  label: Text(l.manageProducts),
-                ),
-              ],
-            ),
-          ),
-          Flexible(
-            child: products.when(
-              loading: () => const Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()),
-              error: (e, _) => ErrorView(e),
-              data: (list) {
-                final active = [for (final p in list) if (!p.isArchived) p];
-                return ListView(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  children: [
-                    for (final p in active)
-                      Card(
-                        key: ValueKey('choose-${p.id}'),
-                        child: ListTile(
-                          leading: const Icon(Icons.grass, color: AppColors.seed),
-                          title: Text(productName(p, l), style: Theme.of(context).textTheme.titleMedium),
-                          subtitle: Text(unitLabel(p.defaultUnit, l)),
-                          trailing: p.id == selectedId ? const Icon(Icons.check_circle, color: AppColors.seed) : null,
-                          onTap: () => Navigator.of(context).pop(p.id),
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-          ),
-        ],
       ),
     );
   }

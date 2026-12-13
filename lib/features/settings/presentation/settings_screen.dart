@@ -260,7 +260,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
                   const SizedBox(height: 6),
                   Text(l.aboutText, style: Theme.of(context).textTheme.bodyMedium),
                   const SizedBox(height: 6),
-                  Text(l.version('1.1.0'), style: Theme.of(context).textTheme.bodySmall),
+                  Text(l.version('1.1.2'), style: Theme.of(context).textTheme.bodySmall),
                   Text(f.dateTime(DateTime.now()), style: Theme.of(context).textTheme.bodySmall),
                 ],
               ),

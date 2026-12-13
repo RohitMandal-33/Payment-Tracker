@@ -225,9 +225,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('method-cheque')));
     await tester.pump();
     await tester.enterText(find.byType(TextFormField).first, '40000');
-    await tester.enterText(find.byKey(const ValueKey('cheque-number')), '000123');
-    await tester.enterText(find.byKey(const ValueKey('cheque-bank')), 'Nabil Bank');
-    await tester.pump();
+    // No cheque number is asked; the bank comes from a drop-down of Nepali banks.
+    expect(find.byKey(const ValueKey('cheque-number')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('cheque-bank')));
+    await settle(tester);
+    await tester.tap(find.text('Nabil Bank').last);
+    await settle(tester);
     // Let the "sale saved" message disappear; it sits over the Save button.
     await tester.pump(const Duration(seconds: 6));
     await tester.pump(const Duration(seconds: 1));
@@ -247,7 +250,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.byKey(const ValueKey('tab-cheques')));
     await settle(tester);
-    await tester.tap(find.textContaining('000123').first);
+    await tester.tap(find.textContaining('Nabil Bank').first);
     await settle(tester);
     final confirm = find.byKey(const ValueKey('confirm-payment'));
     await tester.scrollUntilVisible(confirm, 300, scrollable: find.byType(Scrollable).first);
@@ -260,5 +263,65 @@ void main() {
     expect(money.confirmed, 4000000);
     expect(money.pending, 0);
     expect(money.outstanding, 6000000);
+  });
+  testWidgets('an advance to a client records the promised quantity and rate', (tester) async {
+    await pumpApp(tester);
+    final clientId = await db(
+      tester,
+      () => r.people.addPerson(const PersonInput(name: 'Hari Farmer', category: PersonCategory.client)),
+    );
+    await tester.tap(find.byKey(const ValueKey('add-payment')));
+    await settle(tester);
+    await tester.tap(find.byKey(ValueKey('pick-$clientId')));
+    await settle(tester);
+
+    // Goods fields are for clients; a driver's form does not show them.
+    expect(find.byKey(const ValueKey('goods-quantity')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('type-advance')));
+    await tester.pump();
+    await tester.enterText(find.byKey(const ValueKey('goods-quantity')), '2000');
+    await tester.enterText(find.byKey(const ValueKey('goods-rate')), '35');
+    await tester.pump();
+    expect(find.text('Agreed value of goods: NPR 70,000'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).first, '20000');
+    await tester.pump();
+    expect(find.byKey(const ValueKey('goods-advance-left')), findsOneWidget);
+    expect(find.textContaining('NPR 50,000'), findsWidgets);
+
+    await tester.tap(find.text('Daily wages'));
+    await tester.pump();
+    final save = find.byKey(const ValueKey('save-payment'));
+    await tester.scrollUntilVisible(save, 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(save);
+    await settle(tester);
+
+    final saved = await db(tester, () => r.payments.getPayments(const PaymentFilter()));
+    expect(saved, hasLength(1));
+    final p = saved.single.payment;
+    expect((p.amount, p.paymentType), (2000000, PaymentType.advance));
+    expect((p.goodsQuantityMilli, p.goodsUnit, p.goodsRate), (2000000, 'KG', 3500));
+  });
+
+  testWidgets('a normal payment for goods fills the amount from quantity and rate', (tester) async {
+    await pumpApp(tester);
+    final clientId = await db(
+      tester,
+      () => r.people.addPerson(const PersonInput(name: 'Hari Farmer', category: PersonCategory.client)),
+    );
+    await tester.tap(find.byKey(const ValueKey('add-payment')));
+    await settle(tester);
+    await tester.tap(find.byKey(ValueKey('pick-$clientId')));
+    await settle(tester);
+    await tester.enterText(find.byKey(const ValueKey('goods-quantity')), '10');
+    await tester.enterText(find.byKey(const ValueKey('goods-rate')), '4,500');
+    await tester.pump();
+    String amountText() => tester.widget<TextFormField>(find.byType(TextFormField).first).controller!.text;
+    expect(amountText(), '45000');
+    // Typing another amount (a part payment) is never overwritten.
+    await tester.enterText(find.byType(TextFormField).first, '10000');
+    await tester.enterText(find.byKey(const ValueKey('goods-quantity')), '20');
+    await tester.pump();
+    expect(amountText(), '10000');
   });
 }

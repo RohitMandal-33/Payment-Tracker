@@ -356,7 +356,7 @@ class ChequeCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 4),
-              Text('${c.bankName} · ${l.chequeNo(c.chequeNumber)}', style: theme.textTheme.bodyMedium),
+              Text(hasChequeNumber(c.chequeNumber) ? '${c.bankName} · ${l.chequeNo(c.chequeNumber)}' : c.bankName, style: theme.textTheme.bodyMedium),
               const SizedBox(height: 2),
               Text(
                 '${l.chequeDateLabel}: ${f.date(c.chequeDate)}  ·  ${l.receivedOn}: ${f.date(c.receivedDate)}',

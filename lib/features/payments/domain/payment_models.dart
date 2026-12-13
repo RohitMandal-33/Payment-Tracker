@@ -1,6 +1,34 @@
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/date_ranges.dart';
 import '../../../shared/models/enums.dart';
+import '../../sales/domain/sales_models.dart' show Qty;
+
+/// What a payment is for, when the owner pays for goods: the quantity, the
+/// unit and the rate per unit. For an advance it is what was promised.
+class GoodsInput {
+  const GoodsInput({this.name, required this.quantityMilli, required this.unit, required this.ratePaisa});
+
+  /// Product name as it should be remembered (a copy, not a link).
+  final String? name;
+
+  /// Thousandths of [unit].
+  final int quantityMilli;
+  final String unit;
+
+  /// Paisa per [unit].
+  final int ratePaisa;
+
+  /// Quantity × rate in paisa, or null if it would be out of range.
+  int? get value => Qty.lineTotal(quantityMilli, ratePaisa);
+}
+
+/// Goods details of a stored payment.
+extension PaymentGoods on Payment {
+  bool get hasGoods => goodsQuantityMilli != null && goodsRate != null && goodsUnit != null;
+
+  /// Quantity × rate in paisa.
+  int? get goodsValue => hasGoods ? Qty.lineTotal(goodsQuantityMilli!, goodsRate!) : null;
+}
 
 class PaymentInput {
   const PaymentInput({
@@ -10,7 +38,11 @@ class PaymentInput {
     required this.purpose,
     required this.date,
     this.remarks,
+    this.goods,
   });
+
+  /// Optional: what was bought, or for an advance what was promised.
+  final GoodsInput? goods;
 
   final String personId;
 

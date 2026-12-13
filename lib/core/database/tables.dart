@@ -43,6 +43,14 @@ class Payments extends Table {
   TextColumn get paymentType => textEnum<PaymentType>()();
   TextColumn get purpose => text().withLength(min: 1, max: 200)();
   TextColumn get remarks => text().nullable()();
+
+  /// Goods this payment is for, all optional. For a normal payment this is
+  /// what was bought; for an advance it is what was promised and at what
+  /// rate. Quantity is in thousandths, the rate in paisa per [goodsUnit].
+  TextColumn get goodsName => text().nullable().withLength(min: 1, max: 80)();
+  IntColumn get goodsQuantityMilli => integer().nullable()();
+  TextColumn get goodsUnit => text().nullable().withLength(min: 1, max: 40)();
+  IntColumn get goodsRate => integer().nullable()();
   IntColumn get paymentDate => integer().map(const EpochMsConverter())();
   IntColumn get createdAt => integer().map(const EpochMsConverter())();
   IntColumn get updatedAt => integer().map(const EpochMsConverter())();

@@ -752,6 +752,57 @@ class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _goodsNameMeta = const VerificationMeta(
+    'goodsName',
+  );
+  @override
+  late final GeneratedColumn<String> goodsName = GeneratedColumn<String>(
+    'goods_name',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 80,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _goodsQuantityMilliMeta =
+      const VerificationMeta('goodsQuantityMilli');
+  @override
+  late final GeneratedColumn<int> goodsQuantityMilli = GeneratedColumn<int>(
+    'goods_quantity_milli',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _goodsUnitMeta = const VerificationMeta(
+    'goodsUnit',
+  );
+  @override
+  late final GeneratedColumn<String> goodsUnit = GeneratedColumn<String>(
+    'goods_unit',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 40,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _goodsRateMeta = const VerificationMeta(
+    'goodsRate',
+  );
+  @override
+  late final GeneratedColumn<int> goodsRate = GeneratedColumn<int>(
+    'goods_rate',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<DateTime, int> paymentDate =
       GeneratedColumn<int>(
@@ -805,6 +856,10 @@ class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
     paymentType,
     purpose,
     remarks,
+    goodsName,
+    goodsQuantityMilli,
+    goodsUnit,
+    goodsRate,
     paymentDate,
     createdAt,
     updatedAt,
@@ -858,6 +913,33 @@ class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
         remarks.isAcceptableOrUnknown(data['remarks']!, _remarksMeta),
       );
     }
+    if (data.containsKey('goods_name')) {
+      context.handle(
+        _goodsNameMeta,
+        goodsName.isAcceptableOrUnknown(data['goods_name']!, _goodsNameMeta),
+      );
+    }
+    if (data.containsKey('goods_quantity_milli')) {
+      context.handle(
+        _goodsQuantityMilliMeta,
+        goodsQuantityMilli.isAcceptableOrUnknown(
+          data['goods_quantity_milli']!,
+          _goodsQuantityMilliMeta,
+        ),
+      );
+    }
+    if (data.containsKey('goods_unit')) {
+      context.handle(
+        _goodsUnitMeta,
+        goodsUnit.isAcceptableOrUnknown(data['goods_unit']!, _goodsUnitMeta),
+      );
+    }
+    if (data.containsKey('goods_rate')) {
+      context.handle(
+        _goodsRateMeta,
+        goodsRate.isAcceptableOrUnknown(data['goods_rate']!, _goodsRateMeta),
+      );
+    }
     return context;
   }
 
@@ -892,6 +974,22 @@ class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
       remarks: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}remarks'],
+      ),
+      goodsName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goods_name'],
+      ),
+      goodsQuantityMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}goods_quantity_milli'],
+      ),
+      goodsUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goods_unit'],
+      ),
+      goodsRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}goods_rate'],
       ),
       paymentDate: $PaymentsTable.$converterpaymentDate.fromSql(
         attachedDatabase.typeMapping.read(
@@ -954,6 +1052,14 @@ class Payment extends DataClass implements Insertable<Payment> {
   final PaymentType paymentType;
   final String purpose;
   final String? remarks;
+
+  /// Goods this payment is for, all optional. For a normal payment this is
+  /// what was bought; for an advance it is what was promised and at what
+  /// rate. Quantity is in thousandths, the rate in paisa per [goodsUnit].
+  final String? goodsName;
+  final int? goodsQuantityMilli;
+  final String? goodsUnit;
+  final int? goodsRate;
   final DateTime paymentDate;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -968,6 +1074,10 @@ class Payment extends DataClass implements Insertable<Payment> {
     required this.paymentType,
     required this.purpose,
     this.remarks,
+    this.goodsName,
+    this.goodsQuantityMilli,
+    this.goodsUnit,
+    this.goodsRate,
     required this.paymentDate,
     required this.createdAt,
     required this.updatedAt,
@@ -988,6 +1098,18 @@ class Payment extends DataClass implements Insertable<Payment> {
     map['purpose'] = Variable<String>(purpose);
     if (!nullToAbsent || remarks != null) {
       map['remarks'] = Variable<String>(remarks);
+    }
+    if (!nullToAbsent || goodsName != null) {
+      map['goods_name'] = Variable<String>(goodsName);
+    }
+    if (!nullToAbsent || goodsQuantityMilli != null) {
+      map['goods_quantity_milli'] = Variable<int>(goodsQuantityMilli);
+    }
+    if (!nullToAbsent || goodsUnit != null) {
+      map['goods_unit'] = Variable<String>(goodsUnit);
+    }
+    if (!nullToAbsent || goodsRate != null) {
+      map['goods_rate'] = Variable<int>(goodsRate);
     }
     {
       map['payment_date'] = Variable<int>(
@@ -1027,6 +1149,18 @@ class Payment extends DataClass implements Insertable<Payment> {
       remarks: remarks == null && nullToAbsent
           ? const Value.absent()
           : Value(remarks),
+      goodsName: goodsName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(goodsName),
+      goodsQuantityMilli: goodsQuantityMilli == null && nullToAbsent
+          ? const Value.absent()
+          : Value(goodsQuantityMilli),
+      goodsUnit: goodsUnit == null && nullToAbsent
+          ? const Value.absent()
+          : Value(goodsUnit),
+      goodsRate: goodsRate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(goodsRate),
       paymentDate: Value(paymentDate),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -1051,6 +1185,10 @@ class Payment extends DataClass implements Insertable<Payment> {
       ),
       purpose: serializer.fromJson<String>(json['purpose']),
       remarks: serializer.fromJson<String?>(json['remarks']),
+      goodsName: serializer.fromJson<String?>(json['goodsName']),
+      goodsQuantityMilli: serializer.fromJson<int?>(json['goodsQuantityMilli']),
+      goodsUnit: serializer.fromJson<String?>(json['goodsUnit']),
+      goodsRate: serializer.fromJson<int?>(json['goodsRate']),
       paymentDate: serializer.fromJson<DateTime>(json['paymentDate']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -1072,6 +1210,10 @@ class Payment extends DataClass implements Insertable<Payment> {
       ),
       'purpose': serializer.toJson<String>(purpose),
       'remarks': serializer.toJson<String?>(remarks),
+      'goodsName': serializer.toJson<String?>(goodsName),
+      'goodsQuantityMilli': serializer.toJson<int?>(goodsQuantityMilli),
+      'goodsUnit': serializer.toJson<String?>(goodsUnit),
+      'goodsRate': serializer.toJson<int?>(goodsRate),
       'paymentDate': serializer.toJson<DateTime>(paymentDate),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -1089,6 +1231,10 @@ class Payment extends DataClass implements Insertable<Payment> {
     PaymentType? paymentType,
     String? purpose,
     Value<String?> remarks = const Value.absent(),
+    Value<String?> goodsName = const Value.absent(),
+    Value<int?> goodsQuantityMilli = const Value.absent(),
+    Value<String?> goodsUnit = const Value.absent(),
+    Value<int?> goodsRate = const Value.absent(),
     DateTime? paymentDate,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -1101,6 +1247,12 @@ class Payment extends DataClass implements Insertable<Payment> {
     paymentType: paymentType ?? this.paymentType,
     purpose: purpose ?? this.purpose,
     remarks: remarks.present ? remarks.value : this.remarks,
+    goodsName: goodsName.present ? goodsName.value : this.goodsName,
+    goodsQuantityMilli: goodsQuantityMilli.present
+        ? goodsQuantityMilli.value
+        : this.goodsQuantityMilli,
+    goodsUnit: goodsUnit.present ? goodsUnit.value : this.goodsUnit,
+    goodsRate: goodsRate.present ? goodsRate.value : this.goodsRate,
     paymentDate: paymentDate ?? this.paymentDate,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -1117,6 +1269,12 @@ class Payment extends DataClass implements Insertable<Payment> {
           : this.paymentType,
       purpose: data.purpose.present ? data.purpose.value : this.purpose,
       remarks: data.remarks.present ? data.remarks.value : this.remarks,
+      goodsName: data.goodsName.present ? data.goodsName.value : this.goodsName,
+      goodsQuantityMilli: data.goodsQuantityMilli.present
+          ? data.goodsQuantityMilli.value
+          : this.goodsQuantityMilli,
+      goodsUnit: data.goodsUnit.present ? data.goodsUnit.value : this.goodsUnit,
+      goodsRate: data.goodsRate.present ? data.goodsRate.value : this.goodsRate,
       paymentDate: data.paymentDate.present
           ? data.paymentDate.value
           : this.paymentDate,
@@ -1138,6 +1296,10 @@ class Payment extends DataClass implements Insertable<Payment> {
           ..write('paymentType: $paymentType, ')
           ..write('purpose: $purpose, ')
           ..write('remarks: $remarks, ')
+          ..write('goodsName: $goodsName, ')
+          ..write('goodsQuantityMilli: $goodsQuantityMilli, ')
+          ..write('goodsUnit: $goodsUnit, ')
+          ..write('goodsRate: $goodsRate, ')
           ..write('paymentDate: $paymentDate, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -1155,6 +1317,10 @@ class Payment extends DataClass implements Insertable<Payment> {
     paymentType,
     purpose,
     remarks,
+    goodsName,
+    goodsQuantityMilli,
+    goodsUnit,
+    goodsRate,
     paymentDate,
     createdAt,
     updatedAt,
@@ -1171,6 +1337,10 @@ class Payment extends DataClass implements Insertable<Payment> {
           other.paymentType == this.paymentType &&
           other.purpose == this.purpose &&
           other.remarks == this.remarks &&
+          other.goodsName == this.goodsName &&
+          other.goodsQuantityMilli == this.goodsQuantityMilli &&
+          other.goodsUnit == this.goodsUnit &&
+          other.goodsRate == this.goodsRate &&
           other.paymentDate == this.paymentDate &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
@@ -1185,6 +1355,10 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
   final Value<PaymentType> paymentType;
   final Value<String> purpose;
   final Value<String?> remarks;
+  final Value<String?> goodsName;
+  final Value<int?> goodsQuantityMilli;
+  final Value<String?> goodsUnit;
+  final Value<int?> goodsRate;
   final Value<DateTime> paymentDate;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -1198,6 +1372,10 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     this.paymentType = const Value.absent(),
     this.purpose = const Value.absent(),
     this.remarks = const Value.absent(),
+    this.goodsName = const Value.absent(),
+    this.goodsQuantityMilli = const Value.absent(),
+    this.goodsUnit = const Value.absent(),
+    this.goodsRate = const Value.absent(),
     this.paymentDate = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -1212,6 +1390,10 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     required PaymentType paymentType,
     required String purpose,
     this.remarks = const Value.absent(),
+    this.goodsName = const Value.absent(),
+    this.goodsQuantityMilli = const Value.absent(),
+    this.goodsUnit = const Value.absent(),
+    this.goodsRate = const Value.absent(),
     required DateTime paymentDate,
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -1234,6 +1416,10 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     Expression<String>? paymentType,
     Expression<String>? purpose,
     Expression<String>? remarks,
+    Expression<String>? goodsName,
+    Expression<int>? goodsQuantityMilli,
+    Expression<String>? goodsUnit,
+    Expression<int>? goodsRate,
     Expression<int>? paymentDate,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
@@ -1248,6 +1434,11 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
       if (paymentType != null) 'payment_type': paymentType,
       if (purpose != null) 'purpose': purpose,
       if (remarks != null) 'remarks': remarks,
+      if (goodsName != null) 'goods_name': goodsName,
+      if (goodsQuantityMilli != null)
+        'goods_quantity_milli': goodsQuantityMilli,
+      if (goodsUnit != null) 'goods_unit': goodsUnit,
+      if (goodsRate != null) 'goods_rate': goodsRate,
       if (paymentDate != null) 'payment_date': paymentDate,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -1264,6 +1455,10 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     Value<PaymentType>? paymentType,
     Value<String>? purpose,
     Value<String?>? remarks,
+    Value<String?>? goodsName,
+    Value<int?>? goodsQuantityMilli,
+    Value<String?>? goodsUnit,
+    Value<int?>? goodsRate,
     Value<DateTime>? paymentDate,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -1278,6 +1473,10 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
       paymentType: paymentType ?? this.paymentType,
       purpose: purpose ?? this.purpose,
       remarks: remarks ?? this.remarks,
+      goodsName: goodsName ?? this.goodsName,
+      goodsQuantityMilli: goodsQuantityMilli ?? this.goodsQuantityMilli,
+      goodsUnit: goodsUnit ?? this.goodsUnit,
+      goodsRate: goodsRate ?? this.goodsRate,
       paymentDate: paymentDate ?? this.paymentDate,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -1309,6 +1508,18 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     }
     if (remarks.present) {
       map['remarks'] = Variable<String>(remarks.value);
+    }
+    if (goodsName.present) {
+      map['goods_name'] = Variable<String>(goodsName.value);
+    }
+    if (goodsQuantityMilli.present) {
+      map['goods_quantity_milli'] = Variable<int>(goodsQuantityMilli.value);
+    }
+    if (goodsUnit.present) {
+      map['goods_unit'] = Variable<String>(goodsUnit.value);
+    }
+    if (goodsRate.present) {
+      map['goods_rate'] = Variable<int>(goodsRate.value);
     }
     if (paymentDate.present) {
       map['payment_date'] = Variable<int>(
@@ -1350,6 +1561,10 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
           ..write('paymentType: $paymentType, ')
           ..write('purpose: $purpose, ')
           ..write('remarks: $remarks, ')
+          ..write('goodsName: $goodsName, ')
+          ..write('goodsQuantityMilli: $goodsQuantityMilli, ')
+          ..write('goodsUnit: $goodsUnit, ')
+          ..write('goodsRate: $goodsRate, ')
           ..write('paymentDate: $paymentDate, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -9712,6 +9927,10 @@ typedef $$PaymentsTableCreateCompanionBuilder =
       required PaymentType paymentType,
       required String purpose,
       Value<String?> remarks,
+      Value<String?> goodsName,
+      Value<int?> goodsQuantityMilli,
+      Value<String?> goodsUnit,
+      Value<int?> goodsRate,
       required DateTime paymentDate,
       required DateTime createdAt,
       required DateTime updatedAt,
@@ -9727,6 +9946,10 @@ typedef $$PaymentsTableUpdateCompanionBuilder =
       Value<PaymentType> paymentType,
       Value<String> purpose,
       Value<String?> remarks,
+      Value<String?> goodsName,
+      Value<int?> goodsQuantityMilli,
+      Value<String?> goodsUnit,
+      Value<int?> goodsRate,
       Value<DateTime> paymentDate,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -9789,6 +10012,26 @@ class $$PaymentsTableFilterComposer
 
   ColumnFilters<String> get remarks => $composableBuilder(
     column: $table.remarks,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get goodsName => $composableBuilder(
+    column: $table.goodsName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get goodsQuantityMilli => $composableBuilder(
+    column: $table.goodsQuantityMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get goodsUnit => $composableBuilder(
+    column: $table.goodsUnit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get goodsRate => $composableBuilder(
+    column: $table.goodsRate,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9880,6 +10123,26 @@ class $$PaymentsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get goodsName => $composableBuilder(
+    column: $table.goodsName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get goodsQuantityMilli => $composableBuilder(
+    column: $table.goodsQuantityMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get goodsUnit => $composableBuilder(
+    column: $table.goodsUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get goodsRate => $composableBuilder(
+    column: $table.goodsRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get paymentDate => $composableBuilder(
     column: $table.paymentDate,
     builder: (column) => ColumnOrderings(column),
@@ -9955,6 +10218,20 @@ class $$PaymentsTableAnnotationComposer
 
   GeneratedColumn<String> get remarks =>
       $composableBuilder(column: $table.remarks, builder: (column) => column);
+
+  GeneratedColumn<String> get goodsName =>
+      $composableBuilder(column: $table.goodsName, builder: (column) => column);
+
+  GeneratedColumn<int> get goodsQuantityMilli => $composableBuilder(
+    column: $table.goodsQuantityMilli,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get goodsUnit =>
+      $composableBuilder(column: $table.goodsUnit, builder: (column) => column);
+
+  GeneratedColumn<int> get goodsRate =>
+      $composableBuilder(column: $table.goodsRate, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<DateTime, int> get paymentDate =>
       $composableBuilder(
@@ -10035,6 +10312,10 @@ class $$PaymentsTableTableManager
                 Value<PaymentType> paymentType = const Value.absent(),
                 Value<String> purpose = const Value.absent(),
                 Value<String?> remarks = const Value.absent(),
+                Value<String?> goodsName = const Value.absent(),
+                Value<int?> goodsQuantityMilli = const Value.absent(),
+                Value<String?> goodsUnit = const Value.absent(),
+                Value<int?> goodsRate = const Value.absent(),
                 Value<DateTime> paymentDate = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -10048,6 +10329,10 @@ class $$PaymentsTableTableManager
                 paymentType: paymentType,
                 purpose: purpose,
                 remarks: remarks,
+                goodsName: goodsName,
+                goodsQuantityMilli: goodsQuantityMilli,
+                goodsUnit: goodsUnit,
+                goodsRate: goodsRate,
                 paymentDate: paymentDate,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -10063,6 +10348,10 @@ class $$PaymentsTableTableManager
                 required PaymentType paymentType,
                 required String purpose,
                 Value<String?> remarks = const Value.absent(),
+                Value<String?> goodsName = const Value.absent(),
+                Value<int?> goodsQuantityMilli = const Value.absent(),
+                Value<String?> goodsUnit = const Value.absent(),
+                Value<int?> goodsRate = const Value.absent(),
                 required DateTime paymentDate,
                 required DateTime createdAt,
                 required DateTime updatedAt,
@@ -10076,6 +10365,10 @@ class $$PaymentsTableTableManager
                 paymentType: paymentType,
                 purpose: purpose,
                 remarks: remarks,
+                goodsName: goodsName,
+                goodsQuantityMilli: goodsQuantityMilli,
+                goodsUnit: goodsUnit,
+                goodsRate: goodsRate,
                 paymentDate: paymentDate,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

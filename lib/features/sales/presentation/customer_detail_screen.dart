@@ -282,7 +282,7 @@ class IncomingPaymentTile extends StatelessWidget {
                     Text(
                       [
                         if (showCustomer) methodLabel(p.method, l),
-                        if (c != null) '${c.bankName} · ${l.chequeNo(c.chequeNumber)}',
+                        if (c != null) hasChequeNumber(c.chequeNumber) ? '${c.bankName} · ${l.chequeNo(c.chequeNumber)}' : c.bankName,
                         f.date(p.paymentDate),
                       ].join(' · '),
                       style: theme.textTheme.bodySmall,
