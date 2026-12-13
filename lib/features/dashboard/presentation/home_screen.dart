@@ -83,6 +83,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
           ),
           const SizedBox(height: 16),
           const _QuickActions(),
+          const SizedBox(height: 16),
+          _IncomingCard(day: _today, outgoing: report.value?.outgoing),
           report.maybeWhen(
             data: (r) => _CategorySummary(report: r),
             orElse: () => const SizedBox.shrink(),
@@ -285,6 +287,14 @@ class _QuickActions extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
+        FilledButton.icon(
+          key: const ValueKey('add-sale-home'),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(66), backgroundColor: AppColors.normal),
+          onPressed: () => context.push<void>('/sale/new'),
+          icon: const Icon(Icons.point_of_sale, size: 26),
+          label: Text(l.recordSale, textAlign: TextAlign.center),
+        ),
+        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
@@ -312,6 +322,121 @@ class _QuickActions extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Money coming in, kept apart from money going out. Sales and pending
+/// cheques are not cash: only confirmed payments count as received.
+class _IncomingCard extends ConsumerWidget {
+  const _IncomingCard({required this.day, required this.outgoing});
+
+  final DateTime day;
+  final int? outgoing;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final f = context.fmt;
+    final theme = Theme.of(context);
+    final ledger = ref.watch(ledgerProvider).value;
+    if (ledger == null) return const SizedBox.shrink();
+    final s = ledger.incomingSummary(DateRange.day(day));
+    final net = outgoing == null ? null : s.confirmedIncoming - outgoing!;
+    final due = [
+      for (final c in ledger.upcomingCheques())
+        if (!c.cheque.chequeDate.isAfter(DateTime(day.year, day.month, day.day, 23, 59, 59))) c,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (due.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: InfoBanner(
+              key: const ValueKey('cheques-due-banner'),
+              message: l.chequesReachedDate(due.length),
+              icon: Icons.event_available,
+              action: const Icon(Icons.chevron_right),
+              onTap: () => context.go('/sales'),
+            ),
+          ),
+        Card(
+          key: const ValueKey('incoming-card'),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.south_west, color: AppColors.success),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(l.moneyComingIn, style: theme.textTheme.titleMedium)),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: StatTile(
+                        key: const ValueKey('home-sales-recorded'),
+                        label: l.salesRecordedToday,
+                        value: f.money(s.salesRecorded),
+                      ),
+                    ),
+                    Expanded(
+                      child: StatTile(
+                        key: const ValueKey('home-confirmed-incoming'),
+                        label: l.confirmedIncomingToday,
+                        value: f.money(s.confirmedIncoming),
+                        color: AppColors.success,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: StatTile(
+                        key: const ValueKey('home-pending-cheques'),
+                        label: l.pendingCheques,
+                        value: f.money(s.pendingCheques),
+                        color: AppColors.warning,
+                      ),
+                    ),
+                    Expanded(
+                      child: StatTile(
+                        key: const ValueKey('home-outstanding'),
+                        label: l.stillOwed,
+                        value: f.money(s.outstanding),
+                        color: s.outstanding > 0 ? AppColors.danger : AppColors.success,
+                      ),
+                    ),
+                  ],
+                ),
+                const Divider(height: 28),
+                Row(
+                  children: [
+                    Expanded(child: Text(l.netConfirmedCashToday, style: theme.textTheme.titleSmall)),
+                    Text(
+                      net == null ? '…' : f.money(net),
+                      key: const ValueKey('home-net-cash'),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: (net ?? 0) >= 0 ? AppColors.success : AppColors.danger,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(l.netCashNote, style: theme.textTheme.bodySmall),
+              ],
+            ),
+          ),
         ),
       ],
     );

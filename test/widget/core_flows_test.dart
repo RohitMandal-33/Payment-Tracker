@@ -7,6 +7,7 @@ import 'package:business_payment_register/core/database/default_data.dart';
 import 'package:business_payment_register/features/payments/domain/payment_models.dart';
 import 'package:business_payment_register/features/expenses/domain/expense_models.dart';
 import 'package:business_payment_register/features/people/domain/person_models.dart';
+import 'package:business_payment_register/features/sales/domain/sales_models.dart';
 import 'package:business_payment_register/shared/models/enums.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
@@ -175,5 +176,89 @@ void main() {
     await settle(tester);
 
     expect(await db(tester, () => r.payments.getPayments(const PaymentFilter())), hasLength(1));
+  });
+  testWidgets('record a two-product sale, a cheque, then confirm the cheque', (tester) async {
+    await pumpApp(tester);
+    final String customerId = await db(tester, () => r.customers.addCustomer(const CustomerInput(name: 'Sharma Traders')));
+
+    // Record Product Sale from Home.
+    await tester.tap(find.byKey(const ValueKey('add-sale-home')));
+    await settle(tester);
+    // The customer list opens straight away, like the person list does.
+    await tester.tap(find.text('Sharma Traders'));
+    await settle(tester);
+
+    await tester.tap(find.byKey(const ValueKey('pick-product-0')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('choose-${DefaultProducts.paddyId}')));
+    await settle(tester);
+    await tester.enterText(find.byKey(const ValueKey('qty-0')), '2000');
+    await tester.enterText(find.byKey(const ValueKey('rate-0')), '35');
+
+    final addLine = find.byKey(const ValueKey('add-line'));
+    await tester.ensureVisible(addLine);
+    await tester.tap(addLine);
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('pick-product-1')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('choose-${DefaultProducts.maizeId}')));
+    await settle(tester);
+    await tester.enterText(find.byKey(const ValueKey('qty-1')), '1000');
+    await tester.enterText(find.byKey(const ValueKey('rate-1')), '30');
+    await tester.pump();
+
+    final save = find.byKey(const ValueKey('save-sale'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await settle(tester);
+
+    // Saved with both lines; the total is the sum of the lines.
+    final ledger = await db(tester, () => r.sales.loadLedger());
+    final sales = ledger.saleDetails(customerId: customerId);
+    expect(sales, hasLength(1));
+    expect(sales.single.sale.totalAmount, 10000000); // NPR 1,00,000
+    expect(sales.single.items, hasLength(2));
+
+    // Offer to record the payment right away: choose a cheque of NPR 40,000.
+    await tester.tap(find.byKey(const ValueKey('payment-now')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('method-cheque')));
+    await tester.pump();
+    await tester.enterText(find.byType(TextFormField).first, '40000');
+    await tester.enterText(find.byKey(const ValueKey('cheque-number')), '000123');
+    await tester.enterText(find.byKey(const ValueKey('cheque-bank')), 'Nabil Bank');
+    await tester.pump();
+    // Let the "sale saved" message disappear; it sits over the Save button.
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pump(const Duration(seconds: 1));
+    final saveIncoming = find.byKey(const ValueKey('save-incoming'));
+    await tester.scrollUntilVisible(saveIncoming, 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(saveIncoming);
+    await settle(tester);
+
+    var money = (await db(tester, () => r.sales.loadLedger())).saleMoney(sales.single.sale);
+    expect(money.confirmed, 0, reason: 'a received cheque is not money yet');
+    expect(money.pending, 4000000);
+    expect(money.outstanding, 10000000);
+    expect(find.byKey(const ValueKey('home-pending-cheques')), findsOneWidget);
+
+    // Confirm the cheque from the cheque tracker.
+    await tester.tap(find.text('Sales').last);
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('tab-cheques')));
+    await settle(tester);
+    await tester.tap(find.textContaining('000123').first);
+    await settle(tester);
+    final confirm = find.byKey(const ValueKey('confirm-payment'));
+    await tester.scrollUntilVisible(confirm, 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(confirm);
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('confirm-payment-yes')));
+    await settle(tester);
+
+    money = (await db(tester, () => r.sales.loadLedger())).saleMoney(sales.single.sale);
+    expect(money.confirmed, 4000000);
+    expect(money.pending, 0);
+    expect(money.outstanding, 6000000);
   });
 }

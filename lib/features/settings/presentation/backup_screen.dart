@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/backup/cloud_config.dart';
 import '../../../core/backup/cloud_sync_service.dart';
 import '../../../core/backup/local_backup_service.dart';
 import '../../../core/backup/record_merger.dart';
@@ -249,7 +250,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           ),
           SectionHeader(l.cloudBackup),
           if (!auth.isConfigured)
-            InfoBanner(message: l.cloudNotConfigured)
+            InfoBanner(message: '${l.cloudNotConfigured}\n\n(${CloudConfig.diagnostic})')
           else if (!signedIn)
             Card(
               child: Padding(

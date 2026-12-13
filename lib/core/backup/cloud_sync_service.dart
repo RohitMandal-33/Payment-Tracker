@@ -13,6 +13,7 @@ import 'backup_status_repository.dart';
 import 'record_codec.dart';
 import 'record_merger.dart';
 import 'remote_store.dart';
+import 'sync_registry.dart';
 
 /// Short, stable error codes stored with the last sync attempt.
 enum SyncErrorCode { offline, signedOut, server, integrity, unknown }
@@ -68,11 +69,14 @@ class SyncReport {
 ///
 /// Local rows are never deleted, whatever happens on the network.
 class CloudSyncService {
-  CloudSyncService(this._db, this._remote, {Clock clock = const Clock()}) : _clock = clock;
+  CloudSyncService(this._db, this._remote, {Clock clock = const Clock()})
+    : _clock = clock,
+      _registry = SyncRegistry(_db);
 
   final AppDatabase _db;
   final RemoteStore _remote;
   final Clock _clock;
+  final SyncRegistry _registry;
   late final BackupStatusRepository _status = BackupStatusRepository(_db);
 
   static const pageSize = 500;
@@ -97,8 +101,14 @@ class CloudSyncService {
       }
       if (fullRestore) cursors = {};
 
-      final pulled = await _pull(cursors);
-      final pushed = await _push(uid);
+      final missing = <String>{};
+      final pulled = await _pull(cursors, missing);
+      final pushed = await _push(uid, missing);
+      if (missing.isNotEmpty) {
+        // Everything else was backed up; the owner must add the new tables
+        // to the cloud project (supabase/migrations/0002_*.sql).
+        throw SyncException(SyncErrorCode.server, 'cloud tables missing: ${missing.join(', ')}');
+      }
       final remaining = await pendingCount();
       await _writeMeta(
         SyncMetadataCompanion(
@@ -119,31 +129,33 @@ class CloudSyncService {
 
   Stream<SyncMetadataData> watchMeta() => _status.watchMeta();
 
-  Future<MergeResult> _pull(Map<String, int> cursors) async {
+  /// The cloud project does not have this table yet (migration not run).
+  static bool _isMissingTable(Object e) =>
+      e is PostgrestException && (e.code == 'PGRST205' || e.code == '42P01');
+
+  Future<MergeResult> _pull(Map<String, int> cursors, Set<String> missing) async {
     final batch = MergeBatch();
     final next = Map<String, int>.of(cursors);
-    for (final table in SyncTables.ordered) {
+    for (final spec in _registry.specs) {
+      final table = spec.name;
       var high = cursors[table] ?? 0;
       var cursor = high > pullOverlap ? high - pullOverlap : 0;
-      while (true) {
-        final rows = await _remote.fetchAfter(table, cursor, pageSize);
-        for (final m in rows) {
-          const s = SyncStatus.synced;
-          switch (table) {
-            case SyncTables.people:
-              batch.people.add(RecordCodec.personFrom(m, s));
-            case SyncTables.categories:
-              batch.categories.add(RecordCodec.categoryFrom(m, s));
-            case SyncTables.payments:
-              batch.payments.add(RecordCodec.paymentFrom(m, s));
-            case SyncTables.expenses:
-              batch.expenses.add(RecordCodec.expenseFrom(m, s));
+      try {
+        while (true) {
+          final rows = await _remote.fetchAfter(table, cursor, pageSize);
+          for (final m in rows) {
+            batch.rows(table).add(spec.decode(m, SyncStatus.synced));
+            final seq = m['server_seq'];
+            if (seq is int && seq > cursor) cursor = seq;
+            if (seq is int && seq > high) high = seq;
           }
-          final seq = m['server_seq'];
-          if (seq is int && seq > cursor) cursor = seq;
-          if (seq is int && seq > high) high = seq;
+          if (rows.length < pageSize) break;
         }
-        if (rows.length < pageSize) break;
+      } catch (e) {
+        if (!_isMissingTable(e)) rethrow;
+        missing.add(table);
+        batch.rows(table).clear();
+        continue;
       }
       next[table] = high;
     }
@@ -155,84 +167,41 @@ class CloudSyncService {
     return result;
   }
 
-  Future<int> _push(String uid) async {
+  Future<int> _push(String uid, Set<String> missing) async {
     var pushed = 0;
-    pushed += await _pushTable(
-      SyncTables.people,
-      () => (_db.select(_db.people)
-            ..where((t) => t.syncStatus.equalsValue(SyncStatus.pending))
-            ..limit(pageSize))
-          .get(),
-      RecordCodec.person,
-      (r) => (r.id, r.updatedAt),
-      _db.people,
-      uid,
-    );
-    pushed += await _pushTable(
-      SyncTables.categories,
-      () => (_db.select(_db.expenseCategories)
-            ..where((t) => t.syncStatus.equalsValue(SyncStatus.pending))
-            ..limit(pageSize))
-          .get(),
-      RecordCodec.category,
-      (r) => (r.id, r.updatedAt),
-      _db.expenseCategories,
-      uid,
-    );
-    pushed += await _pushTable(
-      SyncTables.payments,
-      () => (_db.select(_db.payments)
-            ..where((t) => t.syncStatus.equalsValue(SyncStatus.pending))
-            ..limit(pageSize))
-          .get(),
-      RecordCodec.payment,
-      (r) => (r.id, r.updatedAt),
-      _db.payments,
-      uid,
-    );
-    pushed += await _pushTable(
-      SyncTables.expenses,
-      () => (_db.select(_db.businessExpenses)
-            ..where((t) => t.syncStatus.equalsValue(SyncStatus.pending))
-            ..limit(pageSize))
-          .get(),
-      RecordCodec.expense,
-      (r) => (r.id, r.updatedAt),
-      _db.businessExpenses,
-      uid,
-    );
+    for (final spec in _registry.specs) {
+      if (missing.contains(spec.name)) continue;
+      try {
+        pushed += await _pushTable(spec, uid);
+      } catch (e) {
+        if (!_isMissingTable(e)) rethrow;
+        missing.add(spec.name);
+      }
+    }
     return pushed;
   }
 
-  Future<int> _pushTable<T>(
-    String remoteTable,
-    Future<List<T>> Function() loadPending,
-    Map<String, Object?> Function(T) encode,
-    (String, DateTime) Function(T) versionOf,
-    TableInfo<Table, dynamic> table,
-    String uid,
-  ) async {
+  Future<int> _pushTable(SyncTableSpec spec, String uid) async {
     var pushed = 0;
     final attempted = <String>{};
     while (true) {
-      final rows = (await loadPending()).where((r) => !attempted.contains(versionOf(r).$1)).toList();
+      final rows = (await spec.loadPending(pageSize)).where((r) => !attempted.contains(r.id)).toList();
       if (rows.isEmpty) break;
-      await _remote.upsert(remoteTable, [
-        for (final r in rows) {...encode(r), 'user_id': uid},
+      await _remote.upsert(spec.name, [
+        for (final r in rows) {...r.map, 'user_id': uid},
       ]);
       await _db.transaction(() async {
         for (final r in rows) {
-          final (id, updatedAt) = versionOf(r);
-          attempted.add(id);
+          attempted.add(r.id);
           // Only mark synced if the row was not edited while uploading.
           await _db.customUpdate(
-            'UPDATE ${table.actualTableName} SET sync_status = ? WHERE id = ? AND updated_at = ?',
+            'UPDATE ${spec.table.actualTableName} SET sync_status = ? WHERE id = ? AND updated_at = ?',
             variables: [
               Variable.withString(SyncStatus.synced.name),
-              Variable.withString(id),
-              Variable.withInt(updatedAt.millisecondsSinceEpoch),
+              Variable.withString(r.id),
+              Variable.withInt(r.updatedAt.millisecondsSinceEpoch),
             ],
-            updates: {table},
+            updates: {spec.table},
           );
         }
       });
@@ -243,11 +212,11 @@ class CloudSyncService {
 
   Future<void> _markEverythingPending() async {
     await _db.transaction(() async {
-      for (final (table, _) in _status.statusColumns()) {
+      for (final spec in _registry.specs) {
         await _db.customUpdate(
-          'UPDATE ${table.actualTableName} SET sync_status = ?',
+          'UPDATE ${spec.table.actualTableName} SET sync_status = ?',
           variables: [Variable.withString(SyncStatus.pending.name)],
-          updates: {table},
+          updates: {spec.table},
         );
       }
     });

@@ -1179,4 +1179,944 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorCategoryMissing => 'This category is no longer available.';
+
+  @override
+  String get navSales => 'Sales';
+
+  @override
+  String get salesTitle => 'Sales';
+
+  @override
+  String get tabSales => 'Sales';
+
+  @override
+  String get tabCustomers => 'Customers';
+
+  @override
+  String get tabCheques => 'Cheques';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get archived => 'Archived';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get method => 'Method';
+
+  @override
+  String get customer => 'Customer';
+
+  @override
+  String get product => 'Product';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String get rate => 'Rate';
+
+  @override
+  String get unit => 'Unit';
+
+  @override
+  String get notYet => 'Not yet';
+
+  @override
+  String get noMatches => 'Nothing matches.';
+
+  @override
+  String get productsTitle => 'Products';
+
+  @override
+  String get productsHelp =>
+      'The products you sell. Archive a product to hide it from new sales; old sales keep it.';
+
+  @override
+  String get addProduct => 'Add product';
+
+  @override
+  String get editProduct => 'Edit product';
+
+  @override
+  String get productName => 'Product name';
+
+  @override
+  String productSaved(String name) {
+    return '$name saved';
+  }
+
+  @override
+  String productArchived(String name) {
+    return '$name archived';
+  }
+
+  @override
+  String productActiveAgain(String name) {
+    return '$name is active again';
+  }
+
+  @override
+  String get archiveProduct => 'Archive product';
+
+  @override
+  String get unarchiveProduct => 'Make active again';
+
+  @override
+  String defaultUnitIs(String unit) {
+    return 'Default unit: $unit';
+  }
+
+  @override
+  String get manageProducts => 'Manage';
+
+  @override
+  String get chooseProduct => 'Choose product';
+
+  @override
+  String get productPaddy => 'Paddy';
+
+  @override
+  String get productMaize => 'Maize';
+
+  @override
+  String get productJute => 'Jute';
+
+  @override
+  String get productWheat => 'Wheat';
+
+  @override
+  String get productRice => 'Rice';
+
+  @override
+  String get unitKg => 'KG';
+
+  @override
+  String get unitQuintal => 'Quintal';
+
+  @override
+  String get unitMetricTon => 'Metric Ton';
+
+  @override
+  String get unitSack => 'Sack';
+
+  @override
+  String get chooseUnit => 'Choose unit';
+
+  @override
+  String get otherUnit => 'Other unit';
+
+  @override
+  String get otherUnitHint => 'e.g. Bundle, Drum';
+
+  @override
+  String get useUnit => 'Use';
+
+  @override
+  String get noUnitConversion =>
+      'Quantities are never converted between units. Each unit is kept exactly as you enter it.';
+
+  @override
+  String get productReport => 'Product report';
+
+  @override
+  String get addCustomer => 'Add Customer';
+
+  @override
+  String get addNewCustomer => 'New customer';
+
+  @override
+  String get newCustomer => 'New Customer';
+
+  @override
+  String get editCustomer => 'Edit Customer';
+
+  @override
+  String get customerName => 'Customer / business name';
+
+  @override
+  String get contactPerson => 'Contact person';
+
+  @override
+  String get saveCustomer => 'Save Customer';
+
+  @override
+  String customerSaved(String name) {
+    return '$name saved';
+  }
+
+  @override
+  String get customerUpdated => 'Customer updated';
+
+  @override
+  String get chooseCustomer => 'Choose customer';
+
+  @override
+  String get chooseCustomerFirst => 'Please choose a customer.';
+
+  @override
+  String get tapToChooseCustomer => 'Tap to choose a customer';
+
+  @override
+  String get searchCustomers => 'Search by name, contact or phone';
+
+  @override
+  String get noCustomersYet => 'No customers yet';
+
+  @override
+  String get noCustomersYetHelp => 'Add the people and businesses you sell to.';
+
+  @override
+  String customersOweTotal(String amount) {
+    return 'Customers still owe you $amount';
+  }
+
+  @override
+  String get customersOweShort => 'Customers still owe';
+
+  @override
+  String customerSince(String date) {
+    return 'Customer since $date';
+  }
+
+  @override
+  String customerArchived(String name) {
+    return '$name archived';
+  }
+
+  @override
+  String customerActiveAgain(String name) {
+    return '$name is active again';
+  }
+
+  @override
+  String customerDeleted(String name) {
+    return '$name deleted';
+  }
+
+  @override
+  String get customerArchivedBanner =>
+      'This customer is archived. No new sales can be added, but every record is kept.';
+
+  @override
+  String get archiveCustomer => 'Archive customer';
+
+  @override
+  String get unarchiveCustomer => 'Move back to active';
+
+  @override
+  String get deleteCustomer => 'Delete customer';
+
+  @override
+  String deleteCustomerTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get deleteCustomerMessage =>
+      'This customer has no sales or payments. It can be restored from Deleted records.';
+
+  @override
+  String get cannotDeleteCustomerTitle => 'This customer cannot be deleted';
+
+  @override
+  String cannotDeleteCustomerMessage(String name) {
+    return '$name has sales or payments, so they cannot be deleted. Archive them instead: they disappear from lists but every record is kept.';
+  }
+
+  @override
+  String get customerLedger => 'Customer ledger';
+
+  @override
+  String get customerCredit => 'Customer credit';
+
+  @override
+  String get totalSales => 'Total sales';
+
+  @override
+  String get productsBought => 'Products bought';
+
+  @override
+  String get salesHistory => 'Sales history';
+
+  @override
+  String get paymentsReceivedHistory => 'Payments received';
+
+  @override
+  String get noIncomingYet => 'No payments received yet.';
+
+  @override
+  String get recordSale => 'Record Product Sale';
+
+  @override
+  String get newSale => 'New Sale';
+
+  @override
+  String get editSale => 'Edit Sale';
+
+  @override
+  String get saleDetails => 'Sale';
+
+  @override
+  String get productsSold => 'Products sold';
+
+  @override
+  String get addAnotherProduct => 'Add another product';
+
+  @override
+  String get removeLine => 'Remove this product';
+
+  @override
+  String ratePerUnit(String unit) {
+    return 'Rate per $unit';
+  }
+
+  @override
+  String get lineTotal => 'Line total';
+
+  @override
+  String get grandTotal => 'Grand total';
+
+  @override
+  String get invalidQuantityError => 'Enter a quantity.';
+
+  @override
+  String get saveSale => 'Save Sale';
+
+  @override
+  String saleSaved(String total) {
+    return 'Sale of $total saved';
+  }
+
+  @override
+  String get saleUpdated => 'Sale updated';
+
+  @override
+  String get saleSavedTitle => 'Sale saved';
+
+  @override
+  String recordPaymentNowQuestion(String total) {
+    return 'The sale of $total is saved. Do you want to record a payment or cheque for it now?';
+  }
+
+  @override
+  String get recordPaymentOrCheque => 'Record payment / cheque';
+
+  @override
+  String get saleTotal => 'Sale total';
+
+  @override
+  String saleOf(String amount) {
+    return 'Sale of $amount';
+  }
+
+  @override
+  String get customerLockedNote =>
+      'The customer cannot be changed because payments are recorded for this sale.';
+
+  @override
+  String get deleteSale => 'Delete sale';
+
+  @override
+  String get deleteSaleTitle => 'Delete this sale?';
+
+  @override
+  String deleteSaleMessage(String name, String amount) {
+    return 'Delete the sale of $amount to $name? It can be restored from Deleted records.';
+  }
+
+  @override
+  String get saleDeleted => 'Sale deleted';
+
+  @override
+  String get searchSales => 'Search customer, product or remarks';
+
+  @override
+  String get noSalesYet => 'No sales yet';
+
+  @override
+  String get noSalesYetHelp =>
+      'Tap \"Record Product Sale\" to add the first one.';
+
+  @override
+  String get noSalesInPeriod => 'No sales in this period.';
+
+  @override
+  String salesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sales',
+      one: '1 sale',
+      zero: 'No sales',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fullyPaid => 'Fully paid';
+
+  @override
+  String owedAmount(String amount) {
+    return 'Owed $amount';
+  }
+
+  @override
+  String chequeWaitingAmount(String amount) {
+    return 'Cheque waiting: $amount';
+  }
+
+  @override
+  String get paymentsForThisSale => 'Payments for this sale';
+
+  @override
+  String get noPaymentsForSale => 'No payment recorded for this sale yet.';
+
+  @override
+  String get paidConfirmed => 'Paid (confirmed)';
+
+  @override
+  String get pendingCheques => 'Pending cheques';
+
+  @override
+  String get stillOwed => 'Still owed';
+
+  @override
+  String get pendingNotMoneyNote =>
+      'Pending cheques are not money yet and do not reduce the amount still owed.';
+
+  @override
+  String get recordIncomingPayment => 'Record Payment Received';
+
+  @override
+  String get newIncomingPayment => 'Payment Received';
+
+  @override
+  String get incomingPaymentTitle => 'Payment received';
+
+  @override
+  String get howPaid => 'How did they pay?';
+
+  @override
+  String get methodCheque => 'Cheque';
+
+  @override
+  String get methodCash => 'Cash';
+
+  @override
+  String get methodBankTransfer => 'Bank transfer';
+
+  @override
+  String get methodOther => 'Other';
+
+  @override
+  String get paymentDate => 'Payment date';
+
+  @override
+  String get saveIncomingPayment => 'Save payment';
+
+  @override
+  String get saveCheque => 'Save cheque';
+
+  @override
+  String incomingSaved(String amount, String name) {
+    return '$amount received from $name';
+  }
+
+  @override
+  String chequeSaved(String amount, String name) {
+    return 'Cheque for $amount from $name saved. It is not counted as money until it clears.';
+  }
+
+  @override
+  String get whatDoesThisSettle => 'What does this settle?';
+
+  @override
+  String get allocationHelp =>
+      'Type how much of this payment goes to each sale.';
+
+  @override
+  String get fillAutomatically => 'Fill automatically';
+
+  @override
+  String get noOpenSales =>
+      'This customer has no unpaid sales. The payment can only be kept as customer credit.';
+
+  @override
+  String canTakeUpTo(String amount) {
+    return 'Can take up to $amount';
+  }
+
+  @override
+  String get tooMuch => 'Too much';
+
+  @override
+  String allocatedOfTotal(String allocated, String total) {
+    return 'Settling $allocated of $total';
+  }
+
+  @override
+  String unallocatedAmount(String amount) {
+    return '$amount is not assigned to any sale';
+  }
+
+  @override
+  String get keepAsCredit => 'Keep the rest as customer credit';
+
+  @override
+  String get keepAsCreditHelp =>
+      'The customer paid more than the sales you chose. You can use it for a later sale.';
+
+  @override
+  String get errorOverAllocated =>
+      'More than the payment amount has been assigned.';
+
+  @override
+  String errorUnallocated(String amount) {
+    return '$amount is not assigned to any sale. Assign it, or switch on \"Keep the rest as customer credit\".';
+  }
+
+  @override
+  String get thisPaymentSettles => 'This payment settles';
+
+  @override
+  String get settlesNothing => 'This payment is not assigned to any sale.';
+
+  @override
+  String allocationEditHelp(String amount) {
+    return 'Choose which sales this payment of $amount settles.';
+  }
+
+  @override
+  String get allocationUpdated => 'Updated what this payment settles.';
+
+  @override
+  String paymentKeptAsCredit(String amount) {
+    return '$amount of this payment is kept as customer credit.';
+  }
+
+  @override
+  String get deleteIncomingTitle => 'Delete this payment?';
+
+  @override
+  String deleteIncomingMessage(String amount) {
+    return 'This removes the payment of $amount from every total. The record is kept and can be restored.';
+  }
+
+  @override
+  String get incomingDeleted => 'Payment deleted';
+
+  @override
+  String get stateConfirmed => 'Received';
+
+  @override
+  String get statePending => 'Waiting for bank';
+
+  @override
+  String get stateNotCounted => 'Not counted';
+
+  @override
+  String get stateConfirmedExplain => 'This money counts as received.';
+
+  @override
+  String get stateNotCountedExplain =>
+      'This cheque bounced or was cancelled, so it is not counted as money.';
+
+  @override
+  String get chequeReceived => 'Received';
+
+  @override
+  String get chequeDeposited => 'Deposited';
+
+  @override
+  String get chequeCleared => 'Cleared';
+
+  @override
+  String get chequeBounced => 'Bounced';
+
+  @override
+  String get chequeCancelled => 'Cancelled';
+
+  @override
+  String get chequeDetails => 'Cheque details';
+
+  @override
+  String get chequeDetailsTitle => 'Cheque';
+
+  @override
+  String get chequeNumber => 'Cheque number';
+
+  @override
+  String chequeNo(String number) {
+    return 'Cheque no. $number';
+  }
+
+  @override
+  String get chequeNumberRequired => 'Enter the cheque number.';
+
+  @override
+  String get issuingBank => 'Issuing bank';
+
+  @override
+  String get bankRequired => 'Enter the bank name.';
+
+  @override
+  String get chequeReceivedDate => 'Date cheque received';
+
+  @override
+  String get receivedOn => 'Received';
+
+  @override
+  String get chequeDateLabel => 'Cheque date';
+
+  @override
+  String get chequeDateHint => 'The date written on the cheque';
+
+  @override
+  String get depositDate => 'Deposit date';
+
+  @override
+  String get depositDateOptional => 'Deposit date (optional)';
+
+  @override
+  String get notDepositedYet => 'Not deposited yet';
+
+  @override
+  String get clearanceDate => 'Clearance date';
+
+  @override
+  String clearedOn(String date) {
+    return 'Cleared $date';
+  }
+
+  @override
+  String get dateReached => 'Date reached';
+
+  @override
+  String get chequePhoto => 'Cheque photo';
+
+  @override
+  String get chequePhotoOptional => 'Cheque photo (optional)';
+
+  @override
+  String get photoStaysOnPhone => 'The photo stays on this phone only.';
+
+  @override
+  String get photoAttached => 'Photo attached';
+
+  @override
+  String get noPhoto => 'No photo';
+
+  @override
+  String get chequeNotMoneyYet =>
+      'This cheque is not money yet. It counts only after you confirm that the bank paid it.';
+
+  @override
+  String get editChequeDetails => 'Edit cheque details';
+
+  @override
+  String get chequeUpdated => 'Cheque details updated';
+
+  @override
+  String get markDeposited => 'Mark deposited at bank';
+
+  @override
+  String get chequeMarkedDeposited => 'Cheque marked as deposited';
+
+  @override
+  String get confirmPayment => 'Confirm Payment';
+
+  @override
+  String confirmPaymentQuestion(String amount, String number, String bank) {
+    return 'Did the bank pay the cheque of $amount (no. $number, $bank)?';
+  }
+
+  @override
+  String get actualClearanceDate => 'Actual clearance date';
+
+  @override
+  String get confirmedAmount => 'Confirmed amount';
+
+  @override
+  String get confirmedLessNote =>
+      'The bank paid less than the cheque. The sales this cheque settles will be reduced to match.';
+
+  @override
+  String get confirmedMoreThanCheque =>
+      'The confirmed amount cannot be more than the cheque.';
+
+  @override
+  String paymentConfirmedMessage(String amount) {
+    return 'Payment of $amount confirmed';
+  }
+
+  @override
+  String get markBounced => 'Mark bounced';
+
+  @override
+  String get markBouncedMessage =>
+      'The money will no longer count as received and the amount becomes owed again.';
+
+  @override
+  String get chequeMarkedBounced =>
+      'Cheque marked as bounced. The amount is owed again.';
+
+  @override
+  String get cancelCheque => 'Cancel cheque';
+
+  @override
+  String get cancelChequeMessage =>
+      'A cancelled cheque is not counted as money. You can reopen it later if needed.';
+
+  @override
+  String get chequeMarkedCancelled => 'Cheque cancelled';
+
+  @override
+  String get backToReceived => 'Back to received';
+
+  @override
+  String get backToReceivedMessage =>
+      'The cheque will show as received but not yet deposited.';
+
+  @override
+  String get markNotCleared => 'Mark as not cleared';
+
+  @override
+  String get markNotClearedMessage =>
+      'The cheque goes back to deposited and stops counting as received money.';
+
+  @override
+  String get reopenCheque => 'Reopen cheque';
+
+  @override
+  String get chequeReopened => 'Cheque status updated';
+
+  @override
+  String get chequeTrackerTitle => 'Cheque tracker';
+
+  @override
+  String get chequesReceivedTotal => 'Total cheques received';
+
+  @override
+  String get chequesPendingTotal => 'Received, not deposited';
+
+  @override
+  String get chequesDepositedTotal => 'Deposited, awaiting clearance';
+
+  @override
+  String get chequesClearedTotal => 'Cleared cheques';
+
+  @override
+  String get chequesBouncedTotal => 'Bounced cheques';
+
+  @override
+  String get upcomingChequeDates => 'Upcoming cheque dates';
+
+  @override
+  String get allCheques => 'All cheques';
+
+  @override
+  String get allCustomers => 'All customers';
+
+  @override
+  String get allBanks => 'All banks';
+
+  @override
+  String get searchCheques => 'Search cheque number, customer or bank';
+
+  @override
+  String chequesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cheques',
+      one: '1 cheque',
+      zero: 'No cheques',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noChequesYet => 'No cheques yet';
+
+  @override
+  String get noChequesYetHelp =>
+      'When a customer pays by cheque, record it here and follow it until the bank pays.';
+
+  @override
+  String chequesReachedDate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cheques have reached their date',
+      one: '1 cheque has reached its date',
+    );
+    return '$_temp0. Check with the bank.';
+  }
+
+  @override
+  String get moneyComingIn => 'Money coming in';
+
+  @override
+  String get salesRecordedToday => 'Sales recorded today';
+
+  @override
+  String get confirmedIncomingToday => 'Received today (confirmed)';
+
+  @override
+  String get netConfirmedCashToday => 'Net confirmed cash today';
+
+  @override
+  String get netConfirmedCash => 'Net confirmed cash movement';
+
+  @override
+  String get netCashNote =>
+      'Only confirmed money counts. Unpaid sales and pending cheques are not included.';
+
+  @override
+  String get confirmedIncoming => 'Confirmed incoming payments';
+
+  @override
+  String get moneyInAndOut => 'Money in and out';
+
+  @override
+  String get salesReportsTitle => 'Sales reports';
+
+  @override
+  String get totalSalesValue => 'Total sales value';
+
+  @override
+  String get numberOfSales => 'Number of sales';
+
+  @override
+  String get collectionsOnTheseSales => 'Collected on these sales';
+
+  @override
+  String get productWiseSales => 'Product-wise sales';
+
+  @override
+  String get customerWiseSales => 'Customer-wise sales';
+
+  @override
+  String get dateWiseSales => 'Date-wise sales';
+
+  @override
+  String get salesInPeriod => 'Sales';
+
+  @override
+  String get averageRate => 'Average rate';
+
+  @override
+  String averageRateLine(String rate, String unit) {
+    return 'avg $rate per $unit';
+  }
+
+  @override
+  String get countedAsReceived => 'Counted as received';
+
+  @override
+  String get changeHistory => 'History of changes';
+
+  @override
+  String auditSaleCreated(String total) {
+    return 'Sale recorded: $total';
+  }
+
+  @override
+  String auditSaleUpdated(String before, String after) {
+    return 'Sale changed: $before → $after';
+  }
+
+  @override
+  String get auditSaleDeleted => 'Sale deleted';
+
+  @override
+  String get auditRestored => 'Restored';
+
+  @override
+  String auditPaymentCreated(String amount) {
+    return 'Payment recorded: $amount';
+  }
+
+  @override
+  String get auditPaymentDeleted => 'Payment deleted';
+
+  @override
+  String get auditAllocationChanged =>
+      'Changed which sales this payment settles';
+
+  @override
+  String auditChequeStatus(String from, String to) {
+    return 'Status changed: $from → $to';
+  }
+
+  @override
+  String auditChequeConfirmed(String amount) {
+    return 'Payment confirmed: $amount';
+  }
+
+  @override
+  String get auditChequeDetails => 'Cheque details edited';
+
+  @override
+  String get errDuplicateName => 'A product with this name already exists.';
+
+  @override
+  String get errCustomerNotFound => 'This customer could not be found.';
+
+  @override
+  String get errCustomerArchived =>
+      'This customer is archived. Make them active to add a sale.';
+
+  @override
+  String get errCustomerHasRecords =>
+      'This customer has sales or payments, so they can only be archived.';
+
+  @override
+  String get errProductNotFound => 'This product could not be found.';
+
+  @override
+  String get errSaleNotFound => 'This sale could not be found.';
+
+  @override
+  String get errSaleHasPayments =>
+      'This sale has payments recorded. Delete or change those payments first.';
+
+  @override
+  String get errSaleTotalBelowPayments =>
+      'The new total is less than what has already been paid or is waiting on cheques for this sale.';
+
+  @override
+  String get errCustomerLocked =>
+      'The customer cannot be changed because payments are recorded for this sale.';
+
+  @override
+  String get errLinesRequired => 'Add at least one product.';
+
+  @override
+  String get errOverAllocation =>
+      'That is more than this sale still has open, or more than the payment.';
+
+  @override
+  String get errUnallocated =>
+      'Part of the payment is not assigned to a sale. Assign it or keep it as customer credit.';
+
+  @override
+  String get errDuplicateCheque =>
+      'A cheque with this number from this bank is already recorded.';
+
+  @override
+  String get errChequeDetailsRequired =>
+      'Enter the cheque number and the bank.';
+
+  @override
+  String get errInvalidConfirmed =>
+      'The confirmed amount must be more than zero and not more than the cheque.';
+
+  @override
+  String get errInvalidChequeChange =>
+      'Use \"Confirm Payment\" to mark a cheque as cleared.';
 }

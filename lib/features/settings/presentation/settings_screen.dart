@@ -228,6 +228,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
           SectionHeader(l.dataSection),
           card([
             ListTile(
+              key: const ValueKey('open-products'),
+              leading: const Icon(Icons.grass),
+              title: Text(l.productsTitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push<void>('/settings/products'),
+            ),
+            const Divider(),
+            ListTile(
               leading: const Icon(Icons.category_outlined),
               title: Text(l.expenseCategoriesTitle),
               trailing: const Icon(Icons.chevron_right),
@@ -252,7 +260,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
                   const SizedBox(height: 6),
                   Text(l.aboutText, style: Theme.of(context).textTheme.bodyMedium),
                   const SizedBox(height: 6),
-                  Text(l.version('1.0.0'), style: Theme.of(context).textTheme.bodySmall),
+                  Text(l.version('1.1.0'), style: Theme.of(context).textTheme.bodySmall),
                   Text(f.dateTime(DateTime.now()), style: Theme.of(context).textTheme.bodySmall),
                 ],
               ),

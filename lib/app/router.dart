@@ -13,6 +13,15 @@ import '../features/people/presentation/people_screen.dart';
 import '../features/people/presentation/person_detail_screen.dart';
 import '../features/people/presentation/person_form_screen.dart';
 import '../features/reports/presentation/reports_screen.dart';
+import '../features/sales/presentation/customer_detail_screen.dart';
+import '../features/sales/presentation/customer_form_screen.dart';
+import '../features/sales/presentation/incoming_detail_screen.dart';
+import '../features/sales/presentation/incoming_form_screen.dart';
+import '../features/sales/presentation/products_screen.dart';
+import '../features/sales/presentation/sale_detail_screen.dart';
+import '../features/sales/presentation/sale_form_screen.dart';
+import '../features/sales/presentation/sales_hub_screen.dart';
+import '../features/sales/presentation/sales_report_screen.dart';
 import '../features/settings/presentation/backup_screen.dart';
 import '../features/settings/presentation/deleted_records_screen.dart';
 import '../features/settings/presentation/pin_setup_screen.dart';
@@ -55,6 +64,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, shell) => _Shell(shell: shell),
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (_, _) => const HomeScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/sales', builder: (_, _) => const SalesHubScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/people', builder: (_, _) => const PeopleScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/history', builder: (_, _) => const HistoryScreen())]),
           StatefulShellBranch(
@@ -79,7 +89,27 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/expense/new', builder: (_, _) => const ExpenseFormScreen()),
       GoRoute(path: '/expense/:id', builder: (_, s) => ExpenseDetailScreen(expenseId: s.pathParameters['id']!)),
       GoRoute(path: '/expense/:id/edit', builder: (_, s) => ExpenseFormScreen(expenseId: s.pathParameters['id'])),
+      GoRoute(
+        path: '/sale/new',
+        builder: (_, s) => SaleFormScreen(initialCustomerId: s.uri.queryParameters['customerId']),
+      ),
+      GoRoute(path: '/sale/:id', builder: (_, s) => SaleDetailScreen(saleId: s.pathParameters['id']!)),
+      GoRoute(path: '/sale/:id/edit', builder: (_, s) => SaleFormScreen(saleId: s.pathParameters['id'])),
+      GoRoute(path: '/customer/new', builder: (_, _) => const CustomerFormScreen()),
+      GoRoute(path: '/customer/:id', builder: (_, s) => CustomerDetailScreen(customerId: s.pathParameters['id']!)),
+      GoRoute(path: '/customer/:id/edit', builder: (_, s) => CustomerFormScreen(customerId: s.pathParameters['id'])),
+      GoRoute(
+        path: '/incoming/new',
+        builder: (_, s) => IncomingFormScreen(
+          initialCustomerId: s.uri.queryParameters['customerId'],
+          initialSaleId: s.uri.queryParameters['saleId'],
+        ),
+      ),
+      GoRoute(path: '/incoming/:id', builder: (_, s) => IncomingDetailScreen(paymentId: s.pathParameters['id']!)),
+      GoRoute(path: '/sales-report', builder: (_, _) => const SalesReportScreen()),
+      GoRoute(path: '/product-report/:id', builder: (_, s) => ProductReportScreen(productId: s.pathParameters['id']!)),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: '/settings/products', builder: (_, _) => const ProductsScreen()),
       GoRoute(path: '/settings/backup', builder: (_, _) => const BackupScreen()),
       GoRoute(path: '/settings/deleted', builder: (_, _) => const DeletedRecordsScreen()),
       GoRoute(path: '/settings/categories', builder: (_, _) => const ExpenseCategoriesScreen()),
@@ -98,7 +128,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-/// Bottom navigation: Home, People, History, Reports.
+/// Bottom navigation: Home, Sales, People, History, Reports.
 class _Shell extends StatelessWidget {
   const _Shell({required this.shell});
   final StatefulNavigationShell shell;
@@ -116,6 +146,11 @@ class _Shell extends StatelessWidget {
             icon: const Icon(Icons.home_outlined),
             selectedIcon: const Icon(Icons.home),
             label: l.navHome,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.point_of_sale_outlined),
+            selectedIcon: const Icon(Icons.point_of_sale),
+            label: l.navSales,
           ),
           NavigationDestination(
             icon: const Icon(Icons.groups_outlined),

@@ -20,6 +20,14 @@ class CloudConfig {
   static const publishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
 
   static bool get isConfigured => url.isNotEmpty && publishableKey.isNotEmpty;
+
+  /// Set by main() when the keys are present but Supabase failed to start.
+  static String? initError;
+
+  /// Short plain-text reason shown when cloud backup is unavailable.
+  static String get diagnostic => isConfigured
+      ? (initError == null ? 'keys in build: yes' : 'keys in build: yes, but startup failed: $initError')
+      : 'keys in build: no (this phone is running an older build)';
 }
 
 /// Sign-in for cloud backup. All methods are no-ops when not configured.

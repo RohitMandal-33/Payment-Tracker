@@ -1,0 +1,308 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/localization/l10n.dart';
+import '../../../app/providers.dart';
+import '../../../app/theme/app_colors.dart';
+import '../../../core/database/app_database.dart';
+import '../../../core/exports/export_builders.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../shared/widgets/common.dart';
+import '../../../shared/widgets/dialogs.dart';
+import '../../../shared/widgets/export_menu.dart';
+import '../domain/sales_models.dart';
+import 'sales_widgets.dart';
+
+/// A customer's profile and complete ledger: sales, payments, cheques, balance.
+class CustomerDetailScreen extends ConsumerWidget {
+  const CustomerDetailScreen({super.key, required this.customerId});
+  final String customerId;
+
+  Future<void> _archive(BuildContext context, WidgetRef ref, Customer c, bool archive) async {
+    final l = context.l10n;
+    await ref.read(customersRepositoryProvider).setArchived(c.id, archive);
+    if (context.mounted) showSnack(context, archive ? l.customerArchived(c.name) : l.customerActiveAgain(c.name));
+  }
+
+  Future<void> _delete(BuildContext context, WidgetRef ref, Customer c, CustomerSummary s) async {
+    final l = context.l10n;
+    final repo = ref.read(customersRepositoryProvider);
+    if (s.saleCount > 0 || s.totalSales > 0 || s.confirmed > 0 || s.pendingCheques > 0) {
+      // Never silently destroy history: offer archiving instead.
+      final ok = await confirmDialog(
+        context,
+        title: l.cannotDeleteCustomerTitle,
+        message: l.cannotDeleteCustomerMessage(c.name),
+        confirmLabel: l.archiveCustomer,
+      );
+      if (ok && context.mounted) await _archive(context, ref, c, true);
+      return;
+    }
+    final ok = await confirmDialog(
+      context,
+      title: l.deleteCustomerTitle(c.name),
+      message: l.deleteCustomerMessage,
+      confirmLabel: l.delete,
+      destructive: true,
+    );
+    if (!ok || !context.mounted) return;
+    try {
+      await repo.deleteCustomer(c.id);
+      if (!context.mounted) return;
+      showSnack(context, '${l.customerDeleted(c.name)}. ${l.restoreHint}');
+      context.pop();
+    } catch (e) {
+      if (context.mounted) showSnack(context, errorMessage(e, l), error: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final f = context.fmt;
+    final theme = Theme.of(context);
+    final ledgerAsync = ref.watch(ledgerProvider);
+    final ledger = ledgerAsync.value;
+    final customer = ledger?.customers[customerId];
+    if (ledger == null || customer == null || customer.deletedAt != null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: ledgerAsync.isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : EmptyState(icon: Icons.storefront_outlined, title: l.recordNotFound),
+      );
+    }
+    final summary = ledger.customerSummary(customer);
+    final sales = ledger.saleDetails(customerId: customerId);
+    final payments = ledger.paymentsOf(customerId);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(customer.name),
+        actions: [
+          ExportMenuButton(
+            buildDocument: () async {
+              final fresh = await ref.read(salesRepositoryProvider).loadLedger();
+              return ExportBuilders(l).customerLedger(fresh, customerId);
+            },
+          ),
+          PopupMenuButton<String>(
+            onSelected: (v) {
+              switch (v) {
+                case 'edit':
+                  context.push<void>('/customer/$customerId/edit');
+                case 'archive':
+                  _archive(context, ref, customer, !customer.isArchived);
+                case 'delete':
+                  _delete(context, ref, customer, summary);
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.editCustomer))),
+              PopupMenuItem(
+                value: 'archive',
+                child: ListTile(
+                  leading: const Icon(Icons.inventory_2_outlined),
+                  title: Text(customer.isArchived ? l.unarchiveCustomer : l.archiveCustomer),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'delete',
+                child: ListTile(
+                  leading: const Icon(Icons.delete_outline, color: AppColors.danger),
+                  title: Text(l.deleteCustomer, style: const TextStyle(color: AppColors.danger)),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
+        children: [
+          if (customer.isArchived)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: InfoBanner(message: l.customerArchivedBanner, icon: Icons.inventory_2_outlined),
+            ),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (customer.contactPerson != null) _Line(Icons.person_outline, customer.contactPerson!),
+                  if (customer.phone != null) _Line(Icons.phone_outlined, customer.phone!),
+                  if (customer.address != null) _Line(Icons.place_outlined, customer.address!),
+                  if (customer.notes != null) _Line(Icons.notes_outlined, customer.notes!),
+                  _Line(Icons.event_outlined, l.customerSince(f.date(customer.createdAt))),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          MoneyBreakdown(
+            total: summary.totalSales,
+            paid: summary.confirmed,
+            pending: summary.pendingCheques,
+            outstanding: summary.outstanding,
+            credit: summary.credit,
+            totalLabel: l.totalSales,
+          ),
+          if (!customer.isArchived) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    key: const ValueKey('customer-record-sale'),
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                    onPressed: () => context.push<void>('/sale/new?customerId=$customerId'),
+                    icon: const Icon(Icons.point_of_sale),
+                    label: Text(l.recordSale),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const ValueKey('customer-record-payment'),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                    onPressed: () => context.push<void>('/incoming/new?customerId=$customerId'),
+                    icon: const Icon(Icons.payments_outlined),
+                    label: Text(l.recordIncomingPayment),
+                  ),
+                ),
+              ],
+            ),
+          ] else if (summary.outstanding > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: OutlinedButton.icon(
+                onPressed: () => context.push<void>('/incoming/new?customerId=$customerId'),
+                icon: const Icon(Icons.payments_outlined),
+                label: Text(l.recordIncomingPayment),
+              ),
+            ),
+          if (summary.products.isNotEmpty) ...[
+            SectionHeader(l.productsBought),
+            Card(
+              child: Column(
+                children: [
+                  for (final p in summary.products)
+                    ListTile(
+                      title: Text(p.name),
+                      subtitle: Text('${Qty.format(p.quantityMilli)} ${unitLabel(p.unit, l)}'),
+                      trailing: Text(f.money(p.amount), style: theme.textTheme.titleSmall),
+                    ),
+                ],
+              ),
+            ),
+          ],
+          SectionHeader(l.salesHistory),
+          if (sales.isEmpty)
+            Padding(padding: const EdgeInsets.all(16), child: Text(l.noSalesYet, style: theme.textTheme.bodyMedium))
+          else
+            for (final s in sales)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: SaleCard(sale: s, showCustomer: false, onTap: () => context.push<void>('/sale/${s.sale.id}')),
+              ),
+          SectionHeader(l.paymentsReceivedHistory),
+          if (payments.isEmpty)
+            Padding(padding: const EdgeInsets.all(16), child: Text(l.noIncomingYet, style: theme.textTheme.bodyMedium))
+          else
+            for (final p in payments)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: IncomingPaymentTile(record: p, onTap: () => context.push<void>('/incoming/${p.payment.id}')),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line(this.icon, this.text);
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: AppColors.textMuted),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyLarge)),
+      ],
+    ),
+  );
+}
+
+/// One received payment in a list.
+class IncomingPaymentTile extends StatelessWidget {
+  const IncomingPaymentTile({super.key, required this.record, required this.onTap, this.showCustomer = false, this.customerName});
+
+  final PaymentRecord record;
+  final VoidCallback onTap;
+  final bool showCustomer;
+  final String? customerName;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final f = context.fmt;
+    final theme = Theme.of(context);
+    final p = record.payment;
+    final c = record.cheque;
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: AppColors.normalBg,
+                child: Icon(methodIcon(p.method), color: AppColors.normal),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      showCustomer && customerName != null ? customerName! : methodLabel(p.method, l),
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    Text(
+                      [
+                        if (showCustomer) methodLabel(p.method, l),
+                        if (c != null) '${c.bankName} · ${l.chequeNo(c.chequeNumber)}',
+                        f.date(p.paymentDate),
+                      ].join(' · '),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        if (c != null) ChequeStatusPill(c.status) else PaymentStatePill(record.state),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Text(f.money(p.amount), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -5,6 +5,9 @@ import 'package:business_payment_register/features/expenses/data/expenses_reposi
 import 'package:business_payment_register/features/people/data/people_repository.dart';
 import 'package:business_payment_register/features/payments/data/payments_repository.dart';
 import 'package:business_payment_register/features/reports/data/reports_repository.dart';
+import 'package:business_payment_register/features/sales/data/customers_repository.dart';
+import 'package:business_payment_register/features/sales/data/products_repository.dart';
+import 'package:business_payment_register/features/sales/data/sales_repository.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 
@@ -21,7 +24,10 @@ class TestRepos {
     : people = PeopleRepository(db, clock: clock),
       payments = PaymentsRepository(db, clock: clock),
       expenses = ExpensesRepository(db, clock: clock),
-      categories = ExpenseCategoriesRepository(db, clock: clock) {
+      categories = ExpenseCategoriesRepository(db, clock: clock),
+      customers = CustomersRepository(db, clock: clock),
+      products = ProductsRepository(db, clock: clock),
+      sales = SalesRepository(db, clock: clock) {
     reports = ReportsRepository(db, payments, expenses);
   }
 
@@ -34,5 +40,8 @@ class TestRepos {
   final PaymentsRepository payments;
   final ExpensesRepository expenses;
   final ExpenseCategoriesRepository categories;
+  final CustomersRepository customers;
+  final ProductsRepository products;
+  final SalesRepository sales;
   late final ReportsRepository reports;
 }

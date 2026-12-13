@@ -1,39 +1,22 @@
-import 'package:drift/drift.dart';
-
-import '../../shared/models/enums.dart';
 import '../database/app_database.dart';
+import 'sync_registry.dart';
 
 /// Read-only view of backup state, available even when cloud backup is not
 /// configured.
 class BackupStatusRepository {
-  BackupStatusRepository(this._db);
+  BackupStatusRepository(this._db) : _registry = SyncRegistry(_db);
 
   final AppDatabase _db;
+  final SyncRegistry _registry;
 
-  List<(TableInfo<Table, dynamic>, GeneratedColumnWithTypeConverter<SyncStatus, String>)>
-  statusColumns() => [
-    (_db.people, _db.people.syncStatus),
-    (_db.expenseCategories, _db.expenseCategories.syncStatus),
-    (_db.payments, _db.payments.syncStatus),
-    (_db.businessExpenses, _db.businessExpenses.syncStatus),
-  ];
+  /// Names of every table that is backed up.
+  List<String> get tableNames => [for (final s in _registry.specs) s.name];
 
   /// Number of local records not yet copied to the cloud.
-  Future<int> pendingCount() async {
-    var total = 0;
-    for (final (table, status) in statusColumns()) {
-      final c = countAll();
-      final row = await (_db.selectOnly(table)
-            ..addColumns([c])
-            ..where(status.equalsValue(SyncStatus.pending)))
-          .getSingle();
-      total += row.read(c) ?? 0;
-    }
-    return total;
-  }
+  Future<int> pendingCount() => _registry.pendingCount();
 
   Stream<int> watchPendingCount() => _db.watchTables(
-    [_db.people, _db.expenseCategories, _db.payments, _db.businessExpenses],
+    [for (final s in _registry.specs) s.table],
     pendingCount,
   );
 

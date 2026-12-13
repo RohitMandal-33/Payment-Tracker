@@ -1168,4 +1168,945 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get errorCategoryMissing => 'यो वर्ग अब उपलब्ध छैन।';
+
+  @override
+  String get navSales => 'बिक्री';
+
+  @override
+  String get salesTitle => 'बिक्री';
+
+  @override
+  String get tabSales => 'बिक्री';
+
+  @override
+  String get tabCustomers => 'ग्राहक';
+
+  @override
+  String get tabCheques => 'चेक';
+
+  @override
+  String get add => 'थप्नुहोस्';
+
+  @override
+  String get archived => 'अभिलेखित';
+
+  @override
+  String get status => 'स्थिति';
+
+  @override
+  String get method => 'तरिका';
+
+  @override
+  String get customer => 'ग्राहक';
+
+  @override
+  String get product => 'उत्पादन';
+
+  @override
+  String get quantity => 'परिमाण';
+
+  @override
+  String get rate => 'दर';
+
+  @override
+  String get unit => 'एकाइ';
+
+  @override
+  String get notYet => 'अझै भएको छैन';
+
+  @override
+  String get noMatches => 'केही मिलेन।';
+
+  @override
+  String get productsTitle => 'उत्पादनहरू';
+
+  @override
+  String get productsHelp =>
+      'तपाईंले बेच्ने उत्पादनहरू। नयाँ बिक्रीबाट लुकाउन उत्पादनलाई अभिलेखमा राख्नुहोस्; पुराना बिक्रीमा यो रहन्छ।';
+
+  @override
+  String get addProduct => 'उत्पादन थप्नुहोस्';
+
+  @override
+  String get editProduct => 'उत्पादन सम्पादन';
+
+  @override
+  String get productName => 'उत्पादनको नाम';
+
+  @override
+  String productSaved(String name) {
+    return '$name सुरक्षित भयो';
+  }
+
+  @override
+  String productArchived(String name) {
+    return '$name अभिलेखमा राखियो';
+  }
+
+  @override
+  String productActiveAgain(String name) {
+    return '$name फेरि सक्रिय भयो';
+  }
+
+  @override
+  String get archiveProduct => 'उत्पादन अभिलेखमा राख्नुहोस्';
+
+  @override
+  String get unarchiveProduct => 'फेरि सक्रिय बनाउनुहोस्';
+
+  @override
+  String defaultUnitIs(String unit) {
+    return 'सामान्य एकाइ: $unit';
+  }
+
+  @override
+  String get manageProducts => 'व्यवस्थापन';
+
+  @override
+  String get chooseProduct => 'उत्पादन छान्नुहोस्';
+
+  @override
+  String get productPaddy => 'धान';
+
+  @override
+  String get productMaize => 'मकै';
+
+  @override
+  String get productJute => 'जुट';
+
+  @override
+  String get productWheat => 'गहुँ';
+
+  @override
+  String get productRice => 'चामल';
+
+  @override
+  String get unitKg => 'केजी';
+
+  @override
+  String get unitQuintal => 'क्विन्टल';
+
+  @override
+  String get unitMetricTon => 'मेट्रिक टन';
+
+  @override
+  String get unitSack => 'बोरा';
+
+  @override
+  String get chooseUnit => 'एकाइ छान्नुहोस्';
+
+  @override
+  String get otherUnit => 'अन्य एकाइ';
+
+  @override
+  String get otherUnitHint => 'जस्तै: भारी, ड्रम';
+
+  @override
+  String get useUnit => 'प्रयोग';
+
+  @override
+  String get noUnitConversion =>
+      'एकाइहरूबीच परिमाण कहिल्यै रूपान्तरण गरिँदैन। प्रत्येक एकाइ तपाईंले लेखेकै रूपमा रहन्छ।';
+
+  @override
+  String get productReport => 'उत्पादन रिपोर्ट';
+
+  @override
+  String get addCustomer => 'ग्राहक थप्नुहोस्';
+
+  @override
+  String get addNewCustomer => 'नयाँ ग्राहक';
+
+  @override
+  String get newCustomer => 'नयाँ ग्राहक';
+
+  @override
+  String get editCustomer => 'ग्राहक सम्पादन';
+
+  @override
+  String get customerName => 'ग्राहक / व्यवसायको नाम';
+
+  @override
+  String get contactPerson => 'सम्पर्क व्यक्ति';
+
+  @override
+  String get saveCustomer => 'ग्राहक सुरक्षित गर्नुहोस्';
+
+  @override
+  String customerSaved(String name) {
+    return '$name सुरक्षित भयो';
+  }
+
+  @override
+  String get customerUpdated => 'ग्राहकको विवरण अद्यावधिक भयो';
+
+  @override
+  String get chooseCustomer => 'ग्राहक छान्नुहोस्';
+
+  @override
+  String get chooseCustomerFirst => 'कृपया ग्राहक छान्नुहोस्।';
+
+  @override
+  String get tapToChooseCustomer => 'ग्राहक छान्न थिच्नुहोस्';
+
+  @override
+  String get searchCustomers => 'नाम, सम्पर्क व्यक्ति वा फोनबाट खोज्नुहोस्';
+
+  @override
+  String get noCustomersYet => 'अहिलेसम्म कुनै ग्राहक छैन';
+
+  @override
+  String get noCustomersYetHelp =>
+      'तपाईंले बिक्री गर्ने व्यक्ति र व्यवसायहरू थप्नुहोस्।';
+
+  @override
+  String customersOweTotal(String amount) {
+    return 'ग्राहकहरूले तपाईंलाई $amount तिर्न बाँकी छ';
+  }
+
+  @override
+  String get customersOweShort => 'ग्राहकले तिर्न बाँकी';
+
+  @override
+  String customerSince(String date) {
+    return '$date देखि ग्राहक';
+  }
+
+  @override
+  String customerArchived(String name) {
+    return '$name अभिलेखमा राखियो';
+  }
+
+  @override
+  String customerActiveAgain(String name) {
+    return '$name फेरि सक्रिय भयो';
+  }
+
+  @override
+  String customerDeleted(String name) {
+    return '$name हटाइयो';
+  }
+
+  @override
+  String get customerArchivedBanner =>
+      'यो ग्राहक अभिलेखमा छ। नयाँ बिक्री थप्न मिल्दैन तर सबै रेकर्ड सुरक्षित छन्।';
+
+  @override
+  String get archiveCustomer => 'ग्राहक अभिलेखमा राख्नुहोस्';
+
+  @override
+  String get unarchiveCustomer => 'सक्रिय बनाउनुहोस्';
+
+  @override
+  String get deleteCustomer => 'ग्राहक हटाउनुहोस्';
+
+  @override
+  String deleteCustomerTitle(String name) {
+    return '$name हटाउने?';
+  }
+
+  @override
+  String get deleteCustomerMessage =>
+      'यो ग्राहकको कुनै बिक्री वा भुक्तानी छैन। हटाएपछि \"हटाइएका रेकर्ड\" बाट फर्काउन सकिन्छ।';
+
+  @override
+  String get cannotDeleteCustomerTitle => 'यो ग्राहक हटाउन मिल्दैन';
+
+  @override
+  String cannotDeleteCustomerMessage(String name) {
+    return '$name को बिक्री वा भुक्तानी छन्, त्यसैले हटाउन मिल्दैन। बरु अभिलेखमा राख्नुहोस्: सूचीबाट हट्छन् तर सबै रेकर्ड सुरक्षित रहन्छ।';
+  }
+
+  @override
+  String get customerLedger => 'ग्राहकको खाता';
+
+  @override
+  String get customerCredit => 'ग्राहकको जम्मा रकम (क्रेडिट)';
+
+  @override
+  String get totalSales => 'कुल बिक्री';
+
+  @override
+  String get productsBought => 'किनेका उत्पादन';
+
+  @override
+  String get salesHistory => 'बिक्रीको इतिहास';
+
+  @override
+  String get paymentsReceivedHistory => 'प्राप्त भुक्तानी';
+
+  @override
+  String get noIncomingYet => 'अहिलेसम्म कुनै भुक्तानी प्राप्त भएको छैन।';
+
+  @override
+  String get recordSale => 'उत्पादन बिक्री दर्ता';
+
+  @override
+  String get newSale => 'नयाँ बिक्री';
+
+  @override
+  String get editSale => 'बिक्री सम्पादन';
+
+  @override
+  String get saleDetails => 'बिक्री';
+
+  @override
+  String get productsSold => 'बेचिएका उत्पादन';
+
+  @override
+  String get addAnotherProduct => 'अर्को उत्पादन थप्नुहोस्';
+
+  @override
+  String get removeLine => 'यो उत्पादन हटाउनुहोस्';
+
+  @override
+  String ratePerUnit(String unit) {
+    return 'प्रति $unit दर';
+  }
+
+  @override
+  String get lineTotal => 'यो पङ्क्तिको जम्मा';
+
+  @override
+  String get grandTotal => 'कुल जम्मा';
+
+  @override
+  String get invalidQuantityError => 'परिमाण लेख्नुहोस्।';
+
+  @override
+  String get saveSale => 'बिक्री सुरक्षित गर्नुहोस्';
+
+  @override
+  String saleSaved(String total) {
+    return '$total को बिक्री सुरक्षित भयो';
+  }
+
+  @override
+  String get saleUpdated => 'बिक्री अद्यावधिक भयो';
+
+  @override
+  String get saleSavedTitle => 'बिक्री सुरक्षित भयो';
+
+  @override
+  String recordPaymentNowQuestion(String total) {
+    return '$total को बिक्री सुरक्षित भयो। अहिले यसको भुक्तानी वा चेक दर्ता गर्ने?';
+  }
+
+  @override
+  String get recordPaymentOrCheque => 'भुक्तानी / चेक दर्ता गर्नुहोस्';
+
+  @override
+  String get saleTotal => 'बिक्रीको जम्मा';
+
+  @override
+  String saleOf(String amount) {
+    return '$amount को बिक्री';
+  }
+
+  @override
+  String get customerLockedNote =>
+      'यो बिक्रीमा भुक्तानी दर्ता भएकाले ग्राहक परिवर्तन गर्न मिल्दैन।';
+
+  @override
+  String get deleteSale => 'बिक्री हटाउनुहोस्';
+
+  @override
+  String get deleteSaleTitle => 'यो बिक्री हटाउने?';
+
+  @override
+  String deleteSaleMessage(String name, String amount) {
+    return '$name लाई गरिएको $amount को बिक्री हटाउने? \"हटाइएका रेकर्ड\" बाट फर्काउन सकिन्छ।';
+  }
+
+  @override
+  String get saleDeleted => 'बिक्री हटाइयो';
+
+  @override
+  String get searchSales => 'ग्राहक, उत्पादन वा टिप्पणी खोज्नुहोस्';
+
+  @override
+  String get noSalesYet => 'अहिलेसम्म कुनै बिक्री छैन';
+
+  @override
+  String get noSalesYetHelp =>
+      'पहिलो बिक्री थप्न \"उत्पादन बिक्री दर्ता\" थिच्नुहोस्।';
+
+  @override
+  String get noSalesInPeriod => 'यस अवधिमा कुनै बिक्री छैन।';
+
+  @override
+  String salesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बिक्री',
+      one: '१ बिक्री',
+      zero: 'कुनै बिक्री छैन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fullyPaid => 'पूरा तिरिएको';
+
+  @override
+  String owedAmount(String amount) {
+    return 'बाँकी $amount';
+  }
+
+  @override
+  String chequeWaitingAmount(String amount) {
+    return 'चेक पर्खाइमा: $amount';
+  }
+
+  @override
+  String get paymentsForThisSale => 'यो बिक्रीको भुक्तानी';
+
+  @override
+  String get noPaymentsForSale =>
+      'यो बिक्रीको कुनै भुक्तानी अहिलेसम्म दर्ता भएको छैन।';
+
+  @override
+  String get paidConfirmed => 'तिरिएको (पुष्टि भएको)';
+
+  @override
+  String get pendingCheques => 'पर्खाइमा रहेका चेक';
+
+  @override
+  String get stillOwed => 'तिर्न बाँकी';
+
+  @override
+  String get pendingNotMoneyNote =>
+      'पर्खाइमा रहेका चेक अहिले पैसा होइनन् र तिर्न बाँकी रकम घटाउँदैनन्।';
+
+  @override
+  String get recordIncomingPayment => 'प्राप्त भुक्तानी दर्ता';
+
+  @override
+  String get newIncomingPayment => 'भुक्तानी प्राप्त';
+
+  @override
+  String get incomingPaymentTitle => 'प्राप्त भुक्तानी';
+
+  @override
+  String get howPaid => 'कसरी तिरे?';
+
+  @override
+  String get methodCheque => 'चेक';
+
+  @override
+  String get methodCash => 'नगद';
+
+  @override
+  String get methodBankTransfer => 'बैंक ट्रान्सफर';
+
+  @override
+  String get methodOther => 'अन्य';
+
+  @override
+  String get paymentDate => 'भुक्तानी मिति';
+
+  @override
+  String get saveIncomingPayment => 'भुक्तानी सुरक्षित गर्नुहोस्';
+
+  @override
+  String get saveCheque => 'चेक सुरक्षित गर्नुहोस्';
+
+  @override
+  String incomingSaved(String amount, String name) {
+    return '$name बाट $amount प्राप्त भयो';
+  }
+
+  @override
+  String chequeSaved(String amount, String name) {
+    return '$name को $amount को चेक सुरक्षित भयो। क्लियर नभएसम्म पैसाको रूपमा गनिँदैन।';
+  }
+
+  @override
+  String get whatDoesThisSettle => 'यसले कुन बिक्री तिर्छ?';
+
+  @override
+  String get allocationHelp =>
+      'यो भुक्तानीको कति रकम कुन बिक्रीमा जान्छ लेख्नुहोस्।';
+
+  @override
+  String get fillAutomatically => 'आफैं भर्नुहोस्';
+
+  @override
+  String get noOpenSales =>
+      'यो ग्राहकको तिर्न बाँकी बिक्री छैन। भुक्तानी ग्राहकको जम्मा रकम (क्रेडिट) मा मात्र राख्न सकिन्छ।';
+
+  @override
+  String canTakeUpTo(String amount) {
+    return '$amount सम्म लिन सक्छ';
+  }
+
+  @override
+  String get tooMuch => 'धेरै भयो';
+
+  @override
+  String allocatedOfTotal(String allocated, String total) {
+    return '$total मध्ये $allocated तिर्दै';
+  }
+
+  @override
+  String unallocatedAmount(String amount) {
+    return '$amount कुनै बिक्रीमा बाँडिएको छैन';
+  }
+
+  @override
+  String get keepAsCredit =>
+      'बाँकी रकम ग्राहकको जम्मा रकम (क्रेडिट) राख्नुहोस्';
+
+  @override
+  String get keepAsCreditHelp =>
+      'ग्राहकले छानिएका बिक्रीभन्दा बढी तिर्नुभयो। पछिको बिक्रीमा यो प्रयोग गर्न सकिन्छ।';
+
+  @override
+  String get errorOverAllocated => 'भुक्तानी रकमभन्दा बढी बाँडिएको छ।';
+
+  @override
+  String errorUnallocated(String amount) {
+    return '$amount कुनै बिक्रीमा बाँडिएको छैन। बाँड्नुहोस्, वा \"बाँकी रकम ग्राहकको जम्मा रकम राख्नुहोस्\" खोल्नुहोस्।';
+  }
+
+  @override
+  String get thisPaymentSettles => 'यो भुक्तानीले तिर्छ';
+
+  @override
+  String get settlesNothing => 'यो भुक्तानी कुनै बिक्रीमा बाँडिएको छैन।';
+
+  @override
+  String allocationEditHelp(String amount) {
+    return '$amount को यो भुक्तानीले कुन बिक्रीहरू तिर्छ छान्नुहोस्।';
+  }
+
+  @override
+  String get allocationUpdated =>
+      'यो भुक्तानीले के तिर्छ भन्ने अद्यावधिक गरियो।';
+
+  @override
+  String paymentKeptAsCredit(String amount) {
+    return 'यो भुक्तानीको $amount ग्राहकको जम्मा रकम (क्रेडिट) मा राखिएको छ।';
+  }
+
+  @override
+  String get deleteIncomingTitle => 'यो भुक्तानी हटाउने?';
+
+  @override
+  String deleteIncomingMessage(String amount) {
+    return 'यसले $amount को भुक्तानीलाई सबै जोडबाट हटाउँछ। रेकर्ड सुरक्षित रहन्छ र फर्काउन सकिन्छ।';
+  }
+
+  @override
+  String get incomingDeleted => 'भुक्तानी हटाइयो';
+
+  @override
+  String get stateConfirmed => 'प्राप्त भयो';
+
+  @override
+  String get statePending => 'बैंकको पर्खाइमा';
+
+  @override
+  String get stateNotCounted => 'गनिएको छैन';
+
+  @override
+  String get stateConfirmedExplain => 'यो पैसा प्राप्त भएको मानिन्छ।';
+
+  @override
+  String get stateNotCountedExplain =>
+      'यो चेक बाउन्स भयो वा रद्द भयो, त्यसैले पैसाको रूपमा गनिँदैन।';
+
+  @override
+  String get chequeReceived => 'प्राप्त';
+
+  @override
+  String get chequeDeposited => 'बैंकमा बुझाइयो';
+
+  @override
+  String get chequeCleared => 'क्लियर भयो';
+
+  @override
+  String get chequeBounced => 'बाउन्स भयो';
+
+  @override
+  String get chequeCancelled => 'रद्द';
+
+  @override
+  String get chequeDetails => 'चेकको विवरण';
+
+  @override
+  String get chequeDetailsTitle => 'चेक';
+
+  @override
+  String get chequeNumber => 'चेक नम्बर';
+
+  @override
+  String chequeNo(String number) {
+    return 'चेक नं. $number';
+  }
+
+  @override
+  String get chequeNumberRequired => 'चेक नम्बर लेख्नुहोस्।';
+
+  @override
+  String get issuingBank => 'चेक जारी गर्ने बैंक';
+
+  @override
+  String get bankRequired => 'बैंकको नाम लेख्नुहोस्।';
+
+  @override
+  String get chequeReceivedDate => 'चेक प्राप्त गरेको मिति';
+
+  @override
+  String get receivedOn => 'प्राप्त';
+
+  @override
+  String get chequeDateLabel => 'चेकको मिति';
+
+  @override
+  String get chequeDateHint => 'चेकमा लेखिएको मिति';
+
+  @override
+  String get depositDate => 'बैंकमा बुझाएको मिति';
+
+  @override
+  String get depositDateOptional => 'बैंकमा बुझाएको मिति (ऐच्छिक)';
+
+  @override
+  String get notDepositedYet => 'अझै बैंकमा बुझाएको छैन';
+
+  @override
+  String get clearanceDate => 'क्लियर भएको मिति';
+
+  @override
+  String clearedOn(String date) {
+    return '$date मा क्लियर';
+  }
+
+  @override
+  String get dateReached => 'मिति पुग्यो';
+
+  @override
+  String get chequePhoto => 'चेकको फोटो';
+
+  @override
+  String get chequePhotoOptional => 'चेकको फोटो (ऐच्छिक)';
+
+  @override
+  String get photoStaysOnPhone => 'फोटो यही फोनमा मात्र रहन्छ।';
+
+  @override
+  String get photoAttached => 'फोटो राखिएको छ';
+
+  @override
+  String get noPhoto => 'फोटो छैन';
+
+  @override
+  String get chequeNotMoneyYet =>
+      'यो चेक अहिले पैसा होइन। बैंकले तिरेको पुष्टि गरेपछि मात्र गनिन्छ।';
+
+  @override
+  String get editChequeDetails => 'चेकको विवरण सम्पादन';
+
+  @override
+  String get chequeUpdated => 'चेकको विवरण अद्यावधिक गरियो';
+
+  @override
+  String get markDeposited => 'बैंकमा बुझाएको जनाउनुहोस्';
+
+  @override
+  String get chequeMarkedDeposited => 'चेक बैंकमा बुझाएको जनाइयो';
+
+  @override
+  String get confirmPayment => 'भुक्तानी पुष्टि गर्नुहोस्';
+
+  @override
+  String confirmPaymentQuestion(String amount, String number, String bank) {
+    return '$bank को चेक नं. $number ($amount) बैंकले तिर्‍यो?';
+  }
+
+  @override
+  String get actualClearanceDate => 'वास्तविक क्लियर भएको मिति';
+
+  @override
+  String get confirmedAmount => 'पुष्टि भएको रकम';
+
+  @override
+  String get confirmedLessNote =>
+      'बैंकले चेकभन्दा कम तिर्‍यो। यो चेकले तिर्ने बिक्रीहरू त्यही अनुसार घटाइनेछ।';
+
+  @override
+  String get confirmedMoreThanCheque =>
+      'पुष्टि भएको रकम चेकको रकमभन्दा बढी हुन सक्दैन।';
+
+  @override
+  String paymentConfirmedMessage(String amount) {
+    return '$amount को भुक्तानी पुष्टि भयो';
+  }
+
+  @override
+  String get markBounced => 'बाउन्स जनाउनुहोस्';
+
+  @override
+  String get markBouncedMessage =>
+      'यो पैसा प्राप्त भएको मानिनेछैन र रकम फेरि तिर्न बाँकी हुन्छ।';
+
+  @override
+  String get chequeMarkedBounced =>
+      'चेक बाउन्स भएको जनाइयो। रकम फेरि बाँकी भयो।';
+
+  @override
+  String get cancelCheque => 'चेक रद्द गर्नुहोस्';
+
+  @override
+  String get cancelChequeMessage =>
+      'रद्द गरिएको चेक पैसाको रूपमा गनिँदैन। आवश्यक परे पछि फेरि खोल्न सकिन्छ।';
+
+  @override
+  String get chequeMarkedCancelled => 'चेक रद्द गरियो';
+
+  @override
+  String get backToReceived => 'प्राप्त अवस्थामा फर्काउनुहोस्';
+
+  @override
+  String get backToReceivedMessage =>
+      'चेक प्राप्त भएको तर बैंकमा नबुझाएको रूपमा देखिनेछ।';
+
+  @override
+  String get markNotCleared => 'क्लियर नभएको जनाउनुहोस्';
+
+  @override
+  String get markNotClearedMessage =>
+      'चेक फेरि बैंकमा बुझाइएको अवस्थामा जान्छ र प्राप्त पैसाको रूपमा गनिँदैन।';
+
+  @override
+  String get reopenCheque => 'चेक फेरि खोल्नुहोस्';
+
+  @override
+  String get chequeReopened => 'चेकको स्थिति अद्यावधिक गरियो';
+
+  @override
+  String get chequeTrackerTitle => 'चेक ट्र्याकर';
+
+  @override
+  String get chequesReceivedTotal => 'प्राप्त कुल चेक';
+
+  @override
+  String get chequesPendingTotal => 'प्राप्त, बुझाउन बाँकी';
+
+  @override
+  String get chequesDepositedTotal => 'बुझाइएको, क्लियर हुन बाँकी';
+
+  @override
+  String get chequesClearedTotal => 'क्लियर भएका चेक';
+
+  @override
+  String get chequesBouncedTotal => 'बाउन्स भएका चेक';
+
+  @override
+  String get upcomingChequeDates => 'आउँदै गरेका चेकका मिति';
+
+  @override
+  String get allCheques => 'सबै चेक';
+
+  @override
+  String get allCustomers => 'सबै ग्राहक';
+
+  @override
+  String get allBanks => 'सबै बैंक';
+
+  @override
+  String get searchCheques => 'चेक नम्बर, ग्राहक वा बैंक खोज्नुहोस्';
+
+  @override
+  String chequesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count चेक',
+      one: '१ चेक',
+      zero: 'कुनै चेक छैन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noChequesYet => 'अहिलेसम्म कुनै चेक छैन';
+
+  @override
+  String get noChequesYetHelp =>
+      'ग्राहकले चेकबाट तिर्दा यहाँ दर्ता गर्नुहोस् र बैंकले नतिरेसम्म हेर्नुहोस्।';
+
+  @override
+  String chequesReachedDate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count चेकको मिति पुगेको छ',
+      one: '१ चेकको मिति पुगेको छ',
+    );
+    return '$_temp0। बैंकमा बुझ्नुहोस्।';
+  }
+
+  @override
+  String get moneyComingIn => 'आउने पैसा';
+
+  @override
+  String get salesRecordedToday => 'आज दर्ता भएको बिक्री';
+
+  @override
+  String get confirmedIncomingToday => 'आज प्राप्त (पुष्टि भएको)';
+
+  @override
+  String get netConfirmedCashToday => 'आजको खुद पुष्टि भएको नगद';
+
+  @override
+  String get netConfirmedCash => 'खुद पुष्टि भएको नगद प्रवाह';
+
+  @override
+  String get netCashNote =>
+      'पुष्टि भएको पैसा मात्र गनिन्छ। नतिरेको बिक्री र पर्खाइमा रहेका चेक समावेश छैनन्।';
+
+  @override
+  String get confirmedIncoming => 'पुष्टि भएको प्राप्त भुक्तानी';
+
+  @override
+  String get moneyInAndOut => 'आएको र गएको पैसा';
+
+  @override
+  String get salesReportsTitle => 'बिक्री रिपोर्ट';
+
+  @override
+  String get totalSalesValue => 'कुल बिक्री मूल्य';
+
+  @override
+  String get numberOfSales => 'बिक्रीको संख्या';
+
+  @override
+  String get collectionsOnTheseSales => 'यी बिक्रीमा उठेको';
+
+  @override
+  String get productWiseSales => 'उत्पादनअनुसार बिक्री';
+
+  @override
+  String get customerWiseSales => 'ग्राहकअनुसार बिक्री';
+
+  @override
+  String get dateWiseSales => 'मितिअनुसार बिक्री';
+
+  @override
+  String get salesInPeriod => 'बिक्रीहरू';
+
+  @override
+  String get averageRate => 'औसत दर';
+
+  @override
+  String averageRateLine(String rate, String unit) {
+    return 'औसत $rate प्रति $unit';
+  }
+
+  @override
+  String get countedAsReceived => 'प्राप्त मानिएको';
+
+  @override
+  String get changeHistory => 'परिवर्तनको इतिहास';
+
+  @override
+  String auditSaleCreated(String total) {
+    return 'बिक्री दर्ता भयो: $total';
+  }
+
+  @override
+  String auditSaleUpdated(String before, String after) {
+    return 'बिक्री परिवर्तन: $before → $after';
+  }
+
+  @override
+  String get auditSaleDeleted => 'बिक्री हटाइयो';
+
+  @override
+  String get auditRestored => 'फर्काइयो';
+
+  @override
+  String auditPaymentCreated(String amount) {
+    return 'भुक्तानी दर्ता भयो: $amount';
+  }
+
+  @override
+  String get auditPaymentDeleted => 'भुक्तानी हटाइयो';
+
+  @override
+  String get auditAllocationChanged =>
+      'यो भुक्तानीले तिर्ने बिक्री परिवर्तन गरियो';
+
+  @override
+  String auditChequeStatus(String from, String to) {
+    return 'स्थिति परिवर्तन: $from → $to';
+  }
+
+  @override
+  String auditChequeConfirmed(String amount) {
+    return 'भुक्तानी पुष्टि भयो: $amount';
+  }
+
+  @override
+  String get auditChequeDetails => 'चेकको विवरण सम्पादन गरियो';
+
+  @override
+  String get errDuplicateName => 'यही नामको उत्पादन पहिल्यै छ।';
+
+  @override
+  String get errCustomerNotFound => 'यो ग्राहक भेटिएन।';
+
+  @override
+  String get errCustomerArchived =>
+      'यो ग्राहक अभिलेखमा छ। बिक्री थप्न सक्रिय बनाउनुहोस्।';
+
+  @override
+  String get errCustomerHasRecords =>
+      'यो ग्राहकको बिक्री वा भुक्तानी छन्, त्यसैले अभिलेखमा मात्र राख्न मिल्छ।';
+
+  @override
+  String get errProductNotFound => 'यो उत्पादन भेटिएन।';
+
+  @override
+  String get errSaleNotFound => 'यो बिक्री भेटिएन।';
+
+  @override
+  String get errSaleHasPayments =>
+      'यो बिक्रीमा भुक्तानी दर्ता छन्। पहिले ती भुक्तानी हटाउनुहोस् वा परिवर्तन गर्नुहोस्।';
+
+  @override
+  String get errSaleTotalBelowPayments =>
+      'नयाँ जम्मा यो बिक्रीमा पहिल्यै तिरिएको वा चेकमा पर्खिरहेको रकमभन्दा कम छ।';
+
+  @override
+  String get errCustomerLocked =>
+      'यो बिक्रीमा भुक्तानी दर्ता भएकाले ग्राहक परिवर्तन गर्न मिल्दैन।';
+
+  @override
+  String get errLinesRequired => 'कम्तीमा एउटा उत्पादन थप्नुहोस्।';
+
+  @override
+  String get errOverAllocation =>
+      'यो बिक्रीमा बाँकी रकमभन्दा वा भुक्तानीभन्दा बढी हो।';
+
+  @override
+  String get errUnallocated =>
+      'भुक्तानीको केही भाग कुनै बिक्रीमा बाँडिएको छैन। बाँड्नुहोस् वा ग्राहकको जम्मा रकम राख्नुहोस्।';
+
+  @override
+  String get errDuplicateCheque => 'यो बैंकको यही नम्बरको चेक पहिल्यै दर्ता छ।';
+
+  @override
+  String get errChequeDetailsRequired => 'चेक नम्बर र बैंक लेख्नुहोस्।';
+
+  @override
+  String get errInvalidConfirmed =>
+      'पुष्टि भएको रकम शून्यभन्दा बढी र चेकभन्दा बढी नहुनुपर्छ।';
+
+  @override
+  String get errInvalidChequeChange =>
+      'चेक क्लियर जनाउन \"भुक्तानी पुष्टि गर्नुहोस्\" प्रयोग गर्नुहोस्।';
 }

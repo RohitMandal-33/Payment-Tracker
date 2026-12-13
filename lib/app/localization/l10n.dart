@@ -82,6 +82,23 @@ String errorMessage(Object error, AppLocalizations l) {
       AppErrorCode.categoryInUse => l.categoryInUseMessage,
       AppErrorCode.categoryNotFound => l.errorCategoryMissing,
       AppErrorCode.personNotFound || AppErrorCode.recordNotFound => l.recordNotFound,
+      AppErrorCode.duplicateName => l.errDuplicateName,
+      AppErrorCode.customerNotFound => l.errCustomerNotFound,
+      AppErrorCode.customerArchived => l.errCustomerArchived,
+      AppErrorCode.customerHasRecords => l.errCustomerHasRecords,
+      AppErrorCode.productNotFound => l.errProductNotFound,
+      AppErrorCode.saleNotFound => l.errSaleNotFound,
+      AppErrorCode.saleHasPayments => l.errSaleHasPayments,
+      AppErrorCode.saleTotalBelowPayments => l.errSaleTotalBelowPayments,
+      AppErrorCode.customerLocked => l.errCustomerLocked,
+      AppErrorCode.linesRequired => l.errLinesRequired,
+      AppErrorCode.invalidQuantity => l.invalidQuantityError,
+      AppErrorCode.overAllocation => l.errOverAllocation,
+      AppErrorCode.unallocatedAmount => l.errUnallocated,
+      AppErrorCode.duplicateCheque => l.errDuplicateCheque,
+      AppErrorCode.chequeDetailsRequired => l.errChequeDetailsRequired,
+      AppErrorCode.invalidConfirmedAmount => l.errInvalidConfirmed,
+      AppErrorCode.invalidChequeChange => l.errInvalidChequeChange,
     };
   }
   return l.errorGeneric;

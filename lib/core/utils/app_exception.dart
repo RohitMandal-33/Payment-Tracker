@@ -9,6 +9,23 @@ enum AppErrorCode {
   categoryNotFound,
   categoryInUse,
   recordNotFound,
+  duplicateName,
+  customerNotFound,
+  customerArchived,
+  customerHasRecords,
+  productNotFound,
+  saleNotFound,
+  saleHasPayments,
+  saleTotalBelowPayments,
+  customerLocked,
+  linesRequired,
+  invalidQuantity,
+  overAllocation,
+  unallocatedAmount,
+  duplicateCheque,
+  chequeDetailsRequired,
+  invalidConfirmedAmount,
+  invalidChequeChange,
 }
 
 class AppException implements Exception {

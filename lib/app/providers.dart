@@ -18,6 +18,10 @@ import '../features/expenses/data/expenses_repository.dart';
 import '../features/payments/data/payments_repository.dart';
 import '../features/people/data/people_repository.dart';
 import '../features/reports/data/reports_repository.dart';
+import '../features/sales/data/customers_repository.dart';
+import '../features/sales/data/products_repository.dart';
+import '../features/sales/data/sales_repository.dart';
+import '../features/sales/domain/ledger.dart';
 import '../features/settings/data/settings_repository.dart';
 
 // ---- Core services (overridden in main.dart and in tests) ----
@@ -55,6 +59,23 @@ final expensesRepositoryProvider = Provider(
 
 final expenseCategoriesRepositoryProvider = Provider(
   (ref) => ExpenseCategoriesRepository(ref.watch(databaseProvider), clock: ref.watch(clockProvider)),
+);
+
+final customersRepositoryProvider = Provider(
+  (ref) => CustomersRepository(ref.watch(databaseProvider), clock: ref.watch(clockProvider)),
+);
+
+final productsRepositoryProvider = Provider(
+  (ref) => ProductsRepository(ref.watch(databaseProvider), clock: ref.watch(clockProvider)),
+);
+
+final salesRepositoryProvider = Provider(
+  (ref) => SalesRepository(ref.watch(databaseProvider), clock: ref.watch(clockProvider)),
+);
+
+/// The whole sales ledger, refreshed whenever anything in it changes.
+final ledgerProvider = StreamProvider<LedgerSnapshot>(
+  (ref) => ref.watch(salesRepositoryProvider).watchLedger(),
 );
 
 final reportsRepositoryProvider = Provider(

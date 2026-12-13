@@ -18,6 +18,14 @@ part 'app_database.g.dart';
     Payments,
     ExpenseCategories,
     BusinessExpenses,
+    Customers,
+    Products,
+    Sales,
+    SaleItems,
+    IncomingPayments,
+    PaymentAllocations,
+    Cheques,
+    AuditLogs,
     AppSettings,
     SyncMetadata,
   ],
@@ -30,20 +38,30 @@ class AppDatabase extends _$AppDatabase {
       AppDatabase(driftDatabase(name: 'business_register'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
       await seedDefaultCategories();
+      await seedDefaultProducts();
     },
     onUpgrade: (m, from, to) async {
-      // Add each future schema change as its own step so that every older
-      // version can upgrade without losing data. Example:
-      // if (from < 2) {
-      //   await m.addColumn(payments, payments.someNewColumn);
-      // }
+      // Each schema change is its own step so every older version can
+      // upgrade without losing data.
+      if (from < 2) {
+        // Sales, customers and cheque tracking.
+        await m.createTable(customers);
+        await m.createTable(products);
+        await m.createTable(sales);
+        await m.createTable(saleItems);
+        await m.createTable(incomingPayments);
+        await m.createTable(paymentAllocations);
+        await m.createTable(cheques);
+        await m.createTable(auditLogs);
+        await seedDefaultProducts();
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -69,6 +87,30 @@ class AppDatabase extends _$AppDatabase {
               updatedAt: seed,
               // Untouched defaults exist on every phone, so they never need
               // uploading. Any edit marks them pending.
+              syncStatus: SyncStatus.synced,
+            ),
+        ],
+        mode: InsertMode.insertOrIgnore,
+      );
+    });
+  }
+
+  /// Inserts the built-in products if they are missing.
+  Future<void> seedDefaultProducts() async {
+    final seed = DefaultProducts.seedTime;
+    await batch((b) {
+      b.insertAll(
+        products,
+        [
+          for (final p in DefaultProducts.all)
+            ProductsCompanion.insert(
+              id: p.id,
+              name: p.englishName,
+              defaultUnit: const Value('KG'),
+              systemKey: Value(p.systemKey),
+              createdAt: seed,
+              updatedAt: seed,
+              // Untouched defaults exist on every phone; edits mark them pending.
               syncStatus: SyncStatus.synced,
             ),
         ],

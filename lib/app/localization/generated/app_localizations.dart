@@ -2160,6 +2160,1614 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This category is no longer available.'**
   String get errorCategoryMissing;
+
+  /// No description provided for @navSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get navSales;
+
+  /// No description provided for @salesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get salesTitle;
+
+  /// No description provided for @tabSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get tabSales;
+
+  /// No description provided for @tabCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get tabCustomers;
+
+  /// No description provided for @tabCheques.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheques'**
+  String get tabCheques;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get archived;
+
+  /// No description provided for @status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get status;
+
+  /// No description provided for @method.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get method;
+
+  /// No description provided for @customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customer;
+
+  /// No description provided for @product.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get product;
+
+  /// No description provided for @quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantity;
+
+  /// No description provided for @rate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get rate;
+
+  /// No description provided for @unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get unit;
+
+  /// No description provided for @notYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get notYet;
+
+  /// No description provided for @noMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches.'**
+  String get noMatches;
+
+  /// No description provided for @productsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get productsTitle;
+
+  /// No description provided for @productsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The products you sell. Archive a product to hide it from new sales; old sales keep it.'**
+  String get productsHelp;
+
+  /// No description provided for @addProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add product'**
+  String get addProduct;
+
+  /// No description provided for @editProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit product'**
+  String get editProduct;
+
+  /// No description provided for @productName.
+  ///
+  /// In en, this message translates to:
+  /// **'Product name'**
+  String get productName;
+
+  /// No description provided for @productSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} saved'**
+  String productSaved(String name);
+
+  /// No description provided for @productArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} archived'**
+  String productArchived(String name);
+
+  /// No description provided for @productActiveAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is active again'**
+  String productActiveAgain(String name);
+
+  /// No description provided for @archiveProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive product'**
+  String get archiveProduct;
+
+  /// No description provided for @unarchiveProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Make active again'**
+  String get unarchiveProduct;
+
+  /// No description provided for @defaultUnitIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Default unit: {unit}'**
+  String defaultUnitIs(String unit);
+
+  /// No description provided for @manageProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get manageProducts;
+
+  /// No description provided for @chooseProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose product'**
+  String get chooseProduct;
+
+  /// No description provided for @productPaddy.
+  ///
+  /// In en, this message translates to:
+  /// **'Paddy'**
+  String get productPaddy;
+
+  /// No description provided for @productMaize.
+  ///
+  /// In en, this message translates to:
+  /// **'Maize'**
+  String get productMaize;
+
+  /// No description provided for @productJute.
+  ///
+  /// In en, this message translates to:
+  /// **'Jute'**
+  String get productJute;
+
+  /// No description provided for @productWheat.
+  ///
+  /// In en, this message translates to:
+  /// **'Wheat'**
+  String get productWheat;
+
+  /// No description provided for @productRice.
+  ///
+  /// In en, this message translates to:
+  /// **'Rice'**
+  String get productRice;
+
+  /// No description provided for @unitKg.
+  ///
+  /// In en, this message translates to:
+  /// **'KG'**
+  String get unitKg;
+
+  /// No description provided for @unitQuintal.
+  ///
+  /// In en, this message translates to:
+  /// **'Quintal'**
+  String get unitQuintal;
+
+  /// No description provided for @unitMetricTon.
+  ///
+  /// In en, this message translates to:
+  /// **'Metric Ton'**
+  String get unitMetricTon;
+
+  /// No description provided for @unitSack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sack'**
+  String get unitSack;
+
+  /// No description provided for @chooseUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose unit'**
+  String get chooseUnit;
+
+  /// No description provided for @otherUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Other unit'**
+  String get otherUnit;
+
+  /// No description provided for @otherUnitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Bundle, Drum'**
+  String get otherUnitHint;
+
+  /// No description provided for @useUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get useUnit;
+
+  /// No description provided for @noUnitConversion.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantities are never converted between units. Each unit is kept exactly as you enter it.'**
+  String get noUnitConversion;
+
+  /// No description provided for @productReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Product report'**
+  String get productReport;
+
+  /// No description provided for @addCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Customer'**
+  String get addCustomer;
+
+  /// No description provided for @addNewCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'New customer'**
+  String get addNewCustomer;
+
+  /// No description provided for @newCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'New Customer'**
+  String get newCustomer;
+
+  /// No description provided for @editCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Customer'**
+  String get editCustomer;
+
+  /// No description provided for @customerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer / business name'**
+  String get customerName;
+
+  /// No description provided for @contactPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact person'**
+  String get contactPerson;
+
+  /// No description provided for @saveCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Customer'**
+  String get saveCustomer;
+
+  /// No description provided for @customerSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} saved'**
+  String customerSaved(String name);
+
+  /// No description provided for @customerUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer updated'**
+  String get customerUpdated;
+
+  /// No description provided for @chooseCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose customer'**
+  String get chooseCustomer;
+
+  /// No description provided for @chooseCustomerFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a customer.'**
+  String get chooseCustomerFirst;
+
+  /// No description provided for @tapToChooseCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to choose a customer'**
+  String get tapToChooseCustomer;
+
+  /// No description provided for @searchCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, contact or phone'**
+  String get searchCustomers;
+
+  /// No description provided for @noCustomersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers yet'**
+  String get noCustomersYet;
+
+  /// No description provided for @noCustomersYetHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the people and businesses you sell to.'**
+  String get noCustomersYetHelp;
+
+  /// No description provided for @customersOweTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers still owe you {amount}'**
+  String customersOweTotal(String amount);
+
+  /// No description provided for @customersOweShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers still owe'**
+  String get customersOweShort;
+
+  /// No description provided for @customerSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer since {date}'**
+  String customerSince(String date);
+
+  /// No description provided for @customerArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} archived'**
+  String customerArchived(String name);
+
+  /// No description provided for @customerActiveAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is active again'**
+  String customerActiveAgain(String name);
+
+  /// No description provided for @customerDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted'**
+  String customerDeleted(String name);
+
+  /// No description provided for @customerArchivedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer is archived. No new sales can be added, but every record is kept.'**
+  String get customerArchivedBanner;
+
+  /// No description provided for @archiveCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive customer'**
+  String get archiveCustomer;
+
+  /// No description provided for @unarchiveCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Move back to active'**
+  String get unarchiveCustomer;
+
+  /// No description provided for @deleteCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete customer'**
+  String get deleteCustomer;
+
+  /// No description provided for @deleteCustomerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String deleteCustomerTitle(String name);
+
+  /// No description provided for @deleteCustomerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has no sales or payments. It can be restored from Deleted records.'**
+  String get deleteCustomerMessage;
+
+  /// No description provided for @cannotDeleteCustomerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer cannot be deleted'**
+  String get cannotDeleteCustomerTitle;
+
+  /// No description provided for @cannotDeleteCustomerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has sales or payments, so they cannot be deleted. Archive them instead: they disappear from lists but every record is kept.'**
+  String cannotDeleteCustomerMessage(String name);
+
+  /// No description provided for @customerLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer ledger'**
+  String get customerLedger;
+
+  /// No description provided for @customerCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer credit'**
+  String get customerCredit;
+
+  /// No description provided for @totalSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Total sales'**
+  String get totalSales;
+
+  /// No description provided for @productsBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Products bought'**
+  String get productsBought;
+
+  /// No description provided for @salesHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales history'**
+  String get salesHistory;
+
+  /// No description provided for @paymentsReceivedHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments received'**
+  String get paymentsReceivedHistory;
+
+  /// No description provided for @noIncomingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments received yet.'**
+  String get noIncomingYet;
+
+  /// No description provided for @recordSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Product Sale'**
+  String get recordSale;
+
+  /// No description provided for @newSale.
+  ///
+  /// In en, this message translates to:
+  /// **'New Sale'**
+  String get newSale;
+
+  /// No description provided for @editSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Sale'**
+  String get editSale;
+
+  /// No description provided for @saleDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get saleDetails;
+
+  /// No description provided for @productsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Products sold'**
+  String get productsSold;
+
+  /// No description provided for @addAnotherProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another product'**
+  String get addAnotherProduct;
+
+  /// No description provided for @removeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this product'**
+  String get removeLine;
+
+  /// No description provided for @ratePerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate per {unit}'**
+  String ratePerUnit(String unit);
+
+  /// No description provided for @lineTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Line total'**
+  String get lineTotal;
+
+  /// No description provided for @grandTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Grand total'**
+  String get grandTotal;
+
+  /// No description provided for @invalidQuantityError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a quantity.'**
+  String get invalidQuantityError;
+
+  /// No description provided for @saveSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Sale'**
+  String get saveSale;
+
+  /// No description provided for @saleSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale of {total} saved'**
+  String saleSaved(String total);
+
+  /// No description provided for @saleUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale updated'**
+  String get saleUpdated;
+
+  /// No description provided for @saleSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale saved'**
+  String get saleSavedTitle;
+
+  /// No description provided for @recordPaymentNowQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'The sale of {total} is saved. Do you want to record a payment or cheque for it now?'**
+  String recordPaymentNowQuestion(String total);
+
+  /// No description provided for @recordPaymentOrCheque.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment / cheque'**
+  String get recordPaymentOrCheque;
+
+  /// No description provided for @saleTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale total'**
+  String get saleTotal;
+
+  /// No description provided for @saleOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale of {amount}'**
+  String saleOf(String amount);
+
+  /// No description provided for @customerLockedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer cannot be changed because payments are recorded for this sale.'**
+  String get customerLockedNote;
+
+  /// No description provided for @deleteSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete sale'**
+  String get deleteSale;
+
+  /// No description provided for @deleteSaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this sale?'**
+  String get deleteSaleTitle;
+
+  /// No description provided for @deleteSaleMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the sale of {amount} to {name}? It can be restored from Deleted records.'**
+  String deleteSaleMessage(String name, String amount);
+
+  /// No description provided for @saleDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale deleted'**
+  String get saleDeleted;
+
+  /// No description provided for @searchSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Search customer, product or remarks'**
+  String get searchSales;
+
+  /// No description provided for @noSalesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales yet'**
+  String get noSalesYet;
+
+  /// No description provided for @noSalesYetHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap \"Record Product Sale\" to add the first one.'**
+  String get noSalesYetHelp;
+
+  /// No description provided for @noSalesInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales in this period.'**
+  String get noSalesInPeriod;
+
+  /// No description provided for @salesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No sales} =1{1 sale} other{{count} sales}}'**
+  String salesCount(int count);
+
+  /// No description provided for @fullyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully paid'**
+  String get fullyPaid;
+
+  /// No description provided for @owedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed {amount}'**
+  String owedAmount(String amount);
+
+  /// No description provided for @chequeWaitingAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque waiting: {amount}'**
+  String chequeWaitingAmount(String amount);
+
+  /// No description provided for @paymentsForThisSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments for this sale'**
+  String get paymentsForThisSale;
+
+  /// No description provided for @noPaymentsForSale.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment recorded for this sale yet.'**
+  String get noPaymentsForSale;
+
+  /// No description provided for @paidConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid (confirmed)'**
+  String get paidConfirmed;
+
+  /// No description provided for @pendingCheques.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending cheques'**
+  String get pendingCheques;
+
+  /// No description provided for @stillOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Still owed'**
+  String get stillOwed;
+
+  /// No description provided for @pendingNotMoneyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending cheques are not money yet and do not reduce the amount still owed.'**
+  String get pendingNotMoneyNote;
+
+  /// No description provided for @recordIncomingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Payment Received'**
+  String get recordIncomingPayment;
+
+  /// No description provided for @newIncomingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Received'**
+  String get newIncomingPayment;
+
+  /// No description provided for @incomingPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received'**
+  String get incomingPaymentTitle;
+
+  /// No description provided for @howPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'How did they pay?'**
+  String get howPaid;
+
+  /// No description provided for @methodCheque.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque'**
+  String get methodCheque;
+
+  /// No description provided for @methodCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get methodCash;
+
+  /// No description provided for @methodBankTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get methodBankTransfer;
+
+  /// No description provided for @methodOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get methodOther;
+
+  /// No description provided for @paymentDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment date'**
+  String get paymentDate;
+
+  /// No description provided for @saveIncomingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Save payment'**
+  String get saveIncomingPayment;
+
+  /// No description provided for @saveCheque.
+  ///
+  /// In en, this message translates to:
+  /// **'Save cheque'**
+  String get saveCheque;
+
+  /// No description provided for @incomingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} received from {name}'**
+  String incomingSaved(String amount, String name);
+
+  /// No description provided for @chequeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque for {amount} from {name} saved. It is not counted as money until it clears.'**
+  String chequeSaved(String amount, String name);
+
+  /// No description provided for @whatDoesThisSettle.
+  ///
+  /// In en, this message translates to:
+  /// **'What does this settle?'**
+  String get whatDoesThisSettle;
+
+  /// No description provided for @allocationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Type how much of this payment goes to each sale.'**
+  String get allocationHelp;
+
+  /// No description provided for @fillAutomatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill automatically'**
+  String get fillAutomatically;
+
+  /// No description provided for @noOpenSales.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has no unpaid sales. The payment can only be kept as customer credit.'**
+  String get noOpenSales;
+
+  /// No description provided for @canTakeUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Can take up to {amount}'**
+  String canTakeUpTo(String amount);
+
+  /// No description provided for @tooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'Too much'**
+  String get tooMuch;
+
+  /// No description provided for @allocatedOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Settling {allocated} of {total}'**
+  String allocatedOfTotal(String allocated, String total);
+
+  /// No description provided for @unallocatedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is not assigned to any sale'**
+  String unallocatedAmount(String amount);
+
+  /// No description provided for @keepAsCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the rest as customer credit'**
+  String get keepAsCredit;
+
+  /// No description provided for @keepAsCreditHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer paid more than the sales you chose. You can use it for a later sale.'**
+  String get keepAsCreditHelp;
+
+  /// No description provided for @errorOverAllocated.
+  ///
+  /// In en, this message translates to:
+  /// **'More than the payment amount has been assigned.'**
+  String get errorOverAllocated;
+
+  /// No description provided for @errorUnallocated.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is not assigned to any sale. Assign it, or switch on \"Keep the rest as customer credit\".'**
+  String errorUnallocated(String amount);
+
+  /// No description provided for @thisPaymentSettles.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment settles'**
+  String get thisPaymentSettles;
+
+  /// No description provided for @settlesNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment is not assigned to any sale.'**
+  String get settlesNothing;
+
+  /// No description provided for @allocationEditHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which sales this payment of {amount} settles.'**
+  String allocationEditHelp(String amount);
+
+  /// No description provided for @allocationUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated what this payment settles.'**
+  String get allocationUpdated;
+
+  /// No description provided for @paymentKeptAsCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} of this payment is kept as customer credit.'**
+  String paymentKeptAsCredit(String amount);
+
+  /// No description provided for @deleteIncomingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this payment?'**
+  String get deleteIncomingTitle;
+
+  /// No description provided for @deleteIncomingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the payment of {amount} from every total. The record is kept and can be restored.'**
+  String deleteIncomingMessage(String amount);
+
+  /// No description provided for @incomingDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment deleted'**
+  String get incomingDeleted;
+
+  /// No description provided for @stateConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get stateConfirmed;
+
+  /// No description provided for @statePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for bank'**
+  String get statePending;
+
+  /// No description provided for @stateNotCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted'**
+  String get stateNotCounted;
+
+  /// No description provided for @stateConfirmedExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'This money counts as received.'**
+  String get stateConfirmedExplain;
+
+  /// No description provided for @stateNotCountedExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'This cheque bounced or was cancelled, so it is not counted as money.'**
+  String get stateNotCountedExplain;
+
+  /// No description provided for @chequeReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get chequeReceived;
+
+  /// No description provided for @chequeDeposited.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposited'**
+  String get chequeDeposited;
+
+  /// No description provided for @chequeCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared'**
+  String get chequeCleared;
+
+  /// No description provided for @chequeBounced.
+  ///
+  /// In en, this message translates to:
+  /// **'Bounced'**
+  String get chequeBounced;
+
+  /// No description provided for @chequeCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get chequeCancelled;
+
+  /// No description provided for @chequeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque details'**
+  String get chequeDetails;
+
+  /// No description provided for @chequeDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque'**
+  String get chequeDetailsTitle;
+
+  /// No description provided for @chequeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque number'**
+  String get chequeNumber;
+
+  /// No description provided for @chequeNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque no. {number}'**
+  String chequeNo(String number);
+
+  /// No description provided for @chequeNumberRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the cheque number.'**
+  String get chequeNumberRequired;
+
+  /// No description provided for @issuingBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Issuing bank'**
+  String get issuingBank;
+
+  /// No description provided for @bankRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the bank name.'**
+  String get bankRequired;
+
+  /// No description provided for @chequeReceivedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date cheque received'**
+  String get chequeReceivedDate;
+
+  /// No description provided for @receivedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get receivedOn;
+
+  /// No description provided for @chequeDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque date'**
+  String get chequeDateLabel;
+
+  /// No description provided for @chequeDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The date written on the cheque'**
+  String get chequeDateHint;
+
+  /// No description provided for @depositDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit date'**
+  String get depositDate;
+
+  /// No description provided for @depositDateOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit date (optional)'**
+  String get depositDateOptional;
+
+  /// No description provided for @notDepositedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not deposited yet'**
+  String get notDepositedYet;
+
+  /// No description provided for @clearanceDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clearance date'**
+  String get clearanceDate;
+
+  /// No description provided for @clearedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared {date}'**
+  String clearedOn(String date);
+
+  /// No description provided for @dateReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Date reached'**
+  String get dateReached;
+
+  /// No description provided for @chequePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque photo'**
+  String get chequePhoto;
+
+  /// No description provided for @chequePhotoOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque photo (optional)'**
+  String get chequePhotoOptional;
+
+  /// No description provided for @photoStaysOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo stays on this phone only.'**
+  String get photoStaysOnPhone;
+
+  /// No description provided for @photoAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo attached'**
+  String get photoAttached;
+
+  /// No description provided for @noPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'No photo'**
+  String get noPhoto;
+
+  /// No description provided for @chequeNotMoneyYet.
+  ///
+  /// In en, this message translates to:
+  /// **'This cheque is not money yet. It counts only after you confirm that the bank paid it.'**
+  String get chequeNotMoneyYet;
+
+  /// No description provided for @editChequeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit cheque details'**
+  String get editChequeDetails;
+
+  /// No description provided for @chequeUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque details updated'**
+  String get chequeUpdated;
+
+  /// No description provided for @markDeposited.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark deposited at bank'**
+  String get markDeposited;
+
+  /// No description provided for @chequeMarkedDeposited.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque marked as deposited'**
+  String get chequeMarkedDeposited;
+
+  /// No description provided for @confirmPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Payment'**
+  String get confirmPayment;
+
+  /// No description provided for @confirmPaymentQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Did the bank pay the cheque of {amount} (no. {number}, {bank})?'**
+  String confirmPaymentQuestion(String amount, String number, String bank);
+
+  /// No description provided for @actualClearanceDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual clearance date'**
+  String get actualClearanceDate;
+
+  /// No description provided for @confirmedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed amount'**
+  String get confirmedAmount;
+
+  /// No description provided for @confirmedLessNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The bank paid less than the cheque. The sales this cheque settles will be reduced to match.'**
+  String get confirmedLessNote;
+
+  /// No description provided for @confirmedMoreThanCheque.
+  ///
+  /// In en, this message translates to:
+  /// **'The confirmed amount cannot be more than the cheque.'**
+  String get confirmedMoreThanCheque;
+
+  /// No description provided for @paymentConfirmedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment of {amount} confirmed'**
+  String paymentConfirmedMessage(String amount);
+
+  /// No description provided for @markBounced.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark bounced'**
+  String get markBounced;
+
+  /// No description provided for @markBouncedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The money will no longer count as received and the amount becomes owed again.'**
+  String get markBouncedMessage;
+
+  /// No description provided for @chequeMarkedBounced.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque marked as bounced. The amount is owed again.'**
+  String get chequeMarkedBounced;
+
+  /// No description provided for @cancelCheque.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel cheque'**
+  String get cancelCheque;
+
+  /// No description provided for @cancelChequeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A cancelled cheque is not counted as money. You can reopen it later if needed.'**
+  String get cancelChequeMessage;
+
+  /// No description provided for @chequeMarkedCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque cancelled'**
+  String get chequeMarkedCancelled;
+
+  /// No description provided for @backToReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to received'**
+  String get backToReceived;
+
+  /// No description provided for @backToReceivedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The cheque will show as received but not yet deposited.'**
+  String get backToReceivedMessage;
+
+  /// No description provided for @markNotCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as not cleared'**
+  String get markNotCleared;
+
+  /// No description provided for @markNotClearedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The cheque goes back to deposited and stops counting as received money.'**
+  String get markNotClearedMessage;
+
+  /// No description provided for @reopenCheque.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen cheque'**
+  String get reopenCheque;
+
+  /// No description provided for @chequeReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque status updated'**
+  String get chequeReopened;
+
+  /// No description provided for @chequeTrackerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque tracker'**
+  String get chequeTrackerTitle;
+
+  /// No description provided for @chequesReceivedTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total cheques received'**
+  String get chequesReceivedTotal;
+
+  /// No description provided for @chequesPendingTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Received, not deposited'**
+  String get chequesPendingTotal;
+
+  /// No description provided for @chequesDepositedTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposited, awaiting clearance'**
+  String get chequesDepositedTotal;
+
+  /// No description provided for @chequesClearedTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared cheques'**
+  String get chequesClearedTotal;
+
+  /// No description provided for @chequesBouncedTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Bounced cheques'**
+  String get chequesBouncedTotal;
+
+  /// No description provided for @upcomingChequeDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming cheque dates'**
+  String get upcomingChequeDates;
+
+  /// No description provided for @allCheques.
+  ///
+  /// In en, this message translates to:
+  /// **'All cheques'**
+  String get allCheques;
+
+  /// No description provided for @allCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'All customers'**
+  String get allCustomers;
+
+  /// No description provided for @allBanks.
+  ///
+  /// In en, this message translates to:
+  /// **'All banks'**
+  String get allBanks;
+
+  /// No description provided for @searchCheques.
+  ///
+  /// In en, this message translates to:
+  /// **'Search cheque number, customer or bank'**
+  String get searchCheques;
+
+  /// No description provided for @chequesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No cheques} =1{1 cheque} other{{count} cheques}}'**
+  String chequesCount(int count);
+
+  /// No description provided for @noChequesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No cheques yet'**
+  String get noChequesYet;
+
+  /// No description provided for @noChequesYetHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'When a customer pays by cheque, record it here and follow it until the bank pays.'**
+  String get noChequesYetHelp;
+
+  /// No description provided for @chequesReachedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 cheque has reached its date} other{{count} cheques have reached their date}}. Check with the bank.'**
+  String chequesReachedDate(int count);
+
+  /// No description provided for @moneyComingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Money coming in'**
+  String get moneyComingIn;
+
+  /// No description provided for @salesRecordedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales recorded today'**
+  String get salesRecordedToday;
+
+  /// No description provided for @confirmedIncomingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Received today (confirmed)'**
+  String get confirmedIncomingToday;
+
+  /// No description provided for @netConfirmedCashToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Net confirmed cash today'**
+  String get netConfirmedCashToday;
+
+  /// No description provided for @netConfirmedCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Net confirmed cash movement'**
+  String get netConfirmedCash;
+
+  /// No description provided for @netCashNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only confirmed money counts. Unpaid sales and pending cheques are not included.'**
+  String get netCashNote;
+
+  /// No description provided for @confirmedIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed incoming payments'**
+  String get confirmedIncoming;
+
+  /// No description provided for @moneyInAndOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in and out'**
+  String get moneyInAndOut;
+
+  /// No description provided for @salesReportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales reports'**
+  String get salesReportsTitle;
+
+  /// No description provided for @totalSalesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total sales value'**
+  String get totalSalesValue;
+
+  /// No description provided for @numberOfSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of sales'**
+  String get numberOfSales;
+
+  /// No description provided for @collectionsOnTheseSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected on these sales'**
+  String get collectionsOnTheseSales;
+
+  /// No description provided for @productWiseSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Product-wise sales'**
+  String get productWiseSales;
+
+  /// No description provided for @customerWiseSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer-wise sales'**
+  String get customerWiseSales;
+
+  /// No description provided for @dateWiseSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Date-wise sales'**
+  String get dateWiseSales;
+
+  /// No description provided for @salesInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get salesInPeriod;
+
+  /// No description provided for @averageRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Average rate'**
+  String get averageRate;
+
+  /// No description provided for @averageRateLine.
+  ///
+  /// In en, this message translates to:
+  /// **'avg {rate} per {unit}'**
+  String averageRateLine(String rate, String unit);
+
+  /// No description provided for @countedAsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted as received'**
+  String get countedAsReceived;
+
+  /// No description provided for @changeHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History of changes'**
+  String get changeHistory;
+
+  /// No description provided for @auditSaleCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale recorded: {total}'**
+  String auditSaleCreated(String total);
+
+  /// No description provided for @auditSaleUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale changed: {before} → {after}'**
+  String auditSaleUpdated(String before, String after);
+
+  /// No description provided for @auditSaleDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale deleted'**
+  String get auditSaleDeleted;
+
+  /// No description provided for @auditRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored'**
+  String get auditRestored;
+
+  /// No description provided for @auditPaymentCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded: {amount}'**
+  String auditPaymentCreated(String amount);
+
+  /// No description provided for @auditPaymentDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment deleted'**
+  String get auditPaymentDeleted;
+
+  /// No description provided for @auditAllocationChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed which sales this payment settles'**
+  String get auditAllocationChanged;
+
+  /// No description provided for @auditChequeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status changed: {from} → {to}'**
+  String auditChequeStatus(String from, String to);
+
+  /// No description provided for @auditChequeConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment confirmed: {amount}'**
+  String auditChequeConfirmed(String amount);
+
+  /// No description provided for @auditChequeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque details edited'**
+  String get auditChequeDetails;
+
+  /// No description provided for @errDuplicateName.
+  ///
+  /// In en, this message translates to:
+  /// **'A product with this name already exists.'**
+  String get errDuplicateName;
+
+  /// No description provided for @errCustomerNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer could not be found.'**
+  String get errCustomerNotFound;
+
+  /// No description provided for @errCustomerArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer is archived. Make them active to add a sale.'**
+  String get errCustomerArchived;
+
+  /// No description provided for @errCustomerHasRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has sales or payments, so they can only be archived.'**
+  String get errCustomerHasRecords;
+
+  /// No description provided for @errProductNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This product could not be found.'**
+  String get errProductNotFound;
+
+  /// No description provided for @errSaleNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This sale could not be found.'**
+  String get errSaleNotFound;
+
+  /// No description provided for @errSaleHasPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'This sale has payments recorded. Delete or change those payments first.'**
+  String get errSaleHasPayments;
+
+  /// No description provided for @errSaleTotalBelowPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'The new total is less than what has already been paid or is waiting on cheques for this sale.'**
+  String get errSaleTotalBelowPayments;
+
+  /// No description provided for @errCustomerLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer cannot be changed because payments are recorded for this sale.'**
+  String get errCustomerLocked;
+
+  /// No description provided for @errLinesRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one product.'**
+  String get errLinesRequired;
+
+  /// No description provided for @errOverAllocation.
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than this sale still has open, or more than the payment.'**
+  String get errOverAllocation;
+
+  /// No description provided for @errUnallocated.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the payment is not assigned to a sale. Assign it or keep it as customer credit.'**
+  String get errUnallocated;
+
+  /// No description provided for @errDuplicateCheque.
+  ///
+  /// In en, this message translates to:
+  /// **'A cheque with this number from this bank is already recorded.'**
+  String get errDuplicateCheque;
+
+  /// No description provided for @errChequeDetailsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the cheque number and the bank.'**
+  String get errChequeDetailsRequired;
+
+  /// No description provided for @errInvalidConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The confirmed amount must be more than zero and not more than the cheque.'**
+  String get errInvalidConfirmed;
+
+  /// No description provided for @errInvalidChequeChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Use \"Confirm Payment\" to mark a cheque as cleared.'**
+  String get errInvalidChequeChange;
 }
 
 class _AppLocalizationsDelegate

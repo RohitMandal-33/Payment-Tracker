@@ -27,7 +27,8 @@ Only the public (publishable / anon) key belongs in the app. Never put a service
 
 1. Create a project and run [supabase/migrations/0001_backup_schema.sql](supabase/migrations/0001_backup_schema.sql) in the SQL editor. It creates four tables with Row Level Security (each account sees only its own rows) and a trigger that refuses to replace a row with an older copy.
 2. Authentication → Providers: keep Email enabled. If "Confirm email" is on, a new account must confirm its email before the first sign-in.
-3. Build with the two `--dart-define` values above.
+3. Run [supabase/migrations/0002_sales_schema.sql](supabase/migrations/0002_sales_schema.sql) too (after 0001). It adds the sales tables (customers, products, sales, sale items, incoming payments, cheques, payment allocations, audit log) with the same protections. Until it is run, cloud backup still saves people, payments and expenses and reports "cloud tables missing" for the rest; nothing local is touched.
+4. Build with the two `--dart-define` values above.
 
 ## How the main pieces work
 
@@ -42,13 +43,33 @@ Only the public (publishable / anon) key belongs in the app. Never put a service
 | Cloud backup | Pull newer rows, merge newest-wins, then push pending rows. A failed backup keeps all local data, records the error and retries with back-off. Home and Backup screens show when records are not backed up. |
 | PIN | 4-digit PIN, stored as a salted, stretched hash in Android Keystore-backed storage. 5 wrong tries → 30 s lockout. Optional fingerprint. There is no PIN recovery: restore from a backup after reinstalling. |
 
+## Product sales, customers and cheques
+
+An extension of the payment and expense features, not a replacement.
+
+| Area | Notes |
+|---|---|
+| Sales | A sale has one or more product lines (quantity × rate per unit). Units (KG, Quintal, Metric Ton, Sack or your own) are kept as entered and **never converted**. Product names and rates are copied into each line, so later renames or rate changes do not alter old sales. Quantity is stored in thousandths, money in paisa. |
+| Customers | Each customer has a ledger: sales, payments, pending cheques, product-wise quantities and the balance. A customer with records can only be archived, never destroyed. |
+| Money received | Cash and bank transfers count at once. A **cheque counts only after you press Confirm Payment** (actual date, confirmed amount). It is never cleared automatically by date. A bounce puts the amount back on what the customer owes. |
+| Outstanding | Sale total − confirmed payments. Pending cheques are shown separately and do not reduce it. |
+| Allocation | Every payment is assigned to one or more sales of the same customer; one cheque can settle several sales and a sale can have several cheques. Assigning more than a sale's open amount, or a duplicate cheque (same number and bank), is refused. Money paid beyond the sales is only kept if you switch on **customer credit**. |
+| Audit trail | Sale edits and every cheque status change are logged. |
+| Home | Shows sales recorded, confirmed incoming, pending cheques and still owed, and **Net confirmed cash = confirmed incoming − (payments to people + expenses)**. |
+| Reports | Daily, weekly, monthly sales, customer ledger, product report and cheque list, as PDF and Excel. |
+| Cheque photo | Optional, and stays on the phone: it is not included in backup files or cloud backup. |
+
 ## Tests
 
 ```
 flutter test
 ```
 
-Covers repositories, ledger/daily/weekly/monthly totals, same-name people, archive/delete/restore, expenses without a person, backup round-trip and tamper detection, newest-wins sync between two phones, failed-sync behaviour, and the payment and expense entry flows.
+```
+flutter test
+```
+
+Covers repositories, ledger/daily/weekly/monthly totals, same-name people, archive/delete/restore, expenses without a person, backup round-trip and tamper detection, newest-wins sync between two phones, failed-sync behaviour, the payment and expense entry flows, and the sales module (multi-product totals, instalments by cheque, confirm/bounce, over-allocation, duplicate cheques, credit, audit trail, backup and sync of the new tables, and recording a sale and confirming a cheque on screen).
 
 Not covered by automated tests (need a real phone): notification delivery at the scheduled time and after reboot, fingerprint prompts, the Android share sheet / file picker, and a live Supabase project.
 
@@ -57,4 +78,6 @@ Not covered by automated tests (need a real phone): notification delivery at the
 * Category totals use a person's *current* category; re-categorising someone moves their history with them.
 * PDF text for Nepali names uses Noto Sans Devanagari, but complex conjuncts may not shape perfectly in the PDF library. Report labels in PDFs are English.
 * Conflicts are resolved per record (newest edit wins), not field by field.
+* Cheque photos are not backed up. After restoring on a new phone, the cheque details are there but the photo must be added again.
+* Quantities are limited to 9,999,999.999 and a single amount to NPR 99,99,99,999.
 * Android only.

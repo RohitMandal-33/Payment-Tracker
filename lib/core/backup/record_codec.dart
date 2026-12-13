@@ -8,9 +8,30 @@ class SyncTables {
   static const categories = 'expense_categories';
   static const payments = 'payments';
   static const expenses = 'business_expenses';
+  static const customers = 'customers';
+  static const products = 'products';
+  static const sales = 'sales';
+  static const saleItems = 'sale_items';
+  static const incomingPayments = 'incoming_payments';
+  static const allocations = 'payment_allocations';
+  static const cheques = 'cheques';
+  static const auditLogs = 'audit_logs';
 
   /// Parents before children so references always resolve.
-  static const ordered = [people, categories, payments, expenses];
+  static const ordered = [
+    people,
+    categories,
+    customers,
+    products,
+    payments,
+    expenses,
+    sales,
+    saleItems,
+    incomingPayments,
+    cheques,
+    allocations,
+    auditLogs,
+  ];
 }
 
 /// Thrown when a backup or cloud record is malformed.
@@ -86,6 +107,107 @@ class RecordCodec {
     'deleted_at': tsN(e.deletedAt),
   };
 
+  static Map<String, Object?> customer(Customer c) => {
+    'id': c.id,
+    'name': c.name,
+    'contact_person': c.contactPerson,
+    'phone': c.phone,
+    'address': c.address,
+    'notes': c.notes,
+    'is_archived': c.isArchived,
+    'created_at': ts(c.createdAt),
+    'updated_at': ts(c.updatedAt),
+    'deleted_at': tsN(c.deletedAt),
+  };
+
+  static Map<String, Object?> product(Product p) => {
+    'id': p.id,
+    'name': p.name,
+    'default_unit': p.defaultUnit,
+    'system_key': p.systemKey,
+    'is_archived': p.isArchived,
+    'created_at': ts(p.createdAt),
+    'updated_at': ts(p.updatedAt),
+  };
+
+  static Map<String, Object?> sale(Sale s) => {
+    'id': s.id,
+    'customer_id': s.customerId,
+    'sale_date': ts(s.saleDate),
+    'total_amount': s.totalAmount,
+    'remarks': s.remarks,
+    'created_at': ts(s.createdAt),
+    'updated_at': ts(s.updatedAt),
+    'deleted_at': tsN(s.deletedAt),
+  };
+
+  static Map<String, Object?> saleItem(SaleItem i) => {
+    'id': i.id,
+    'sale_id': i.saleId,
+    'product_id': i.productId,
+    'product_name_snapshot': i.productNameSnapshot,
+    'quantity_milli': i.quantityMilli,
+    'unit': i.unit,
+    'rate_per_unit': i.ratePerUnit,
+    'line_total': i.lineTotal,
+    'created_at': ts(i.createdAt),
+    'updated_at': ts(i.updatedAt),
+    'deleted_at': tsN(i.deletedAt),
+  };
+
+  static Map<String, Object?> incomingPayment(IncomingPayment p) => {
+    'id': p.id,
+    'customer_id': p.customerId,
+    'method': p.method.name,
+    'amount': p.amount,
+    'payment_date': ts(p.paymentDate),
+    'remarks': p.remarks,
+    'created_at': ts(p.createdAt),
+    'updated_at': ts(p.updatedAt),
+    'deleted_at': tsN(p.deletedAt),
+  };
+
+  static Map<String, Object?> allocation(PaymentAllocation a) => {
+    'id': a.id,
+    'incoming_payment_id': a.incomingPaymentId,
+    'sale_id': a.saleId,
+    'allocated_amount': a.allocatedAmount,
+    'created_at': ts(a.createdAt),
+    'updated_at': ts(a.updatedAt),
+    'deleted_at': tsN(a.deletedAt),
+  };
+
+  /// The cheque photo path is deliberately left out: it only exists on this
+  /// phone.
+  static Map<String, Object?> cheque(Cheque c) => {
+    'id': c.id,
+    'incoming_payment_id': c.incomingPaymentId,
+    'cheque_number': c.chequeNumber,
+    'bank_name': c.bankName,
+    'cheque_amount': c.chequeAmount,
+    'received_date': ts(c.receivedDate),
+    'cheque_date': ts(c.chequeDate),
+    'deposit_date': tsN(c.depositDate),
+    'clearance_date': tsN(c.clearanceDate),
+    'status': c.status.name,
+    'confirmed_amount': c.confirmedAmount,
+    'remarks': c.remarks,
+    'created_at': ts(c.createdAt),
+    'updated_at': ts(c.updatedAt),
+    'deleted_at': tsN(c.deletedAt),
+  };
+
+  static Map<String, Object?> auditLog(AuditLog a) => {
+    'id': a.id,
+    'record_id': a.recordId,
+    'record_type': a.recordType,
+    'action': a.action,
+    'previous_value': a.previousValue,
+    'new_value': a.newValue,
+    'created_at': ts(a.createdAt),
+    'updated_at': ts(a.updatedAt),
+  };
+
   // ---- decode ----
 
   static Person personFrom(Map<String, dynamic> m, SyncStatus status) => Person(
@@ -145,6 +267,116 @@ class RecordCodec {
         syncStatus: status,
       );
 
+  static Customer customerFrom(Map<String, dynamic> m, SyncStatus status) => Customer(
+    id: _id(m, 'id'),
+    name: _text(m, 'name', max: 120),
+    contactPerson: _optText(m, 'contact_person'),
+    phone: _optText(m, 'phone'),
+    address: _optText(m, 'address'),
+    notes: _optText(m, 'notes'),
+    isArchived: _bool(m, 'is_archived'),
+    createdAt: _date(m, 'created_at'),
+    updatedAt: _date(m, 'updated_at'),
+    deletedAt: _optDate(m, 'deleted_at'),
+    syncStatus: status,
+  );
+
+  static Product productFrom(Map<String, dynamic> m, SyncStatus status) => Product(
+    id: _id(m, 'id'),
+    name: _text(m, 'name', max: 80),
+    defaultUnit: _text(m, 'default_unit', max: 40),
+    systemKey: _optText(m, 'system_key'),
+    isArchived: _bool(m, 'is_archived'),
+    createdAt: _date(m, 'created_at'),
+    updatedAt: _date(m, 'updated_at'),
+    syncStatus: status,
+  );
+
+  static Sale saleFrom(Map<String, dynamic> m, SyncStatus status) => Sale(
+    id: _id(m, 'id'),
+    customerId: _id(m, 'customer_id'),
+    saleDate: _date(m, 'sale_date'),
+    totalAmount: _positive(m, 'total_amount'),
+    remarks: _optText(m, 'remarks'),
+    createdAt: _date(m, 'created_at'),
+    updatedAt: _date(m, 'updated_at'),
+    deletedAt: _optDate(m, 'deleted_at'),
+    syncStatus: status,
+  );
+
+  static SaleItem saleItemFrom(Map<String, dynamic> m, SyncStatus status) => SaleItem(
+    id: _id(m, 'id'),
+    saleId: _id(m, 'sale_id'),
+    productId: _id(m, 'product_id'),
+    productNameSnapshot: _text(m, 'product_name_snapshot', max: 120),
+    quantityMilli: _positive(m, 'quantity_milli'),
+    unit: _text(m, 'unit', max: 40),
+    ratePerUnit: _positive(m, 'rate_per_unit'),
+    lineTotal: _positive(m, 'line_total'),
+    createdAt: _date(m, 'created_at'),
+    updatedAt: _date(m, 'updated_at'),
+    deletedAt: _optDate(m, 'deleted_at'),
+    syncStatus: status,
+  );
+
+  static IncomingPayment incomingPaymentFrom(Map<String, dynamic> m, SyncStatus status) =>
+      IncomingPayment(
+        id: _id(m, 'id'),
+        customerId: _id(m, 'customer_id'),
+        method: _enum(IncomingMethod.values, m, 'method'),
+        amount: _amount(m),
+        paymentDate: _date(m, 'payment_date'),
+        remarks: _optText(m, 'remarks'),
+        createdAt: _date(m, 'created_at'),
+        updatedAt: _date(m, 'updated_at'),
+        deletedAt: _optDate(m, 'deleted_at'),
+        syncStatus: status,
+      );
+
+  static PaymentAllocation allocationFrom(Map<String, dynamic> m, SyncStatus status) =>
+      PaymentAllocation(
+        id: _id(m, 'id'),
+        incomingPaymentId: _id(m, 'incoming_payment_id'),
+        saleId: _id(m, 'sale_id'),
+        allocatedAmount: _positive(m, 'allocated_amount'),
+        createdAt: _date(m, 'created_at'),
+        updatedAt: _date(m, 'updated_at'),
+        deletedAt: _optDate(m, 'deleted_at'),
+        syncStatus: status,
+      );
+
+  static Cheque chequeFrom(Map<String, dynamic> m, SyncStatus status) => Cheque(
+    id: _id(m, 'id'),
+    incomingPaymentId: _id(m, 'incoming_payment_id'),
+    chequeNumber: _text(m, 'cheque_number', max: 40),
+    bankName: _text(m, 'bank_name', max: 80),
+    chequeAmount: _positive(m, 'cheque_amount'),
+    receivedDate: _date(m, 'received_date'),
+    chequeDate: _date(m, 'cheque_date'),
+    depositDate: _optDate(m, 'deposit_date'),
+    clearanceDate: _optDate(m, 'clearance_date'),
+    status: _enum(ChequeStatus.values, m, 'status'),
+    confirmedAmount: m['confirmed_amount'] == null ? null : _positive(m, 'confirmed_amount'),
+    remarks: _optText(m, 'remarks'),
+    imagePath: null,
+    createdAt: _date(m, 'created_at'),
+    updatedAt: _date(m, 'updated_at'),
+    deletedAt: _optDate(m, 'deleted_at'),
+    syncStatus: status,
+  );
+
+  static AuditLog auditLogFrom(Map<String, dynamic> m, SyncStatus status) => AuditLog(
+    id: _id(m, 'id'),
+    recordId: _text(m, 'record_id', max: 80),
+    recordType: _text(m, 'record_type', max: 40),
+    action: _text(m, 'action', max: 60),
+    previousValue: _optText(m, 'previous_value'),
+    newValue: _optText(m, 'new_value'),
+    createdAt: _date(m, 'created_at'),
+    updatedAt: _date(m, 'updated_at'),
+    syncStatus: status,
+  );
+
   // ---- validation helpers ----
 
   static Never _bad(String field, Object? value) =>
@@ -178,6 +410,12 @@ class RecordCodec {
   static int _int(Map<String, dynamic> m, String k) {
     final v = m[k];
     if (v is int) return v;
+    _bad(k, v);
+  }
+
+  static int _positive(Map<String, dynamic> m, String k) {
+    final v = m[k];
+    if (v is int && v > 0) return v;
     _bad(k, v);
   }
 

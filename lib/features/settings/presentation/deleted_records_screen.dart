@@ -9,6 +9,7 @@ import '../../../shared/widgets/dialogs.dart';
 import '../../expenses/presentation/expense_providers.dart';
 import '../../payments/presentation/payment_providers.dart';
 import '../../people/presentation/people_providers.dart';
+import '../../sales/presentation/sales_widgets.dart';
 
 /// Deleted people, payments and expenses. Nothing here counts in any total,
 /// and everything can be restored.
@@ -33,7 +34,15 @@ class DeletedRecordsScreen extends ConsumerWidget {
     final people = ref.watch(deletedPeopleProvider).value ?? const [];
     final payments = ref.watch(deletedPaymentsProvider).value ?? const [];
     final expenses = ref.watch(deletedExpensesProvider).value ?? const [];
-    final empty = people.isEmpty && payments.isEmpty && expenses.isEmpty;
+    final sales = ref.watch(_deletedSalesProvider).value ?? const [];
+    final incoming = ref.watch(_deletedIncomingProvider).value ?? const [];
+    final customers = ref.watch(_deletedCustomersProvider).value ?? const [];
+    final empty = people.isEmpty &&
+        payments.isEmpty &&
+        expenses.isEmpty &&
+        sales.isEmpty &&
+        incoming.isEmpty &&
+        customers.isEmpty;
 
     return Scaffold(
       appBar: AppBar(title: Text(l.deletedRecordsTitle)),
@@ -86,8 +95,56 @@ class DeletedRecordsScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
+                if (customers.isNotEmpty) SectionHeader(l.tabCustomers),
+                for (final c in customers)
+                  Card(
+                    child: ListTile(
+                      title: Text(c.name),
+                      subtitle: Text(l.deletedOn(f.date(c.deletedAt!))),
+                      trailing: TextButton(
+                        onPressed: () => _run(context, () => ref.read(customersRepositoryProvider).restoreCustomer(c.id)),
+                        child: Text(l.restore),
+                      ),
+                    ),
+                  ),
+                if (sales.isNotEmpty) SectionHeader(l.tabSales),
+                for (final (sale, customer) in sales)
+                  Card(
+                    child: ListTile(
+                      title: Text('${customer.name} · ${f.money(sale.totalAmount)}'),
+                      subtitle: Text('${f.date(sale.saleDate)}\n${l.deletedOn(f.date(sale.deletedAt!))}'),
+                      isThreeLine: true,
+                      trailing: TextButton(
+                        onPressed: () => _run(context, () => ref.read(salesRepositoryProvider).restoreSale(sale.id)),
+                        child: Text(l.restore),
+                      ),
+                    ),
+                  ),
+                if (incoming.isNotEmpty) SectionHeader(l.paymentsReceivedHistory),
+                for (final (payment, customer) in incoming)
+                  Card(
+                    child: ListTile(
+                      title: Text('${customer.name} · ${f.money(payment.amount)}'),
+                      subtitle: Text('${methodLabel(payment.method, l)}\n${l.deletedOn(f.date(payment.deletedAt!))}'),
+                      isThreeLine: true,
+                      trailing: TextButton(
+                        onPressed: () => _run(context, () => ref.read(salesRepositoryProvider).restorePayment(payment.id)),
+                        child: Text(l.restore),
+                      ),
+                    ),
+                  ),
               ],
             ),
     );
   }
 }
+
+final _deletedSalesProvider = StreamProvider.autoDispose(
+  (ref) => ref.watch(salesRepositoryProvider).watchDeletedSales(),
+);
+final _deletedIncomingProvider = StreamProvider.autoDispose(
+  (ref) => ref.watch(salesRepositoryProvider).watchDeletedPayments(),
+);
+final _deletedCustomersProvider = StreamProvider.autoDispose(
+  (ref) => ref.watch(customersRepositoryProvider).watchDeleted(),
+);

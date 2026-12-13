@@ -2,25 +2,19 @@ import 'package:drift/drift.dart';
 
 import '../../shared/models/enums.dart';
 import '../database/app_database.dart';
+import 'sync_registry.dart';
 
-/// Records to merge into the local database (from a backup file or cloud).
+/// Records to merge into the local database (from a backup file or cloud),
+/// grouped by table name.
 class MergeBatch {
-  MergeBatch({
-    List<Person>? people,
-    List<ExpenseCategory>? categories,
-    List<Payment>? payments,
-    List<BusinessExpense>? expenses,
-  }) : people = people ?? [],
-       categories = categories ?? [],
-       payments = payments ?? [],
-       expenses = expenses ?? [];
+  final Map<String, List<Object>> _rows = {};
 
-  final List<Person> people;
-  final List<ExpenseCategory> categories;
-  final List<Payment> payments;
-  final List<BusinessExpense> expenses;
+  /// Rows of [table], in the order they were added.
+  List<Object> rows(String table) => _rows.putIfAbsent(table, () => <Object>[]);
 
-  int get length => people.length + categories.length + payments.length + expenses.length;
+  int count(String table) => _rows[table]?.length ?? 0;
+
+  int get length => _rows.values.fold(0, (a, b) => a + b.length);
   bool get isEmpty => length == 0;
 }
 
@@ -53,111 +47,71 @@ class MergeIntegrityException implements Exception {
 /// * Nothing local is ever deleted; deletions travel as `deleted_at` values.
 /// * Everything happens in one transaction: either all of it or none.
 class RecordMerger {
-  RecordMerger(this._db);
+  RecordMerger(this._db) : _registry = SyncRegistry(_db);
 
   final AppDatabase _db;
+  final SyncRegistry _registry;
 
   Future<MergeResult> merge(MergeBatch batch, {required SyncStatus incomingStatus}) {
     return _db.transaction(() async {
       final result = MergeResult();
 
-      final localPeople =
-          await _versions(_db.people, _db.people.id, _db.people.updatedAt, _db.people.syncStatus);
-      final localCategories = await _versions(
-        _db.expenseCategories,
-        _db.expenseCategories.id,
-        _db.expenseCategories.updatedAt,
-        _db.expenseCategories.syncStatus,
-      );
-      final localPayments = await _versions(
-        _db.payments,
-        _db.payments.id,
-        _db.payments.updatedAt,
-        _db.payments.syncStatus,
-      );
-      final localExpenses = await _versions(
-        _db.businessExpenses,
-        _db.businessExpenses.id,
-        _db.businessExpenses.updatedAt,
-        _db.businessExpenses.syncStatus,
-      );
+      final local = <String, Map<String, (int, bool)>>{
+        for (final spec in _registry.specs) spec.name: await spec.localVersions(),
+      };
 
       // Integrity: every reference must resolve to an incoming or local row.
-      final personIds = {...localPeople.keys, ...batch.people.map((p) => p.id)};
-      for (final p in batch.payments) {
-        if (!personIds.contains(p.personId)) {
-          throw MergeIntegrityException('Payment ${p.id} refers to a missing person.');
-        }
-      }
-      final categoryIds = {...localCategories.keys, ...batch.categories.map((c) => c.id)};
-      for (final e in batch.expenses) {
-        if (!categoryIds.contains(e.categoryId)) {
-          throw MergeIntegrityException('Expense ${e.id} refers to a missing category.');
+      for (final spec in _registry.specs) {
+        for (final row in batch.rows(spec.name)) {
+          for (final (refTable, refId) in spec.refsOf(row)) {
+            final known = local[refTable]!.containsKey(refId) ||
+                batch.rows(refTable).any((r) => _registry.spec(refTable).idOf(r) == refId);
+            if (!known) {
+              throw MergeIntegrityException(
+                '${spec.name} ${spec.idOf(row)} refers to a missing record in $refTable.',
+              );
+            }
+          }
         }
       }
 
-      final people = _pick(batch.people, localPeople, (r) => r.id, (r) => r.updatedAt, result);
-      final categories =
-          _pick(batch.categories, localCategories, (r) => r.id, (r) => r.updatedAt, result);
-      final payments = _pick(batch.payments, localPayments, (r) => r.id, (r) => r.updatedAt, result);
-      final expenses = _pick(batch.expenses, localExpenses, (r) => r.id, (r) => r.updatedAt, result);
+      final picked = <SyncTableSpec, ({List<Object> apply, List<(String, int)> same})>{};
+      for (final spec in _registry.specs) {
+        picked[spec] = _pick(spec, batch.rows(spec.name), local[spec.name]!, result);
+      }
 
+      // Device-only fields (e.g. cheque photo paths) are read before writing.
+      final toWrite = <SyncTableSpec, List<Object>>{};
+      for (final spec in _registry.specs) {
+        toWrite[spec] = await _registry.preserveLocalFields(spec, picked[spec]!.apply);
+      }
       await _db.batch((b) {
-        b.insertAllOnConflictUpdate(_db.people, [
-          for (final r in people.apply) r.copyWith(syncStatus: incomingStatus),
-        ]);
-        b.insertAllOnConflictUpdate(_db.expenseCategories, [
-          for (final r in categories.apply) r.copyWith(syncStatus: incomingStatus),
-        ]);
-        b.insertAllOnConflictUpdate(_db.payments, [
-          for (final r in payments.apply) r.copyWith(syncStatus: incomingStatus),
-        ]);
-        b.insertAllOnConflictUpdate(_db.businessExpenses, [
-          for (final r in expenses.apply) r.copyWith(syncStatus: incomingStatus),
-        ]);
+        for (final spec in _registry.specs) {
+          spec.writeRows(b, toWrite[spec]!, incomingStatus);
+        }
       });
 
       // Same version as the cloud: the local copy no longer needs uploading.
       if (incomingStatus == SyncStatus.synced) {
-        await _markSynced(_db.people, _db.people.id, _db.people.updatedAt, _db.people.syncStatus,
-            people.same);
-        await _markSynced(_db.expenseCategories, _db.expenseCategories.id,
-            _db.expenseCategories.updatedAt, _db.expenseCategories.syncStatus, categories.same);
-        await _markSynced(_db.payments, _db.payments.id, _db.payments.updatedAt,
-            _db.payments.syncStatus, payments.same);
-        await _markSynced(_db.businessExpenses, _db.businessExpenses.id,
-            _db.businessExpenses.updatedAt, _db.businessExpenses.syncStatus, expenses.same);
+        for (final spec in _registry.specs) {
+          await _markSynced(spec.table, picked[spec]!.same);
+        }
       }
       return result;
     });
   }
 
-  /// id → (updated_at ms, is pending upload) for every local row.
-  Future<Map<String, (int, bool)>> _versions(
-    TableInfo<Table, dynamic> table,
-    GeneratedColumn<String> id,
-    GeneratedColumn<int> updatedAt,
-    GeneratedColumn<String> status,
-  ) async {
-    final rows = await (_db.selectOnly(table)..addColumns([id, updatedAt, status])).get();
-    return {
-      for (final r in rows)
-        r.read(id)!: (r.read(updatedAt)!, r.read(status) == SyncStatus.pending.name),
-    };
-  }
-
-  ({List<T> apply, List<(String, int)> same}) _pick<T>(
-    List<T> incoming,
+  ({List<Object> apply, List<(String, int)> same}) _pick(
+    SyncTableSpec spec,
+    List<Object> incoming,
     Map<String, (int, bool)> local,
-    String Function(T) idOf,
-    DateTime Function(T) updatedOf,
     MergeResult result,
   ) {
-    final apply = <T>[];
+    final apply = <Object>[];
     final same = <(String, int)>[];
     for (final row in incoming) {
-      final id = idOf(row);
-      final incomingVersion = updatedOf(row).millisecondsSinceEpoch;
+      final id = spec.idOf(row);
+      final incomingVersion = spec.updatedOf(row).millisecondsSinceEpoch;
       final localEntry = local[id];
       final localVersion = localEntry?.$1;
       if (localVersion == null) {
@@ -177,17 +131,11 @@ class RecordMerger {
     return (apply: apply, same: same);
   }
 
-  Future<void> _markSynced(
-    TableInfo<Table, dynamic> table,
-    GeneratedColumn<String> id,
-    GeneratedColumn<int> updatedAt,
-    GeneratedColumnWithTypeConverter<SyncStatus, String> status,
-    List<(String, int)> rows,
-  ) async {
+  Future<void> _markSynced(TableInfo<Table, dynamic> table, List<(String, int)> rows) async {
     for (final (rowId, version) in rows) {
       await _db.customUpdate(
-        'UPDATE ${table.actualTableName} SET ${status.name} = ? '
-        'WHERE ${id.name} = ? AND ${updatedAt.name} = ? AND ${status.name} = ?',
+        'UPDATE ${table.actualTableName} SET sync_status = ? '
+        'WHERE id = ? AND updated_at = ? AND sync_status = ?',
         variables: [
           Variable.withString(SyncStatus.synced.name),
           Variable.withString(rowId),

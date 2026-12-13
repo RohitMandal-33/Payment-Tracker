@@ -85,3 +85,33 @@ class DefaultExpenseCategories {
     ),
   ];
 }
+
+/// Built-in products. Fixed IDs and seed time for the same reason as the
+/// expense categories: every phone creates identical rows.
+class DefaultProduct {
+  const DefaultProduct({required this.id, required this.systemKey, required this.englishName});
+
+  final String id;
+  final String systemKey;
+  final String englishName;
+}
+
+class DefaultProducts {
+  DefaultProducts._();
+
+  static final DateTime seedTime = DateTime.utc(2024, 1, 1);
+
+  static const paddyId = '00000000-0000-4000-8000-000000000101';
+  static const maizeId = '00000000-0000-4000-8000-000000000102';
+  static const juteId = '00000000-0000-4000-8000-000000000103';
+  static const wheatId = '00000000-0000-4000-8000-000000000104';
+  static const riceId = '00000000-0000-4000-8000-000000000105';
+
+  static const all = <DefaultProduct>[
+    DefaultProduct(id: paddyId, systemKey: 'paddy', englishName: 'Paddy'),
+    DefaultProduct(id: maizeId, systemKey: 'maize', englishName: 'Maize'),
+    DefaultProduct(id: juteId, systemKey: 'jute', englishName: 'Jute'),
+    DefaultProduct(id: wheatId, systemKey: 'wheat', englishName: 'Wheat'),
+    DefaultProduct(id: riceId, systemKey: 'rice', englishName: 'Rice'),
+  ];
+}

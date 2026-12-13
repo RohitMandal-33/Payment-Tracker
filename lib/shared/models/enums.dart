@@ -10,3 +10,10 @@ enum PaymentType { advance, normal }
 
 /// Whether a record has been copied to the cloud backup.
 enum SyncStatus { pending, synced }
+
+/// How a customer paid. Only [cheque] payments wait for confirmation; the
+/// others count as received on the payment date.
+enum IncomingMethod { cheque, cash, bankTransfer, other }
+
+/// Life of a cheque. Only [cleared] cheques count as received money.
+enum ChequeStatus { received, deposited, cleared, bounced, cancelled }

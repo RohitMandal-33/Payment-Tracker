@@ -8,6 +8,7 @@ import '../database/app_database.dart';
 import '../utils/clock.dart';
 import 'record_codec.dart';
 import 'record_merger.dart';
+import 'sync_registry.dart';
 
 /// A complete backup ready to be saved or shared.
 class BackupDocument {
@@ -49,33 +50,25 @@ class BackupValidationException implements Exception {
 /// File layout:
 /// ```json
 /// { "format": "business-payment-register-backup", "format_version": 1,
-///   "schema_version": 1, "created_at": "...", "counts": {...},
+///   "schema_version": 2, "created_at": "...", "counts": {...},
 ///   "checksum": "<sha256 of the data object>", "data": {...} }
 /// ```
 class LocalBackupService {
-  LocalBackupService(this._db, {Clock clock = const Clock()}) : _clock = clock;
+  LocalBackupService(this._db, {Clock clock = const Clock()})
+    : _clock = clock,
+      _registry = SyncRegistry(_db);
 
   static const format = 'business-payment-register-backup';
   static const formatVersion = 1;
 
   final AppDatabase _db;
   final Clock _clock;
+  final SyncRegistry _registry;
 
   /// Includes deleted records so deletions and restorable items survive.
   Future<BackupDocument> export() async {
     final data = <String, List<Map<String, Object?>>>{
-      SyncTables.people: [
-        for (final r in await _db.select(_db.people).get()) RecordCodec.person(r),
-      ],
-      SyncTables.categories: [
-        for (final r in await _db.select(_db.expenseCategories).get()) RecordCodec.category(r),
-      ],
-      SyncTables.payments: [
-        for (final r in await _db.select(_db.payments).get()) RecordCodec.payment(r),
-      ],
-      SyncTables.expenses: [
-        for (final r in await _db.select(_db.businessExpenses).get()) RecordCodec.expense(r),
-      ],
+      for (final spec in _registry.specs) spec.name: await spec.exportAll(),
     };
     final now = _clock.now();
     final counts = {for (final e in data.entries) e.key: e.value.length};
@@ -142,21 +135,16 @@ class LocalBackupService {
     final batch = MergeBatch();
     try {
       // Restored rows are new to this phone's cloud copy, so mark them pending.
-      const s = SyncStatus.pending;
-      batch.people.addAll(rows(SyncTables.people).map((m) => RecordCodec.personFrom(m, s)));
-      batch.categories.addAll(rows(SyncTables.categories).map((m) => RecordCodec.categoryFrom(m, s)));
-      batch.payments.addAll(rows(SyncTables.payments).map((m) => RecordCodec.paymentFrom(m, s)));
-      batch.expenses.addAll(rows(SyncTables.expenses).map((m) => RecordCodec.expenseFrom(m, s)));
+      for (final spec in _registry.specs) {
+        batch.rows(spec.name).addAll(
+          rows(spec.name).map((m) => spec.decode(m, SyncStatus.pending)),
+        );
+      }
     } on BackupFormatException catch (e) {
       throw BackupValidationException(BackupProblem.invalidRecord, e.message);
     }
 
-    final counts = {
-      SyncTables.people: batch.people.length,
-      SyncTables.categories: batch.categories.length,
-      SyncTables.payments: batch.payments.length,
-      SyncTables.expenses: batch.expenses.length,
-    };
+    final counts = {for (final spec in _registry.specs) spec.name: batch.count(spec.name)};
     final declared = decoded['counts'];
     if (declared is! Map) throw const BackupValidationException(BackupProblem.countMismatch);
     for (final e in counts.entries) {
@@ -165,17 +153,14 @@ class LocalBackupService {
       }
     }
 
-    void unique(Iterable<String> ids, String table) {
+    for (final spec in _registry.specs) {
       final seen = <String>{};
-      for (final id in ids) {
-        if (!seen.add(id)) throw BackupValidationException(BackupProblem.duplicateRecord, table);
+      for (final row in batch.rows(spec.name)) {
+        if (!seen.add(spec.idOf(row))) {
+          throw BackupValidationException(BackupProblem.duplicateRecord, spec.name);
+        }
       }
     }
-
-    unique(batch.people.map((r) => r.id), SyncTables.people);
-    unique(batch.categories.map((r) => r.id), SyncTables.categories);
-    unique(batch.payments.map((r) => r.id), SyncTables.payments);
-    unique(batch.expenses.map((r) => r.id), SyncTables.expenses);
 
     final createdAt = DateTime.tryParse('${decoded['created_at']}')?.toLocal();
     if (createdAt == null) throw const BackupValidationException(BackupProblem.notABackup);

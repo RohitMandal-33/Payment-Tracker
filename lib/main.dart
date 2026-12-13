@@ -29,6 +29,7 @@ Future<void> main() async {
       await Supabase.initialize(url: CloudConfig.url, publishableKey: CloudConfig.publishableKey);
       client = Supabase.instance.client;
     } catch (e) {
+      CloudConfig.initError = e.toString();
       debugPrint('Cloud backup unavailable: $e');
     }
   }

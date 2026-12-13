@@ -4,9 +4,13 @@ import '../../app/localization/l10n.dart';
 import '../../features/expenses/domain/expense_models.dart';
 import '../../features/payments/domain/payment_models.dart';
 import '../../features/reports/domain/report_models.dart';
+import '../../features/sales/domain/ledger.dart';
+import '../../features/sales/domain/sales_models.dart';
+import '../../features/sales/presentation/sales_widgets.dart' show chequeStatusLabel, methodLabel, unitLabel;
 import '../../shared/models/enums.dart';
 import '../database/app_database.dart';
 import '../utils/date_ranges.dart';
+import '../utils/money.dart';
 import 'export_document.dart';
 
 /// Turns app data into [ExportDocument]s. Labels use [l] (English by
@@ -222,8 +226,282 @@ class ExportBuilders {
     );
   }
 
+  // ---- sales module ----
+
+  static String _qtyText(int milli, String unit, AppLocalizations l) => '${Qty.format(milli)} ${unitLabel(unit, l)}';
+
+  ExportDocument salesReport(SalesReport r, ReportPeriod period, {required int outgoing}) {
+    final title = switch (period) {
+      ReportPeriod.day => l.periodDay,
+      ReportPeriod.week => l.periodWeek,
+      ReportPeriod.month => l.periodMonth,
+    };
+    final range = DateRange(r.start, r.end);
+    return ExportDocument(
+      title: '${l.salesReportsTitle}: $title',
+      subtitle: _rangeText(range),
+      fileBaseName: 'sales-${period.name}-report_${_fileDate.format(r.start)}',
+      generatedAt: now,
+      summary: [
+        (l.totalSalesValue, MoneyCell(r.totalAmount)),
+        (l.numberOfSales, CountCell(r.saleCount)),
+        (l.paidConfirmed, MoneyCell(r.confirmedOnSales)),
+        (l.pendingCheques, MoneyCell(r.pendingOnSales)),
+        (l.stillOwed, MoneyCell(r.outstandingOnSales)),
+        (l.confirmedIncoming, MoneyCell(r.collectedInPeriod)),
+        (l.totalOutgoing, MoneyCell(outgoing)),
+        (l.netConfirmedCash, MoneyCell(r.collectedInPeriod - outgoing)),
+      ],
+      tables: [
+        ExportTable(
+          title: l.productWiseSales,
+          headers: [l.product, l.quantity, l.averageRate, l.transactions, l.amount],
+          rows: [
+            for (final p in r.products)
+              [
+                TextCell(p.name),
+                TextCell(_qtyText(p.quantityMilli, p.unit, l)),
+                MoneyCell(p.averageRate),
+                CountCell(p.transactions),
+                MoneyCell(p.amount),
+              ],
+          ],
+          footer: [TextCell(l.all), const TextCell(''), const TextCell(''), CountCell(r.saleCount), MoneyCell(r.totalAmount)],
+        ),
+        if (period != ReportPeriod.day)
+          ExportTable(
+            title: l.dailyBreakdown,
+            headers: [l.date, l.numberOfSales, l.amount],
+            rows: [
+              for (final d in r.days) [TextCell(_date.format(d.day)), CountCell(d.count), MoneyCell(d.amount)],
+            ],
+          ),
+        if (period != ReportPeriod.day)
+          ExportTable(
+            title: l.customerWiseSales,
+            headers: [l.customer, l.numberOfSales, l.amount],
+            rows: [
+              for (final c in r.customers) [TextCell(c.customer.name), CountCell(c.count), MoneyCell(c.amount)],
+            ],
+          ),
+        _salesTable(r.sales),
+      ],
+    );
+  }
+
+  ExportTable _salesTable(List<SaleWithDetails> sales, {bool includeCustomer = true}) => ExportTable(
+    title: l.salesInPeriod,
+    headers: [
+      l.date,
+      if (includeCustomer) l.customer,
+      l.productsSold,
+      l.saleTotal,
+      l.paidConfirmed,
+      l.pendingCheques,
+      l.stillOwed,
+    ],
+    rows: [
+      for (final s in sales)
+        [
+          TextCell(_date.format(s.sale.saleDate)),
+          if (includeCustomer) TextCell(s.customer.name),
+          TextCell(
+            s.items
+                .map((i) => '${i.productNameSnapshot} ${_qtyText(i.quantityMilli, i.unit, l)} @ ${Money.format(i.ratePerUnit, symbol: 'NPR')}')
+                .join('; '),
+          ),
+          MoneyCell(s.sale.totalAmount),
+          MoneyCell(s.money.confirmed),
+          MoneyCell(s.money.pending),
+          MoneyCell(s.money.outstanding),
+        ],
+    ],
+    footer: [
+      TextCell(l.all),
+      if (includeCustomer) const TextCell(''),
+      CountCell(sales.length),
+      MoneyCell(sales.fold(0, (a, s) => a + s.sale.totalAmount)),
+      MoneyCell(sales.fold(0, (a, s) => a + s.money.confirmed)),
+      MoneyCell(sales.fold(0, (a, s) => a + s.money.pending)),
+      MoneyCell(sales.fold(0, (a, s) => a + s.money.outstanding)),
+    ],
+  );
+
+  ExportDocument productReport(ProductReport r, DateRange? range) => ExportDocument(
+    title: '${l.productReport}: ${r.product.name}',
+    subtitle: range == null ? l.filterAllTime : _rangeText(range),
+    fileBaseName: 'product_${_safe(r.product.name)}_${_fileDate.format(now)}',
+    generatedAt: now,
+    summary: [
+      (l.totalSalesValue, MoneyCell(r.totalAmount)),
+      (l.numberOfSales, CountCell(r.transactions)),
+    ],
+    tables: [
+      ExportTable(
+        title: l.unit,
+        headers: [l.unit, l.quantity, l.averageRate, l.transactions, l.amount],
+        rows: [
+          for (final u in r.byUnit)
+            [
+              TextCell(unitLabel(u.unit, l)),
+              TextCell(Qty.format(u.quantityMilli)),
+              MoneyCell(u.averageRate),
+              CountCell(u.transactions),
+              MoneyCell(u.amount),
+            ],
+        ],
+      ),
+      ExportTable(
+        title: l.dateWiseSales,
+        headers: [l.date, l.customer, l.quantity, l.rate, l.amount],
+        rows: [
+          for (final line in r.lines)
+            [
+              TextCell(_date.format(line.date)),
+              TextCell(line.customerName),
+              TextCell(_qtyText(line.quantityMilli, line.unit, l)),
+              MoneyCell(line.rate),
+              MoneyCell(line.total),
+            ],
+        ],
+        footer: [TextCell(l.all), const TextCell(''), const TextCell(''), const TextCell(''), MoneyCell(r.totalAmount)],
+      ),
+    ],
+  );
+
+  /// A customer's full statement: sales, payments and cheques, with balances.
+  ExportDocument customerLedger(LedgerSnapshot ledger, String customerId) {
+    final customer = ledger.customers[customerId]!;
+    final summary = ledger.customerSummary(customer);
+    final sales = ledger.saleDetails(customerId: customerId).reversed.toList();
+    final payments = ledger.paymentsOf(customerId).reversed.toList();
+    return ExportDocument(
+      title: customer.name,
+      subtitle: [
+        l.customerLedger,
+        if (customer.contactPerson != null) customer.contactPerson!,
+        if (customer.phone != null) customer.phone!,
+      ].join(' · '),
+      fileBaseName: 'customer-ledger_${_safe(customer.name)}_${_fileDate.format(now)}',
+      generatedAt: now,
+      summary: [
+        (l.totalSales, MoneyCell(summary.totalSales)),
+        (l.paidConfirmed, MoneyCell(summary.confirmed)),
+        (l.pendingCheques, MoneyCell(summary.pendingCheques)),
+        (l.stillOwed, MoneyCell(summary.outstanding)),
+        if (summary.credit > 0) (l.customerCredit, MoneyCell(summary.credit)),
+      ],
+      tables: [
+        ExportTable(
+          title: l.productsBought,
+          headers: [l.product, l.quantity, l.averageRate, l.amount],
+          rows: [
+            for (final p in summary.products)
+              [TextCell(p.name), TextCell(_qtyText(p.quantityMilli, p.unit, l)), MoneyCell(p.averageRate), MoneyCell(p.amount)],
+          ],
+        ),
+        _salesTable(sales, includeCustomer: false),
+        ExportTable(
+          title: l.paymentsReceivedHistory,
+          headers: [
+            l.date,
+            l.method,
+            l.chequeNumber,
+            l.issuingBank,
+            l.chequeDateLabel,
+            l.status,
+            l.amount,
+            l.countedAsReceived,
+          ],
+          rows: [
+            for (final p in payments)
+              [
+                TextCell(_date.format(p.payment.paymentDate)),
+                TextCell(methodLabel(p.payment.method, l)),
+                TextCell(p.cheque?.chequeNumber ?? ''),
+                TextCell(p.cheque?.bankName ?? ''),
+                TextCell(p.cheque == null ? '' : _date.format(p.cheque!.chequeDate)),
+                TextCell(p.cheque == null ? l.stateConfirmed : chequeStatusLabel(p.cheque!.status, l)),
+                MoneyCell(p.payment.amount),
+                MoneyCell(p.state == PaymentState.confirmed ? p.amount : 0),
+              ],
+          ],
+          footer: [
+            TextCell(l.all),
+            const TextCell(''),
+            const TextCell(''),
+            const TextCell(''),
+            const TextCell(''),
+            const TextCell(''),
+            MoneyCell(payments.fold(0, (a, p) => a + p.payment.amount)),
+            MoneyCell(payments.fold(0, (a, p) => a + (p.state == PaymentState.confirmed ? p.amount : 0))),
+          ],
+        ),
+      ],
+    );
+  }
+
+  ExportDocument chequeList(LedgerSnapshot ledger, ChequeFilter filter) {
+    final list = ledger.cheques(filter);
+    final t = LedgerSnapshot.chequeTotals(list);
+    String d(DateTime? v) => v == null ? '' : _date.format(v);
+    return ExportDocument(
+      title: l.chequeTrackerTitle,
+      subtitle: [
+        if (filter.status != null) chequeStatusLabel(filter.status!, l),
+        if (filter.range != null) _rangeText(DateRange(filter.range!.start, filter.range!.end)),
+        if (filter.search.trim().isNotEmpty) '"${filter.search.trim()}"',
+      ].join(' · ').ifEmpty(l.filterAllTime),
+      fileBaseName: 'cheques_${_fileDate.format(now)}',
+      generatedAt: now,
+      summary: [
+        (l.chequesReceivedTotal, MoneyCell(t.received)),
+        (l.chequesPendingTotal, MoneyCell(t.pending)),
+        (l.chequesDepositedTotal, MoneyCell(t.deposited)),
+        (l.chequesClearedTotal, MoneyCell(t.cleared)),
+        (l.chequesBouncedTotal, MoneyCell(t.bounced)),
+      ],
+      tables: [
+        ExportTable(
+          title: l.tabCheques,
+          headers: [
+            l.customer,
+            l.issuingBank,
+            l.chequeNumber,
+            l.chequeReceivedDate,
+            l.chequeDateLabel,
+            l.depositDate,
+            l.clearanceDate,
+            l.status,
+            l.amount,
+            l.confirmedAmount,
+          ],
+          rows: [
+            for (final c in list)
+              [
+                TextCell(c.customer.name),
+                TextCell(c.cheque.bankName),
+                TextCell(c.cheque.chequeNumber),
+                TextCell(d(c.cheque.receivedDate)),
+                TextCell(d(c.cheque.chequeDate)),
+                TextCell(d(c.cheque.depositDate)),
+                TextCell(d(c.cheque.clearanceDate)),
+                TextCell(chequeStatusLabel(c.cheque.status, l)),
+                MoneyCell(c.cheque.chequeAmount),
+                c.cheque.confirmedAmount == null ? const TextCell('') : MoneyCell(c.cheque.confirmedAmount!),
+              ],
+          ],
+        ),
+      ],
+    );
+  }
+
   static String _safe(String name) {
     final s = name.trim().replaceAll(RegExp(r'[^A-Za-z0-9]+'), '-').replaceAll(RegExp(r'^-|-$'), '');
     return s.isEmpty ? 'person' : s.toLowerCase();
   }
+}
+
+extension on String {
+  String ifEmpty(String other) => isEmpty ? other : this;
 }
