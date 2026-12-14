@@ -694,5 +694,7 @@
   "goodsNeedBoth": "परिमाण र दर दुवै लेख्नुहोस्, वा दुवै खाली छोड्नुहोस्।",
   "goodsAdvanceLeftLabel": "सामानको लागि तिर्न बाँकी",
   "goodsPromisedShort": "वाचा गरिएको",
-  "goodsColumn": "सामान"
+  "goodsColumn": "सामान",
+  "errorDetails": "विवरण: {detail}",
+  "@errorDetails": {"placeholders": {"detail": {"type": "String"}}}
 }

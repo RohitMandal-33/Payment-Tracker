@@ -729,5 +729,7 @@
   "goodsNeedBoth": "Enter both the quantity and the rate, or leave both empty.",
   "goodsAdvanceLeftLabel": "Still to pay for goods",
   "goodsPromisedShort": "Promised",
-  "goodsColumn": "Goods"
+  "goodsColumn": "Goods",
+  "errorDetails": "Details: {detail}",
+  "@errorDetails": {"placeholders": {"detail": {"type": "String"}}}
 }

@@ -203,6 +203,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       background = AppColors.dangerBg;
       title = l.lastBackupFailed(syncErrorText(lastError, l));
       if (meta?.lastSuccessfulBackupAt != null) detail = l.lastBackupAt(f.dateTime(meta!.lastSuccessfulBackupAt!));
+      if (lastError.detail != null && lastError.detail!.isNotEmpty) {
+        detail = [?detail, l.errorDetails(lastError.detail!)].join('\n');
+      }
     } else if (signedIn && pending == 0 && meta?.lastSuccessfulBackupAt != null) {
       icon = Icons.cloud_done_outlined;
       color = AppColors.success;
@@ -240,7 +243,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(title, style: theme.textTheme.titleMedium?.copyWith(color: color)),
-                        if (detail != null) Text(detail, style: theme.textTheme.bodyMedium),
+                        if (detail != null) SelectableText(detail, style: theme.textTheme.bodyMedium),
                       ],
                     ),
                   ),

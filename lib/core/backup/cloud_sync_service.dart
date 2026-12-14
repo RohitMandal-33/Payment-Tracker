@@ -133,6 +133,18 @@ class CloudSyncService {
   static bool _isMissingTable(Object e) =>
       e is PostgrestException && (e.code == 'PGRST205' || e.code == '42P01');
 
+  /// Says which table and step a server refusal came from, in the server's
+  /// own words, so the owner can see exactly what went wrong.
+  static Object _tagged(Object e, String table, String step) {
+    if (e is! PostgrestException) return e;
+    final extra = ['${e.details ?? ''}', e.hint ?? ''].where((t) => t.isNotEmpty).join(' - ');
+    final code = (e.code ?? '').isEmpty ? '' : '[${e.code}] ';
+    return SyncException(
+      SyncErrorCode.server,
+      '$table ($step): $code${e.message}${extra.isEmpty ? '' : ' - $extra'}',
+    );
+  }
+
   Future<MergeResult> _pull(Map<String, int> cursors, Set<String> missing) async {
     final batch = MergeBatch();
     final next = Map<String, int>.of(cursors);
@@ -152,7 +164,7 @@ class CloudSyncService {
           if (rows.length < pageSize) break;
         }
       } catch (e) {
-        if (!_isMissingTable(e)) rethrow;
+        if (!_isMissingTable(e)) throw _tagged(e, table, 'download');
         missing.add(table);
         batch.rows(table).clear();
         continue;
@@ -174,7 +186,7 @@ class CloudSyncService {
       try {
         pushed += await _pushTable(spec, uid);
       } catch (e) {
-        if (!_isMissingTable(e)) rethrow;
+        if (!_isMissingTable(e)) throw _tagged(e, spec.name, 'upload');
         missing.add(spec.name);
       }
     }

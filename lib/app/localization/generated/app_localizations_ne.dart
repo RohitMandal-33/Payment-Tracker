@@ -2172,4 +2172,9 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get goodsColumn => 'सामान';
+
+  @override
+  String errorDetails(String detail) {
+    return 'विवरण: $detail';
+  }
 }

@@ -2183,4 +2183,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goodsColumn => 'Goods';
+
+  @override
+  String errorDetails(String detail) {
+    return 'Details: $detail';
+  }
 }

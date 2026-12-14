@@ -3876,6 +3876,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Goods'**
   String get goodsColumn;
+
+  /// No description provided for @errorDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details: {detail}'**
+  String errorDetails(String detail);
 }
 
 class _AppLocalizationsDelegate
