@@ -29,6 +29,7 @@ Only the public (publishable / anon) key belongs in the app. Never put a service
 2. Authentication → Providers: keep Email enabled. If "Confirm email" is on, a new account must confirm its email before the first sign-in.
 3. Run [supabase/migrations/0002_sales_schema.sql](supabase/migrations/0002_sales_schema.sql) too (after 0001). It adds the sales tables (customers, products, sales, sale items, incoming payments, cheques, payment allocations, audit log) with the same protections. Until it is run, cloud backup still saves people, payments and expenses and reports "cloud tables missing" for the rest; nothing local is touched.
 4. Run [supabase/migrations/0003_payment_goods.sql](supabase/migrations/0003_payment_goods.sql). It adds the goods columns (name, quantity, unit, rate) to `payments`. Until it is run, payments *with* goods details fail to back up (the error is shown on the Backup screen); payments without goods still back up.
+   If the Backup screen still says `[PGRST204] Could not find the '…' column … in the schema cache` after a migration, check that the migration ran in the right project, then run `notify pgrst, 'reload schema';` in the SQL editor and back up again.
 5. Build with the two `--dart-define` values above.
 
 ## How the main pieces work
