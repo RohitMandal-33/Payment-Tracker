@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
@@ -31,6 +32,10 @@ class ReminderService {
   static const daysAhead = 14;
   static const _payloadPrefix = 'daily-summary:';
   static const channelId = 'daily_summary';
+
+  /// ID of the "show today's summary now" notification. Not a yyyymmdd
+  /// value, so it never clashes with a scheduled day.
+  static const _testId = 1;
 
   /// Emits the day whose summary notification was tapped.
   Stream<DateTime> get taps => _taps.stream;
@@ -78,6 +83,31 @@ class ReminderService {
   Future<bool> requestPermission() async {
     if (!_ready) return false;
     return await _android?.requestNotificationsPermission() ?? false;
+  }
+
+  static const _settingsChannel = MethodChannel('business_payment_register/settings');
+
+  /// For an explicit "allow notifications" tap. Android shows its prompt
+  /// only a limited number of times; after that the request is refused
+  /// without showing anything. When notifications are still off after
+  /// asking, this opens the app's notification settings so the owner can
+  /// switch them on there. Returns whether they are allowed now.
+  Future<bool> requestPermissionOrOpenSettings() async {
+    if (await areEnabled()) return true;
+    if (await requestPermission()) return true;
+    await openNotificationSettings();
+    return false;
+  }
+
+  /// Opens this app's notification settings page.
+  Future<void> openNotificationSettings() async {
+    try {
+      await _settingsChannel.invokeMethod<void>('openNotificationSettings');
+    } on PlatformException catch (e) {
+      debugPrint('Could not open notification settings: $e');
+    } on MissingPluginException catch (e) {
+      debugPrint('Could not open notification settings: $e');
+    }
   }
 
   Future<void> reschedule({
@@ -128,7 +158,7 @@ class ReminderService {
   Future<void> showNow(ReminderContent content, DateTime day, AppLocalizations l) async {
     if (!_ready) return;
     await _plugin.show(
-      id: idForDay(day) + 1,
+      id: _testId,
       title: content.title,
       body: content.body,
       notificationDetails: _details(l, content),

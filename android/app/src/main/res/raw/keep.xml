@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notification icon is only named from Dart (ReminderService), so the
+     release build's resource shrinker cannot see it is used and removes it.
+     Without it notifications fail to start ("invalid_icon"). -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_notify" />

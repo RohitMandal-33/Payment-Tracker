@@ -77,7 +77,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
     final today = dateOnly(DateTime.now());
     final report = await ref.read(reportsRepositoryProvider).loadReport(DateRange.day(today));
     final content = buildReminderContent(report, l, f.money);
-    if (!await ref.read(reminderServiceProvider).requestPermission()) {
+    if (!await ref.read(reminderServiceProvider).requestPermissionOrOpenSettings()) {
       if (mounted) showSnack(context, l.notificationsBlocked, error: true);
       return;
     }
@@ -162,7 +162,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
               child: InfoBanner(
                 message: l.notificationsBlocked,
                 icon: Icons.notifications_off_outlined,
-                onTap: () => ref.read(reminderServiceProvider).requestPermission().then((_) => _refreshPermissions()),
+                onTap: () => ref.read(reminderServiceProvider).requestPermissionOrOpenSettings().then((_) => _refreshPermissions()),
               ),
             ),
           SectionHeader(l.securitySection),
