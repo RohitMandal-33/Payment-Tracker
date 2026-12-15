@@ -9,6 +9,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/exports/export_builders.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/common.dart';
+import '../../../shared/widgets/ledger.dart';
 import '../../../shared/widgets/dialogs.dart';
 import '../../../shared/widgets/export_menu.dart';
 import '../domain/sales_models.dart';
@@ -192,7 +193,7 @@ class CustomerDetailScreen extends ConsumerWidget {
                   for (final p in summary.products)
                     ListTile(
                       title: Text(p.name),
-                      subtitle: Text('${Qty.format(p.quantityMilli)} ${unitLabel(p.unit, l)}'),
+                      subtitle: Text('${f.digits(Qty.format(p.quantityMilli))} ${unitLabel(p.unit, l)}'),
                       trailing: Text(f.money(p.amount), style: theme.textTheme.titleSmall),
                     ),
                 ],
@@ -205,7 +206,7 @@ class CustomerDetailScreen extends ConsumerWidget {
           else
             for (final s in sales)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: EdgeInsets.zero,
                 child: SaleCard(sale: s, showCustomer: false, onTap: () => context.push<void>('/sale/${s.sale.id}')),
               ),
           SectionHeader(l.paymentsReceivedHistory),
@@ -214,7 +215,7 @@ class CustomerDetailScreen extends ConsumerWidget {
           else
             for (final p in payments)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: EdgeInsets.zero,
                 child: IncomingPaymentTile(record: p, onTap: () => context.push<void>('/incoming/${p.payment.id}')),
               ),
         ],
@@ -242,7 +243,8 @@ class _Line extends StatelessWidget {
   );
 }
 
-/// One received payment in a list.
+/// One received payment in a list: "+" and green once the money is
+/// confirmed, gold while a cheque waits, struck through if not counted.
 class IncomingPaymentTile extends StatelessWidget {
   const IncomingPaymentTile({super.key, required this.record, required this.onTap, this.showCustomer = false, this.customerName});
 
@@ -258,50 +260,62 @@ class IncomingPaymentTile extends StatelessWidget {
     final theme = Theme.of(context);
     final p = record.payment;
     final c = record.cheque;
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: AppColors.normalBg,
-                child: Icon(methodIcon(p.method), color: AppColors.normal),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    final direction = switch (record.state) {
+      PaymentState.confirmed => MoneyDirection.incoming,
+      PaymentState.pending => MoneyDirection.value,
+      PaymentState.voided => MoneyDirection.neutral,
+    };
+    return LedgerRow(
+      marker: direction.marker,
+      onTap: onTap,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: 20,
+            backgroundColor: AppColors.softCream,
+            child: Icon(methodIcon(p.method), color: AppColors.text, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  showCustomer && customerName != null ? customerName! : methodLabel(p.method, l),
+                  style: theme.textTheme.titleMedium,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  [
+                    if (showCustomer) methodLabel(p.method, l),
+                    if (c != null)
+                      hasChequeNumber(c.chequeNumber) ? '${c.bankName} · ${l.chequeNo(f.digits(c.chequeNumber))}' : c.bankName,
+                    f.date(p.paymentDate),
+                  ].join(' · '),
+                  style: theme.textTheme.bodySmall,
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
                   children: [
-                    Text(
-                      showCustomer && customerName != null ? customerName! : methodLabel(p.method, l),
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    Text(
-                      [
-                        if (showCustomer) methodLabel(p.method, l),
-                        if (c != null) hasChequeNumber(c.chequeNumber) ? '${c.bankName} · ${l.chequeNo(c.chequeNumber)}' : c.bankName,
-                        f.date(p.paymentDate),
-                      ].join(' · '),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      children: [
-                        if (c != null) ChequeStatusPill(c.status) else PaymentStatePill(record.state),
-                      ],
-                    ),
+                    if (c != null) ChequeStatusPill(c.status) else PaymentStatePill(record.state),
                   ],
                 ),
-              ),
-              Text(f.money(p.amount), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-            ],
+              ],
+            ),
           ),
-        ),
+          const SizedBox(width: 8),
+          AmountText(
+            record.amount,
+            direction: direction,
+            signed: direction == MoneyDirection.incoming,
+            showIcon: direction == MoneyDirection.incoming,
+            struck: record.state == PaymentState.voided,
+          ),
+        ],
       ),
     );
   }

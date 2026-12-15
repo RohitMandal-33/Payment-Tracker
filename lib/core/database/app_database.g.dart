@@ -8308,6 +8308,41 @@ class $AppSettingsTable extends AppSettings
     defaultValue: const Constant(false),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<NumeralSystem, String>
+  numeralSystem = GeneratedColumn<String>(
+    'numeral_system',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('international'),
+  ).withConverter<NumeralSystem>($AppSettingsTable.$converternumeralSystem);
+  @override
+  late final GeneratedColumnWithTypeConverter<CalendarSystem, String>
+  calendarSystem = GeneratedColumn<String>(
+    'calendar_system',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('bs'),
+  ).withConverter<CalendarSystem>($AppSettingsTable.$convertercalendarSystem);
+  static const VerificationMeta _sunModeMeta = const VerificationMeta(
+    'sunMode',
+  );
+  @override
+  late final GeneratedColumn<bool> sunMode = GeneratedColumn<bool>(
+    'sun_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("sun_mode" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     reminderEnabled,
@@ -8318,6 +8353,9 @@ class $AppSettingsTable extends AppSettings
     biometricEnabled,
     autoBackupEnabled,
     onboardingDone,
+    numeralSystem,
+    calendarSystem,
+    sunMode,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -8400,6 +8438,12 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('sun_mode')) {
+      context.handle(
+        _sunModeMeta,
+        sunMode.isAcceptableOrUnknown(data['sun_mode']!, _sunModeMeta),
+      );
+    }
     return context;
   }
 
@@ -8445,6 +8489,22 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.bool,
         data['${effectivePrefix}onboarding_done'],
       )!,
+      numeralSystem: $AppSettingsTable.$converternumeralSystem.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}numeral_system'],
+        )!,
+      ),
+      calendarSystem: $AppSettingsTable.$convertercalendarSystem.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}calendar_system'],
+        )!,
+      ),
+      sunMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}sun_mode'],
+      )!,
     );
   }
 
@@ -8452,6 +8512,15 @@ class $AppSettingsTable extends AppSettings
   $AppSettingsTable createAlias(String alias) {
     return $AppSettingsTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<NumeralSystem, String, String>
+  $converternumeralSystem = const EnumNameConverter<NumeralSystem>(
+    NumeralSystem.values,
+  );
+  static JsonTypeConverter2<CalendarSystem, String, String>
+  $convertercalendarSystem = const EnumNameConverter<CalendarSystem>(
+    CalendarSystem.values,
+  );
 }
 
 class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
@@ -8466,6 +8535,16 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
   final bool biometricEnabled;
   final bool autoBackupEnabled;
   final bool onboardingDone;
+
+  /// Digits for amounts and dates. Existing installs keep international
+  /// digits, which is what they showed before this setting existed.
+  final NumeralSystem numeralSystem;
+
+  /// The calendar dates are shown in first. Bikram Sambat by default.
+  final CalendarSystem calendarSystem;
+
+  /// High-contrast "sun mode" for outdoor use.
+  final bool sunMode;
   const AppSettingsData({
     required this.id,
     required this.reminderEnabled,
@@ -8476,6 +8555,9 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     required this.biometricEnabled,
     required this.autoBackupEnabled,
     required this.onboardingDone,
+    required this.numeralSystem,
+    required this.calendarSystem,
+    required this.sunMode,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -8489,6 +8571,17 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     map['biometric_enabled'] = Variable<bool>(biometricEnabled);
     map['auto_backup_enabled'] = Variable<bool>(autoBackupEnabled);
     map['onboarding_done'] = Variable<bool>(onboardingDone);
+    {
+      map['numeral_system'] = Variable<String>(
+        $AppSettingsTable.$converternumeralSystem.toSql(numeralSystem),
+      );
+    }
+    {
+      map['calendar_system'] = Variable<String>(
+        $AppSettingsTable.$convertercalendarSystem.toSql(calendarSystem),
+      );
+    }
+    map['sun_mode'] = Variable<bool>(sunMode);
     return map;
   }
 
@@ -8503,6 +8596,9 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
       biometricEnabled: Value(biometricEnabled),
       autoBackupEnabled: Value(autoBackupEnabled),
       onboardingDone: Value(onboardingDone),
+      numeralSystem: Value(numeralSystem),
+      calendarSystem: Value(calendarSystem),
+      sunMode: Value(sunMode),
     );
   }
 
@@ -8521,6 +8617,13 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
       biometricEnabled: serializer.fromJson<bool>(json['biometricEnabled']),
       autoBackupEnabled: serializer.fromJson<bool>(json['autoBackupEnabled']),
       onboardingDone: serializer.fromJson<bool>(json['onboardingDone']),
+      numeralSystem: $AppSettingsTable.$converternumeralSystem.fromJson(
+        serializer.fromJson<String>(json['numeralSystem']),
+      ),
+      calendarSystem: $AppSettingsTable.$convertercalendarSystem.fromJson(
+        serializer.fromJson<String>(json['calendarSystem']),
+      ),
+      sunMode: serializer.fromJson<bool>(json['sunMode']),
     );
   }
   @override
@@ -8536,6 +8639,13 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
       'biometricEnabled': serializer.toJson<bool>(biometricEnabled),
       'autoBackupEnabled': serializer.toJson<bool>(autoBackupEnabled),
       'onboardingDone': serializer.toJson<bool>(onboardingDone),
+      'numeralSystem': serializer.toJson<String>(
+        $AppSettingsTable.$converternumeralSystem.toJson(numeralSystem),
+      ),
+      'calendarSystem': serializer.toJson<String>(
+        $AppSettingsTable.$convertercalendarSystem.toJson(calendarSystem),
+      ),
+      'sunMode': serializer.toJson<bool>(sunMode),
     };
   }
 
@@ -8549,6 +8659,9 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     bool? biometricEnabled,
     bool? autoBackupEnabled,
     bool? onboardingDone,
+    NumeralSystem? numeralSystem,
+    CalendarSystem? calendarSystem,
+    bool? sunMode,
   }) => AppSettingsData(
     id: id ?? this.id,
     reminderEnabled: reminderEnabled ?? this.reminderEnabled,
@@ -8559,6 +8672,9 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     biometricEnabled: biometricEnabled ?? this.biometricEnabled,
     autoBackupEnabled: autoBackupEnabled ?? this.autoBackupEnabled,
     onboardingDone: onboardingDone ?? this.onboardingDone,
+    numeralSystem: numeralSystem ?? this.numeralSystem,
+    calendarSystem: calendarSystem ?? this.calendarSystem,
+    sunMode: sunMode ?? this.sunMode,
   );
   AppSettingsData copyWithCompanion(AppSettingsCompanion data) {
     return AppSettingsData(
@@ -8585,6 +8701,13 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
       onboardingDone: data.onboardingDone.present
           ? data.onboardingDone.value
           : this.onboardingDone,
+      numeralSystem: data.numeralSystem.present
+          ? data.numeralSystem.value
+          : this.numeralSystem,
+      calendarSystem: data.calendarSystem.present
+          ? data.calendarSystem.value
+          : this.calendarSystem,
+      sunMode: data.sunMode.present ? data.sunMode.value : this.sunMode,
     );
   }
 
@@ -8599,7 +8722,10 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
           ..write('pinEnabled: $pinEnabled, ')
           ..write('biometricEnabled: $biometricEnabled, ')
           ..write('autoBackupEnabled: $autoBackupEnabled, ')
-          ..write('onboardingDone: $onboardingDone')
+          ..write('onboardingDone: $onboardingDone, ')
+          ..write('numeralSystem: $numeralSystem, ')
+          ..write('calendarSystem: $calendarSystem, ')
+          ..write('sunMode: $sunMode')
           ..write(')'))
         .toString();
   }
@@ -8615,6 +8741,9 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     biometricEnabled,
     autoBackupEnabled,
     onboardingDone,
+    numeralSystem,
+    calendarSystem,
+    sunMode,
   );
   @override
   bool operator ==(Object other) =>
@@ -8628,7 +8757,10 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
           other.pinEnabled == this.pinEnabled &&
           other.biometricEnabled == this.biometricEnabled &&
           other.autoBackupEnabled == this.autoBackupEnabled &&
-          other.onboardingDone == this.onboardingDone);
+          other.onboardingDone == this.onboardingDone &&
+          other.numeralSystem == this.numeralSystem &&
+          other.calendarSystem == this.calendarSystem &&
+          other.sunMode == this.sunMode);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
@@ -8641,6 +8773,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
   final Value<bool> biometricEnabled;
   final Value<bool> autoBackupEnabled;
   final Value<bool> onboardingDone;
+  final Value<NumeralSystem> numeralSystem;
+  final Value<CalendarSystem> calendarSystem;
+  final Value<bool> sunMode;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.reminderEnabled = const Value.absent(),
@@ -8651,6 +8786,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     this.biometricEnabled = const Value.absent(),
     this.autoBackupEnabled = const Value.absent(),
     this.onboardingDone = const Value.absent(),
+    this.numeralSystem = const Value.absent(),
+    this.calendarSystem = const Value.absent(),
+    this.sunMode = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -8662,6 +8800,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     this.biometricEnabled = const Value.absent(),
     this.autoBackupEnabled = const Value.absent(),
     this.onboardingDone = const Value.absent(),
+    this.numeralSystem = const Value.absent(),
+    this.calendarSystem = const Value.absent(),
+    this.sunMode = const Value.absent(),
   });
   static Insertable<AppSettingsData> custom({
     Expression<int>? id,
@@ -8673,6 +8814,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     Expression<bool>? biometricEnabled,
     Expression<bool>? autoBackupEnabled,
     Expression<bool>? onboardingDone,
+    Expression<String>? numeralSystem,
+    Expression<String>? calendarSystem,
+    Expression<bool>? sunMode,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -8684,6 +8828,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
       if (biometricEnabled != null) 'biometric_enabled': biometricEnabled,
       if (autoBackupEnabled != null) 'auto_backup_enabled': autoBackupEnabled,
       if (onboardingDone != null) 'onboarding_done': onboardingDone,
+      if (numeralSystem != null) 'numeral_system': numeralSystem,
+      if (calendarSystem != null) 'calendar_system': calendarSystem,
+      if (sunMode != null) 'sun_mode': sunMode,
     });
   }
 
@@ -8697,6 +8844,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     Value<bool>? biometricEnabled,
     Value<bool>? autoBackupEnabled,
     Value<bool>? onboardingDone,
+    Value<NumeralSystem>? numeralSystem,
+    Value<CalendarSystem>? calendarSystem,
+    Value<bool>? sunMode,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -8708,6 +8858,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
       biometricEnabled: biometricEnabled ?? this.biometricEnabled,
       autoBackupEnabled: autoBackupEnabled ?? this.autoBackupEnabled,
       onboardingDone: onboardingDone ?? this.onboardingDone,
+      numeralSystem: numeralSystem ?? this.numeralSystem,
+      calendarSystem: calendarSystem ?? this.calendarSystem,
+      sunMode: sunMode ?? this.sunMode,
     );
   }
 
@@ -8741,6 +8894,19 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     if (onboardingDone.present) {
       map['onboarding_done'] = Variable<bool>(onboardingDone.value);
     }
+    if (numeralSystem.present) {
+      map['numeral_system'] = Variable<String>(
+        $AppSettingsTable.$converternumeralSystem.toSql(numeralSystem.value),
+      );
+    }
+    if (calendarSystem.present) {
+      map['calendar_system'] = Variable<String>(
+        $AppSettingsTable.$convertercalendarSystem.toSql(calendarSystem.value),
+      );
+    }
+    if (sunMode.present) {
+      map['sun_mode'] = Variable<bool>(sunMode.value);
+    }
     return map;
   }
 
@@ -8755,7 +8921,10 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
           ..write('pinEnabled: $pinEnabled, ')
           ..write('biometricEnabled: $biometricEnabled, ')
           ..write('autoBackupEnabled: $autoBackupEnabled, ')
-          ..write('onboardingDone: $onboardingDone')
+          ..write('onboardingDone: $onboardingDone, ')
+          ..write('numeralSystem: $numeralSystem, ')
+          ..write('calendarSystem: $calendarSystem, ')
+          ..write('sunMode: $sunMode')
           ..write(')'))
         .toString();
   }
@@ -15363,6 +15532,9 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> biometricEnabled,
       Value<bool> autoBackupEnabled,
       Value<bool> onboardingDone,
+      Value<NumeralSystem> numeralSystem,
+      Value<CalendarSystem> calendarSystem,
+      Value<bool> sunMode,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -15375,6 +15547,9 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> biometricEnabled,
       Value<bool> autoBackupEnabled,
       Value<bool> onboardingDone,
+      Value<NumeralSystem> numeralSystem,
+      Value<CalendarSystem> calendarSystem,
+      Value<bool> sunMode,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -15428,6 +15603,23 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<bool> get onboardingDone => $composableBuilder(
     column: $table.onboardingDone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<NumeralSystem, NumeralSystem, String>
+  get numeralSystem => $composableBuilder(
+    column: $table.numeralSystem,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<CalendarSystem, CalendarSystem, String>
+  get calendarSystem => $composableBuilder(
+    column: $table.calendarSystem,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<bool> get sunMode => $composableBuilder(
+    column: $table.sunMode,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -15485,6 +15677,21 @@ class $$AppSettingsTableOrderingComposer
     column: $table.onboardingDone,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get numeralSystem => $composableBuilder(
+    column: $table.numeralSystem,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get calendarSystem => $composableBuilder(
+    column: $table.calendarSystem,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get sunMode => $composableBuilder(
+    column: $table.sunMode,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -15536,6 +15743,21 @@ class $$AppSettingsTableAnnotationComposer
     column: $table.onboardingDone,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<NumeralSystem, String> get numeralSystem =>
+      $composableBuilder(
+        column: $table.numeralSystem,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<CalendarSystem, String> get calendarSystem =>
+      $composableBuilder(
+        column: $table.calendarSystem,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<bool> get sunMode =>
+      $composableBuilder(column: $table.sunMode, builder: (column) => column);
 }
 
 class $$AppSettingsTableTableManager
@@ -15578,6 +15800,9 @@ class $$AppSettingsTableTableManager
                 Value<bool> biometricEnabled = const Value.absent(),
                 Value<bool> autoBackupEnabled = const Value.absent(),
                 Value<bool> onboardingDone = const Value.absent(),
+                Value<NumeralSystem> numeralSystem = const Value.absent(),
+                Value<CalendarSystem> calendarSystem = const Value.absent(),
+                Value<bool> sunMode = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 reminderEnabled: reminderEnabled,
@@ -15588,6 +15813,9 @@ class $$AppSettingsTableTableManager
                 biometricEnabled: biometricEnabled,
                 autoBackupEnabled: autoBackupEnabled,
                 onboardingDone: onboardingDone,
+                numeralSystem: numeralSystem,
+                calendarSystem: calendarSystem,
+                sunMode: sunMode,
               ),
           createCompanionCallback:
               ({
@@ -15600,6 +15828,9 @@ class $$AppSettingsTableTableManager
                 Value<bool> biometricEnabled = const Value.absent(),
                 Value<bool> autoBackupEnabled = const Value.absent(),
                 Value<bool> onboardingDone = const Value.absent(),
+                Value<NumeralSystem> numeralSystem = const Value.absent(),
+                Value<CalendarSystem> calendarSystem = const Value.absent(),
+                Value<bool> sunMode = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 reminderEnabled: reminderEnabled,
@@ -15610,6 +15841,9 @@ class $$AppSettingsTableTableManager
                 biometricEnabled: biometricEnabled,
                 autoBackupEnabled: autoBackupEnabled,
                 onboardingDone: onboardingDone,
+                numeralSystem: numeralSystem,
+                calendarSystem: calendarSystem,
+                sunMode: sunMode,
               ),
           withReferenceMapper: (p0) => p0
               .map(

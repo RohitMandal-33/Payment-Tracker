@@ -53,6 +53,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-add-person',
         onPressed: _addPerson,
         icon: const Icon(Icons.person_add_alt_1),
         label: Text(l.addPerson),
@@ -106,7 +107,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
                 return ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
                   itemCount: list.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  separatorBuilder: (_, _) => const SizedBox.shrink(),
                   itemBuilder: (context, i) {
                     final s = list[i];
                     return PersonCard(
@@ -250,11 +251,7 @@ class _PersonPickerState extends ConsumerState<_PersonPicker> {
       clipBehavior: Clip.antiAlias,
       child: ListTile(
         key: ValueKey('pick-${s.person.id}'),
-        leading: InitialAvatar(
-          name: s.person.name,
-          color: Theme.of(context).colorScheme.primary,
-          background: Theme.of(context).colorScheme.primaryContainer,
-        ),
+        leading: InitialAvatar(name: s.person.name),
         title: Text(s.person.name, style: Theme.of(context).textTheme.titleMedium),
         subtitle: Text(personSubtitle(s.person, context.l10n)),
         trailing: s.person.id == widget.selectedId ? const Icon(Icons.check_circle) : null,

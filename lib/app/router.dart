@@ -28,6 +28,7 @@ import '../features/settings/presentation/pin_setup_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/welcome_screen.dart';
 import 'localization/l10n.dart';
+import 'theme/app_colors.dart';
 import 'providers.dart';
 
 /// Notifies the router when the onboarding flag changes.
@@ -66,7 +67,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (_, _) => const HomeScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/sales', builder: (_, _) => const SalesHubScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/people', builder: (_, _) => const PeopleScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/history', builder: (_, _) => const HistoryScreen())]),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/history', builder: (_, s) => HistoryScreen(initialTab: s.uri.queryParameters['tab']))],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -138,36 +141,40 @@ class _Shell extends StatelessWidget {
     final l = context.l10n;
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home),
-            label: l.navHome,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.point_of_sale_outlined),
-            selectedIcon: const Icon(Icons.point_of_sale),
-            label: l.navSales,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.groups_outlined),
-            selectedIcon: const Icon(Icons.groups),
-            label: l.navPeople,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.receipt_long_outlined),
-            selectedIcon: const Icon(Icons.receipt_long),
-            label: l.navHistory,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.bar_chart_outlined),
-            selectedIcon: const Icon(Icons.bar_chart),
-            label: l.navReports,
-          ),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        // A ruled line separates the page from the navigation, as on paper.
+        decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
+        child: NavigationBar(
+          selectedIndex: shell.currentIndex,
+          onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home),
+              label: l.navHome,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.point_of_sale_outlined),
+              selectedIcon: const Icon(Icons.point_of_sale),
+              label: l.navSales,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.groups_outlined),
+              selectedIcon: const Icon(Icons.groups),
+              label: l.navPeople,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.receipt_long_outlined),
+              selectedIcon: const Icon(Icons.receipt_long),
+              label: l.navHistory,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.bar_chart_outlined),
+              selectedIcon: const Icon(Icons.bar_chart),
+              label: l.navReports,
+            ),
+          ],
+        ),
       ),
     );
   }

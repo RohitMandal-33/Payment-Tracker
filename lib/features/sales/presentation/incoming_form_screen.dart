@@ -501,7 +501,7 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
               if (goodsTotal > 0)
                 Card(
                   key: const ValueKey('goods-sold-summary'),
-                  color: AppColors.normalBg,
+                  color: AppColors.softCream,
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Column(

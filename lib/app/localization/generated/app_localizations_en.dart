@@ -81,7 +81,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get next => 'Next';
 
   @override
-  String get currencySymbol => 'NPR';
+  String get currencySymbol => 'Rs.';
 
   @override
   String get categoryDriver => 'Driver';
@@ -1726,7 +1726,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This cheque bounced or was cancelled, so it is not counted as money.';
 
   @override
-  String get chequeReceived => 'Received';
+  String get chequeReceived => 'Pending';
 
   @override
   String get chequeDeposited => 'Deposited';
@@ -2254,4 +2254,111 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get goodsRequiredForClient =>
       'Enter the quantity of goods and the rate. They are needed on payments to clients.';
+
+  @override
+  String inWords(String words) {
+    return 'In words: $words';
+  }
+
+  @override
+  String get displaySection => 'Display';
+
+  @override
+  String get numeralsLabel => 'Numbers';
+
+  @override
+  String get numeralsNepali => 'Nepali १२३';
+
+  @override
+  String get numeralsInternational => 'International 123';
+
+  @override
+  String get calendarLabel => 'Dates shown first';
+
+  @override
+  String get calendarBs => 'Bikram Sambat';
+
+  @override
+  String get calendarAd => 'AD';
+
+  @override
+  String get sunMode => 'Sun mode';
+
+  @override
+  String get sunModeHelp =>
+      'Whiter page and darker text, easier to read outdoors';
+
+  @override
+  String get settledShort => 'Settled';
+
+  @override
+  String creditAmount(String amount) {
+    return 'Advance $amount';
+  }
+
+  @override
+  String get todaysAccount => 'Today\'s account';
+
+  @override
+  String get soFar => 'So far';
+
+  @override
+  String get salesValueLabel => 'Sales (value)';
+
+  @override
+  String get salesValueNote => 'Value of goods sold, not money received';
+
+  @override
+  String get moneyMovementTitle => 'Money movement (confirmed)';
+
+  @override
+  String get moneyCameIn => 'Came in';
+
+  @override
+  String get moneyWentOut => 'Went out';
+
+  @override
+  String get netInMinusOut => 'Net (in − out)';
+
+  @override
+  String get stillToCome => 'Still to come';
+
+  @override
+  String customersOweCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Customers owe ($count)',
+      one: 'Customers owe (1)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingChequesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pending cheques ($count)',
+      one: 'Pending cheques (1)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quickSale => 'Record sale';
+
+  @override
+  String get quickReceive => 'Money received';
+
+  @override
+  String get quickExpense => 'Record expense';
+
+  @override
+  String get quickPersonPayment => 'Pay a person';
+
+  @override
+  String displayPreview(String sample) {
+    return 'Looks like: $sample';
+  }
 }

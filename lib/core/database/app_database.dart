@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../shared/models/enums.dart';
+import '../format/numerals.dart';
 import 'converters.dart';
 import 'default_data.dart';
 import 'tables.dart';
@@ -38,7 +39,7 @@ class AppDatabase extends _$AppDatabase {
       AppDatabase(driftDatabase(name: 'business_register'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -68,6 +69,12 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(payments, payments.goodsQuantityMilli);
         await m.addColumn(payments, payments.goodsUnit);
         await m.addColumn(payments, payments.goodsRate);
+      }
+      if (from < 4) {
+        // Display settings: digits, primary calendar and sun mode.
+        await m.addColumn(appSettings, appSettings.numeralSystem);
+        await m.addColumn(appSettings, appSettings.calendarSystem);
+        await m.addColumn(appSettings, appSettings.sunMode);
       }
     },
     beforeOpen: (details) async {

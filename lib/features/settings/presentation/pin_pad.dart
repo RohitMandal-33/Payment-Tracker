@@ -122,8 +122,8 @@ class _PinPadState extends State<PinPad> {
     child: Padding(
       padding: const EdgeInsets.all(4),
       child: Material(
-        color: Colors.white,
-        shape: const CircleBorder(side: BorderSide(color: AppColors.border, width: 1.4)),
+        color: AppColors.surface,
+        shape: const CircleBorder(side: BorderSide(color: AppColors.fieldBorder)),
         child: InkWell(
           key: ValueKey('pin-$d'),
           customBorder: const CircleBorder(),

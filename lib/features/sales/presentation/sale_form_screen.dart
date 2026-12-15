@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../core/utils/clock.dart';
 import '../../../core/utils/date_ranges.dart';
 import '../../../core/utils/formatters.dart';
@@ -288,16 +289,32 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
             color: AppColors.seed,
             child: Padding(
               padding: const EdgeInsets.all(18),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(child: Text(l.grandTotal, style: theme.textTheme.titleMedium?.copyWith(color: Colors.white70))),
-                  FittedBox(
-                    child: Text(
-                      f.money(_grandTotal),
-                      key: const ValueKey('grand-total'),
-                      style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(l.grandTotal, style: theme.textTheme.titleMedium?.copyWith(color: AppColors.background)),
+                      ),
+                      FittedBox(
+                        child: Text(
+                          f.money(_grandTotal),
+                          key: const ValueKey('grand-total'),
+                          style: AppText.amountTile.copyWith(color: Colors.white, fontSize: 24),
+                        ),
+                      ),
+                    ],
                   ),
+                  if (_grandTotal > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        l.inWords(f.words(_grandTotal)),
+                        key: const ValueKey('grand-total-words'),
+                        style: theme.textTheme.bodySmall?.copyWith(color: AppColors.background),
+                      ),
+                    ),
                 ],
               ),
             ),

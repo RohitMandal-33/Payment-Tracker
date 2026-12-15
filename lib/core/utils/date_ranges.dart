@@ -1,6 +1,9 @@
 /// Local-time date helpers used for filters, reports and reminders.
 library;
 
+import '../format/bs_date.dart';
+import '../format/numerals.dart';
+
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
 bool isSameDay(DateTime a, DateTime b) =>
@@ -28,6 +31,29 @@ class DateRange {
 
   factory DateRange.month(DateTime day) =>
       DateRange(DateTime(day.year, day.month), DateTime(day.year, day.month + 1));
+
+  /// The month containing [day] in [calendar]: a Bikram Sambat month (29 to
+  /// 32 days) or a Gregorian one.
+  factory DateRange.monthIn(DateTime day, CalendarSystem calendar) {
+    if (calendar == CalendarSystem.bs) {
+      final bs = BsDate.tryFromAd(day);
+      final next = bs?.firstOfMonth(1);
+      if (bs != null && next != null && next.isValid) {
+        return DateRange(bs.firstOfMonth().toAd(), next.toAd());
+      }
+    }
+    return DateRange.month(day);
+  }
+
+  /// Nepal's fiscal year containing [day]: Shrawan 1 to the end of Asar.
+  static DateRange? fiscalYear(DateTime day) {
+    final bs = BsDate.tryFromAd(day);
+    if (bs == null) return null;
+    final start = BsDate(bs.fiscalYearStart, BsDate.fiscalYearStartMonth, 1);
+    final end = BsDate(bs.fiscalYearStart + 1, BsDate.fiscalYearStartMonth, 1);
+    if (!start.isValid || !end.isValid) return null;
+    return DateRange(start.toAd(), end.toAd());
+  }
 
   /// Inclusive first and last calendar days, as picked in a date-range picker.
   factory DateRange.days(DateTime first, DateTime last) {
@@ -71,7 +97,21 @@ class DateRange {
 /// Quick date filters offered on the history and ledger screens.
 enum DatePreset { all, today, yesterday, last7Days, thisWeek, thisMonth, custom }
 
-DateRange? rangeForPreset(DatePreset preset, DateTime now, {DateRange? custom}) {
+/// The first day of the month [months] away from [anchor]'s month.
+DateTime shiftMonth(DateTime anchor, int months, CalendarSystem calendar) {
+  if (calendar == CalendarSystem.bs) {
+    final target = BsDate.tryFromAd(anchor)?.firstOfMonth(months);
+    if (target != null && target.isValid) return target.toAd();
+  }
+  return DateTime(anchor.year, anchor.month + months, 1);
+}
+
+DateRange? rangeForPreset(
+  DatePreset preset,
+  DateTime now, {
+  DateRange? custom,
+  CalendarSystem calendar = CalendarSystem.ad,
+}) {
   final today = dateOnly(now);
   switch (preset) {
     case DatePreset.all:
@@ -88,7 +128,7 @@ DateRange? rangeForPreset(DatePreset preset, DateTime now, {DateRange? custom}) 
     case DatePreset.thisWeek:
       return DateRange.week(today);
     case DatePreset.thisMonth:
-      return DateRange.month(today);
+      return DateRange.monthIn(today, calendar);
     case DatePreset.custom:
       return custom;
   }

@@ -70,12 +70,14 @@ class IncomingDetailScreen extends ConsumerWidget {
     if (result == null || !context.mounted) return;
     await _run(
       context,
-      () => ref.read(salesRepositoryProvider).confirmCheque(
-        d.cheque.id,
-        clearanceDate: result.date,
-        confirmedAmount: result.amount,
-        remarks: result.remarks,
-      ),
+      () => ref
+          .read(salesRepositoryProvider)
+          .confirmCheque(
+            d.cheque.id,
+            clearanceDate: result.date,
+            confirmedAmount: result.amount,
+            remarks: result.remarks,
+          ),
       l.paymentConfirmedMessage(context.fmt.money(result.amount)),
     );
   }
@@ -123,7 +125,10 @@ class IncomingDetailScreen extends ConsumerWidget {
 
   Future<void> _editCheque(BuildContext context, WidgetRef ref, Cheque c) async {
     final l = context.l10n;
-    final input = await showDialog<ChequeInput>(context: context, builder: (_) => _EditChequeDialog(cheque: c));
+    final input = await showDialog<ChequeInput>(
+      context: context,
+      builder: (_) => _EditChequeDialog(cheque: c),
+    );
     if (input == null || !context.mounted) return;
     await _run(context, () => ref.read(salesRepositoryProvider).updateCheque(c.id, input), l.chequeUpdated);
   }
@@ -142,11 +147,9 @@ class IncomingDetailScreen extends ConsumerWidget {
     if (result == null || !context.mounted) return;
     await _run(
       context,
-      () => ref.read(salesRepositoryProvider).replaceAllocations(
-        paymentId,
-        result.list,
-        keepRemainderAsCredit: result.credit,
-      ),
+      () => ref
+          .read(salesRepositoryProvider)
+          .replaceAllocations(paymentId, result.list, keepRemainderAsCredit: result.credit),
       l.allocationUpdated,
     );
   }
@@ -244,20 +247,44 @@ class IncomingDetailScreen extends ConsumerWidget {
                     value: customer.name,
                     child: InkWell(
                       onTap: () => context.push<void>('/customer/${customer.id}'),
-                      child: Text(customer.name, style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.seed, fontWeight: FontWeight.w700)),
+                      child: Text(
+                        customer.name,
+                        style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.seed, fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
                   DetailRow(label: l.method, value: methodLabel(p.method, l)),
                   if (c != null) ...[
                     if (hasChequeNumber(c.chequeNumber)) DetailRow(label: l.chequeNumber, value: c.chequeNumber),
                     DetailRow(label: l.issuingBank, value: c.bankName),
-                    DetailRow(label: l.chequeReceivedDate, value: f.date(c.receivedDate)),
-                    DetailRow(label: l.chequeDateLabel, value: f.date(c.chequeDate)),
-                    DetailRow(label: l.depositDate, value: c.depositDate == null ? l.notYet : f.date(c.depositDate!)),
-                    DetailRow(label: l.clearanceDate, value: c.clearanceDate == null ? l.notYet : f.date(c.clearanceDate!)),
-                    if (c.confirmedAmount != null) DetailRow(label: l.confirmedAmount, value: f.money(c.confirmedAmount!)),
+                    DetailRow(
+                      label: l.chequeReceivedDate,
+                      value: f.date(c.receivedDate),
+                      secondary: f.secondaryDate(c.receivedDate),
+                    ),
+                    DetailRow(
+                      label: l.chequeDateLabel,
+                      value: f.date(c.chequeDate),
+                      secondary: f.secondaryDate(c.chequeDate),
+                    ),
+                    DetailRow(
+                      label: l.depositDate,
+                      value: c.depositDate == null ? l.notYet : f.date(c.depositDate!),
+                      secondary: c.depositDate == null ? null : f.secondaryDate(c.depositDate!),
+                    ),
+                    DetailRow(
+                      label: l.clearanceDate,
+                      value: c.clearanceDate == null ? l.notYet : f.date(c.clearanceDate!),
+                      secondary: c.clearanceDate == null ? null : f.secondaryDate(c.clearanceDate!),
+                    ),
+                    if (c.confirmedAmount != null)
+                      DetailRow(label: l.confirmedAmount, value: f.money(c.confirmedAmount!)),
                   ] else
-                    DetailRow(label: l.paymentDate, value: f.date(p.paymentDate)),
+                    DetailRow(
+                      label: l.paymentDate,
+                      value: f.date(p.paymentDate),
+                      secondary: f.secondaryDate(p.paymentDate),
+                    ),
                   if ((c?.remarks ?? p.remarks) != null) DetailRow(label: l.remarks, value: (c?.remarks ?? p.remarks)!),
                   if (p.remarks != null && c?.remarks != null) DetailRow(label: l.notes, value: p.remarks!),
                   if (c?.imagePath != null && File(c!.imagePath!).existsSync())
@@ -335,7 +362,10 @@ class IncomingDetailScreen extends ConsumerWidget {
             ),
           ),
           if (record.allocations.isEmpty)
-            Padding(padding: const EdgeInsets.all(8), child: Text(l.settlesNothing, style: theme.textTheme.bodyMedium))
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Text(l.settlesNothing, style: theme.textTheme.bodyMedium),
+            )
           else
             Card(
               child: Column(
@@ -357,8 +387,8 @@ class IncomingDetailScreen extends ConsumerWidget {
               child: InfoBanner(
                 message: l.paymentKeptAsCredit(f.money(record.credit)),
                 icon: Icons.account_balance_wallet_outlined,
-                color: AppColors.normal,
-                background: AppColors.normalBg,
+                color: AppColors.inInk,
+                background: AppColors.inWash,
               ),
             ),
           AuditTrail(recordIds: [paymentId, ?c?.id]),
@@ -468,8 +498,9 @@ class _ConfirmDialog extends StatefulWidget {
 }
 
 class _ConfirmDialogState extends State<_ConfirmDialog> {
-  late final TextEditingController _amount =
-      TextEditingController(text: Money.toInputText(widget.details.cheque.chequeAmount));
+  late final TextEditingController _amount = TextEditingController(
+    text: Money.toInputText(widget.details.cheque.chequeAmount),
+  );
   final _remarks = TextEditingController();
   DateTime _date = dateOnly(DateTime.now());
   String? _error;
@@ -527,7 +558,10 @@ class _ConfirmDialogState extends State<_ConfirmDialog> {
                 if (picked != null) setState(() => _date = dateOnly(picked));
               },
               child: InputDecorator(
-                decoration: InputDecoration(labelText: l.actualClearanceDate, suffixIcon: const Icon(Icons.calendar_today_outlined)),
+                decoration: InputDecoration(
+                  labelText: l.actualClearanceDate,
+                  suffixIcon: const Icon(Icons.calendar_today_outlined),
+                ),
                 child: Text(f.fullDate(_date)),
               ),
             ),
@@ -613,7 +647,10 @@ class _EditChequeDialogState extends State<_EditChequeDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Form(key: _formKey, child: BankField(controller: _bank)),
+            Form(
+              key: _formKey,
+              child: BankField(controller: _bank),
+            ),
             const SizedBox(height: 10),
             InkWell(
               onTap: () async {
@@ -626,12 +663,18 @@ class _EditChequeDialogState extends State<_EditChequeDialog> {
                 if (picked != null) setState(() => _chequeDate = dateOnly(picked));
               },
               child: InputDecorator(
-                decoration: InputDecoration(labelText: l.chequeDateLabel, suffixIcon: const Icon(Icons.edit_calendar_outlined)),
+                decoration: InputDecoration(
+                  labelText: l.chequeDateLabel,
+                  suffixIcon: const Icon(Icons.edit_calendar_outlined),
+                ),
                 child: Text(f.fullDate(_chequeDate)),
               ),
             ),
             const SizedBox(height: 10),
-            TextField(controller: _remarks, decoration: InputDecoration(labelText: l.remarks)),
+            TextField(
+              controller: _remarks,
+              decoration: InputDecoration(labelText: l.remarks),
+            ),
             const SizedBox(height: 10),
             Row(
               children: [
@@ -643,7 +686,8 @@ class _EditChequeDialogState extends State<_EditChequeDialog> {
                   },
                   child: Text(_photo == null ? l.add : l.change),
                 ),
-                if (_photo != null) IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _photo = null)),
+                if (_photo != null)
+                  IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _photo = null)),
               ],
             ),
           ],
@@ -693,7 +737,9 @@ class _AllocationSheetState extends State<_AllocationSheet> {
     final id = widget.record.payment.id;
     _sales = widget.ledger.openSales(widget.record.payment.customerId, ignorePaymentId: id);
     for (final s in _sales) {
-      final current = widget.record.allocations.where((a) => a.saleId == s.sale.id).fold(0, (x, a) => x + a.allocatedAmount);
+      final current = widget.record.allocations
+          .where((a) => a.saleId == s.sale.id)
+          .fold(0, (x, a) => x + a.allocatedAmount);
       _controllers[s.sale.id] = TextEditingController(text: current > 0 ? Money.toInputText(current) : '');
     }
   }
@@ -736,8 +782,15 @@ class _AllocationSheetState extends State<_AllocationSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(s.items.map((i) => i.productNameSnapshot).join(', '), maxLines: 1, overflow: TextOverflow.ellipsis),
-                          Text('${f.date(s.sale.saleDate)} · ${l.canTakeUpTo(f.money(s.money.open))}', style: theme.textTheme.bodySmall),
+                          Text(
+                            s.items.map((i) => i.productNameSnapshot).join(', '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            '${f.date(s.sale.saleDate)} · ${l.canTakeUpTo(f.money(s.money.open))}',
+                            style: theme.textTheme.bodySmall,
+                          ),
                         ],
                       ),
                     ),
@@ -773,13 +826,13 @@ class _AllocationSheetState extends State<_AllocationSheet> {
               onPressed: remainder < 0 || (remainder > 0 && !_credit)
                   ? null
                   : () => Navigator.of(context).pop((
-                        list: [
-                          for (final e in _controllers.entries)
-                            if ((Money.parse(e.value.text) ?? 0) > 0)
-                              AllocationInput(saleId: e.key, amount: Money.parse(e.value.text)!),
-                        ],
-                        credit: remainder > 0,
-                      )),
+                      list: [
+                        for (final e in _controllers.entries)
+                          if ((Money.parse(e.value.text) ?? 0) > 0)
+                            AllocationInput(saleId: e.key, amount: Money.parse(e.value.text)!),
+                      ],
+                      credit: remainder > 0,
+                    )),
               child: Text(l.save),
             ),
           ],

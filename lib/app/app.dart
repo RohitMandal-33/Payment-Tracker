@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/utils/formatters.dart';
 import '../features/settings/presentation/lock_screen.dart';
 import 'app_coordinator.dart';
 import 'app_lock.dart';
@@ -62,12 +63,16 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final language = ref.watch(settingsProvider.select((s) => s.value?.preferredLanguage)) ?? 'en';
+    final numerals =
+        ref.watch(settingsProvider.select((s) => s.value?.numeralSystem)) ?? NumeralSystem.international;
+    final calendar = ref.watch(settingsProvider.select((s) => s.value?.calendarSystem)) ?? CalendarSystem.bs;
+    final sun = ref.watch(settingsProvider.select((s) => s.value?.sunMode)) ?? false;
     final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
+      theme: AppTheme.light(sun: sun),
       routerConfig: router,
       locale: Locale(language),
       supportedLocales: AppLocalizations.supportedLocales,
@@ -77,9 +82,13 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      builder: (context, child) => AppLockGate(
-        lockScreen: const LockScreen(),
-        child: child ?? const SizedBox.shrink(),
+      builder: (context, child) => FormatPrefs(
+        numerals: numerals,
+        calendar: calendar,
+        child: AppLockGate(
+          lockScreen: const LockScreen(),
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }

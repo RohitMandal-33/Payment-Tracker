@@ -233,13 +233,16 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                 ),
               ],
             ),
-            GridView.count(
-              crossAxisCount: 3,
+            GridView(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              childAspectRatio: 1.05,
+              // Tall enough for the icon and a two-line name at any text size.
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                mainAxisExtent: _CategoryTile.height(context),
+              ),
               children: [
                 for (final c in visible)
                   _CategoryTile(
@@ -334,7 +337,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
             FilledButton.icon(
               key: const ValueKey('save-expense'),
               onPressed: _saving ? null : () => _save(categories),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(64), backgroundColor: AppColors.expense),
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
               icon: _saving
                   ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
                   : const Icon(Icons.check_circle_outline, size: 26),
@@ -354,36 +357,50 @@ class _CategoryTile extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  static const _iconSize = 30.0;
+  static const _gap = 6.0;
+  static const _lineHeight = 1.3;
+
+  /// Padding, icon, gap and two lines of the label at the current text size.
+  static double height(BuildContext context) {
+    final fontSize = Theme.of(context).textTheme.labelMedium?.fontSize ?? 14;
+    final line = MediaQuery.textScalerOf(context).scale(fontSize) * _lineHeight;
+    return 16 + _iconSize + _gap + 2 * line + 6;
+  }
+
   @override
   Widget build(BuildContext context) {
     final name = expenseCategoryName(category, context.l10n);
     return Material(
-      color: selected ? AppColors.expenseBg : Colors.white,
+      color: selected ? AppColors.softCream : AppColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: selected ? AppColors.expense : AppColors.border, width: selected ? 2 : 1.4),
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: selected ? AppColors.seed : AppColors.fieldBorder, width: selected ? 2 : 1),
       ),
       child: InkWell(
         key: ValueKey('expense-cat-${category.id}'),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(8),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(8),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(expenseIcon(category.iconKey), size: 30, color: selected ? AppColors.expense : AppColors.textMuted),
-              const SizedBox(height: 6),
+              Icon(
+                expenseIcon(category.iconKey),
+                size: _iconSize,
+                color: selected ? AppColors.primaryDark : AppColors.text,
+              ),
+              const SizedBox(height: _gap),
               Text(
                 name,
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  height: 1.15,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                  color: selected ? AppColors.expense : const Color(0xFF14201B),
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  height: _lineHeight,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? AppColors.primaryDark : AppColors.text,
                 ),
               ),
             ],

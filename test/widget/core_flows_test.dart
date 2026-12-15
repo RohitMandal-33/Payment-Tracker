@@ -2,8 +2,12 @@ import 'package:business_payment_register/app/localization/generated/app_localiz
 import 'package:business_payment_register/app/providers.dart';
 import 'package:business_payment_register/app/router.dart';
 import 'package:business_payment_register/app/theme/app_theme.dart';
+import 'package:business_payment_register/app/theme/ledger_style.dart';
 import 'package:business_payment_register/core/database/app_database.dart';
 import 'package:business_payment_register/core/database/default_data.dart';
+import 'package:business_payment_register/core/format/bs_date.dart';
+import 'package:business_payment_register/core/format/numerals.dart';
+import 'package:business_payment_register/core/utils/formatters.dart';
 import 'package:business_payment_register/features/payments/domain/payment_models.dart';
 import 'package:business_payment_register/features/expenses/domain/expense_models.dart';
 import 'package:business_payment_register/features/people/domain/person_models.dart';
@@ -19,22 +23,32 @@ import 'package:intl/date_symbol_data_local.dart';
 import '../helpers/test_db.dart';
 
 /// The real router and screens, without the background services
-/// (notifications, connectivity) that need a device.
+/// (notifications, connectivity) that need a device. Language, digits,
+/// calendar and sun mode follow the stored settings, as in the app.
 class _Harness extends ConsumerWidget {
   const _Harness();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-    theme: AppTheme.light(),
-    routerConfig: ref.watch(routerProvider),
-    supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: const [
-      AppLocalizations.delegate,
-      GlobalMaterialLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
-    ],
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider).value;
+    return MaterialApp.router(
+      theme: AppTheme.light(sun: settings?.sunMode ?? false),
+      routerConfig: ref.watch(routerProvider),
+      locale: Locale(settings?.preferredLanguage ?? 'en'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      builder: (context, child) => FormatPrefs(
+        numerals: settings?.numeralSystem ?? NumeralSystem.international,
+        calendar: settings?.calendarSystem ?? CalendarSystem.bs,
+        child: child ?? const SizedBox.shrink(),
+      ),
+    );
+  }
 }
 
 void main() {
@@ -84,7 +98,9 @@ void main() {
 
   testWidgets('record an advance payment in a few taps', (tester) async {
     await pumpApp(tester);
-    expect(find.text('NPR 0'), findsWidgets);
+    // An empty day: zero everywhere, and zero carries no sign.
+    expect(find.text('Rs.\u00a00'), findsWidgets);
+    expect(find.descendant(of: find.byKey(const ValueKey('home-net-cash')), matching: find.text('Rs.\u00a00')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('add-payment')));
     await settle(tester);
@@ -111,9 +127,12 @@ void main() {
     expect(saved.single.payment.purpose, 'Daily wages');
     expect(saved.single.payment.personId, ramId);
 
-    // Back on Home, the total updated by itself.
+    // Back on Home, the total updated by itself: it went out, so the net
+    // is negative and says so with a sign, not only a colour.
     expect(find.byKey(const ValueKey('add-payment')), findsOneWidget);
-    expect(find.text('NPR 1,500'), findsWidgets);
+    expect(find.descendant(of: find.byKey(const ValueKey('today-payments')), matching: find.text('Rs.\u00a01,500')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('today-total')), matching: find.text('−\u00a0Rs.\u00a01,500')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('home-net-cash')), matching: find.text('−\u00a0Rs.\u00a01,500')), findsOneWidget);
   });
 
   testWidgets('saving without amount or purpose shows errors and stores nothing', (tester) async {
@@ -156,7 +175,8 @@ void main() {
     expect(await db(tester, () => r.payments.getPayments(const PaymentFilter())), isEmpty);
 
     // Dashboard keeps the two sections separate but adds them up.
-    expect(find.text('NPR 4,500'), findsWidgets);
+    expect(find.descendant(of: find.byKey(const ValueKey('today-expenses')), matching: find.text('Rs.\u00a04,500')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('today-total')), matching: find.text('−\u00a0Rs.\u00a04,500')), findsOneWidget);
   });
 
   testWidgets('tapping Save twice quickly stores one payment', (tester) async {
@@ -244,6 +264,11 @@ void main() {
     expect(money.pending, 4000000);
     expect(money.outstanding, 10000000);
     expect(find.byKey(const ValueKey('home-pending-cheques')), findsOneWidget);
+    // A cheque in hand is not money yet: it waits under "still to come"
+    // and the net stays at zero.
+    expect(find.descendant(of: find.byKey(const ValueKey('home-pending-cheques')), matching: find.text('Rs.\u00a040,000')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('home-net-cash')), matching: find.text('Rs.\u00a00')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('home-sales-recorded')), matching: find.text('Rs.\u00a01,00,000')), findsOneWidget);
 
     // Confirm the cheque from the cheque tracker.
     await tester.tap(find.text('Sales').last);
@@ -282,12 +307,12 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('goods-quantity')), '2000');
     await tester.enterText(find.byKey(const ValueKey('goods-rate')), '35');
     await tester.pump();
-    expect(find.text('Agreed value of goods: NPR 70,000'), findsOneWidget);
+    expect(find.text('Agreed value of goods: Rs.\u00a070,000'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField).first, '20000');
     await tester.pump();
     expect(find.byKey(const ValueKey('goods-advance-left')), findsOneWidget);
-    expect(find.textContaining('NPR 50,000'), findsWidgets);
+    expect(find.textContaining('Rs.\u00a050,000'), findsWidgets);
 
     await tester.tap(find.text('Daily wages'));
     await tester.pump();
@@ -418,7 +443,7 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('qty-0')), '2,500');
     await tester.enterText(find.byKey(const ValueKey('rate-0')), '40');
     await tester.pump();
-    expect(find.text('Goods total: NPR 1,00,000'), findsOneWidget);
+    expect(find.text('Goods total: Rs.\u00a01,00,000'), findsOneWidget);
     expect(find.text('This payment covers the goods in full.'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 6));
@@ -442,11 +467,76 @@ void main() {
 
     // Back in History: the payment under Received, the sale under Sales.
     expect(find.byKey(const ValueKey('history-received-total')), findsOneWidget);
-    expect(find.text('1 payment received · NPR 1,00,000'), findsOneWidget);
+    expect(find.text('1 payment received · Rs.\u00a01,00,000'), findsOneWidget);
     expect(find.text('Dhn Udhyog'), findsWidgets);
     await tester.tap(find.byKey(const ValueKey('history-tab-sales')));
     await settle(tester);
-    expect(find.text('1 sale · NPR 1,00,000'), findsOneWidget);
+    expect(find.text('1 sale · Rs.\u00a01,00,000'), findsOneWidget);
     expect(find.textContaining('2,500'), findsOneWidget);
+  });
+
+  testWidgets('the amount is repeated in words under the amount field', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('add-expense')));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('amount-in-words')), findsNothing);
+    await tester.enterText(find.byType(TextFormField).first, '125000');
+    await tester.pump();
+    expect(find.text('In words: One lakh twenty-five thousand rupees'), findsOneWidget);
+    // An extra zero is easy to catch.
+    await tester.enterText(find.byType(TextFormField).first, '1250000');
+    await tester.pump();
+    expect(find.text('In words: Twelve lakh fifty thousand rupees'), findsOneWidget);
+  });
+
+  testWidgets('Nepali digits and Bikram Sambat dates follow the settings', (tester) async {
+    await pumpApp(tester);
+    await db(tester, () async {
+      await (r.db.update(r.db.appSettings)..where((s) => s.id.equals(1))).write(
+        const AppSettingsCompanion(preferredLanguage: Value('ne'), numeralSystem: Value(NumeralSystem.nepali)),
+      );
+    });
+    await settle(tester);
+
+    // Amounts: रु. with Nepali digits.
+    expect(find.descendant(of: find.byKey(const ValueKey('home-net-cash')), matching: find.text('रु.\u00a0०')), findsOneWidget);
+    // The date leads in Bikram Sambat, in Nepali.
+    final b = BsDate.fromAd(DateTime.now());
+    String homeDate() => tester.widget<Text>(find.byKey(const ValueKey('home-date'))).data!;
+    expect(homeDate(), contains(bsMonthsNe[b.month - 1]));
+    expect(homeDate(), contains(toNepaliDigits('${b.year}')));
+
+    // Switch the calendar to AD in Settings; the choice is stored.
+    await tester.tap(find.byKey(const ValueKey('open-settings')));
+    await settle(tester);
+    await tester.tap(find.text('ईस्वी संवत्'));
+    await settle(tester);
+    final stored = await db(tester, () => r.db.select(r.db.appSettings).getSingle());
+    expect(stored.calendarSystem, CalendarSystem.ad);
+    // The preview shows the AD year, still in Nepali digits.
+    final preview = tester.widget<Text>(find.byKey(const ValueKey('display-preview'))).data!;
+    expect(preview, contains(toNepaliDigits('${DateTime.now().year}')));
+    expect(preview, contains('रु.\u00a0१,२५,०००'));
+
+    // Back to international digits: Latin figures, Nepali words around them.
+    await tester.tap(find.text('अन्तर्राष्ट्रिय 123'));
+    await settle(tester);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('display-preview'))).data!, contains('रु.\u00a01,25,000'));
+  });
+
+  testWidgets('sun mode makes the page white and is remembered', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('open-settings')));
+    await settle(tester);
+    final sunSwitch = find.byKey(const ValueKey('sun-mode-switch'));
+    await tester.ensureVisible(sunSwitch);
+    await tester.tap(sunSwitch);
+    await settle(tester);
+
+    final stored = await db(tester, () => r.db.select(r.db.appSettings).getSingle());
+    expect(stored.sunMode, isTrue);
+    final theme = tester.widget<MaterialApp>(find.byType(MaterialApp)).theme!;
+    expect(theme.extension<LedgerStyle>()!.sun, isTrue);
+    expect(theme.scaffoldBackgroundColor, LedgerStyle.sunMode.page);
   });
 }

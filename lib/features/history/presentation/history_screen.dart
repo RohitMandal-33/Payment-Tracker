@@ -13,6 +13,7 @@ import '../../../shared/widgets/cards.dart';
 import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/date_filter.dart';
 import '../../../shared/widgets/export_menu.dart';
+import '../../../shared/widgets/ledger.dart';
 import '../../expenses/domain/expense_models.dart';
 import '../../expenses/presentation/expense_providers.dart';
 import '../../payments/domain/payment_models.dart';
@@ -27,14 +28,35 @@ import '../../sales/presentation/sales_widgets.dart' show SaleCard, showCustomer
 /// All payments, expenses, sales and money received, grouped by date, with
 /// filters and search.
 class HistoryScreen extends ConsumerStatefulWidget {
-  const HistoryScreen({super.key});
+  const HistoryScreen({super.key, this.initialTab});
+
+  /// `payments`, `expenses`, `sales` or `received`, e.g. from a Home figure.
+  final String? initialTab;
+
+  static const tabNames = ['payments', 'expenses', 'sales', 'received'];
 
   @override
   ConsumerState<HistoryScreen> createState() => _HistoryScreenState();
 }
 
 class _HistoryScreenState extends ConsumerState<HistoryScreen> with SingleTickerProviderStateMixin {
-  late final TabController _tabs = TabController(length: 4, vsync: this)..addListener(() => setState(() {}));
+  late final TabController _tabs = TabController(
+    length: 4,
+    vsync: this,
+    initialIndex: _tabIndex(widget.initialTab) ?? 0,
+  )..addListener(() => setState(() {}));
+
+  static int? _tabIndex(String? name) {
+    final i = HistoryScreen.tabNames.indexOf(name ?? '');
+    return i < 0 ? null : i;
+  }
+
+  @override
+  void didUpdateWidget(HistoryScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final i = _tabIndex(widget.initialTab);
+    if (widget.initialTab != oldWidget.initialTab && i != null) _tabs.animateTo(i);
+  }
 
   @override
   void dispose() {
@@ -47,9 +69,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> with SingleTicker
     final l = context.l10n;
     final (route, color, label) = switch (_tabs.index) {
       0 => ('/payment/new', AppColors.seed, l.addPayment),
-      1 => ('/expense/new', AppColors.expense, l.addExpense),
-      2 => ('/sale/new', AppColors.normal, l.recordSale),
-      _ => ('/incoming/new', AppColors.success, l.recordIncomingPayment),
+      1 => ('/expense/new', AppColors.seed, l.addExpense),
+      2 => ('/sale/new', AppColors.seed, l.recordSale),
+      _ => ('/incoming/new', AppColors.seed, l.recordIncomingPayment),
     };
     return Scaffold(
       appBar: AppBar(
@@ -68,6 +90,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> with SingleTicker
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const ValueKey('history-add'),
+        heroTag: 'fab-history-add',
         onPressed: () => context.push<void>(route),
         backgroundColor: color,
         icon: const Icon(Icons.add),
@@ -105,7 +128,7 @@ class _PaymentsTabState extends ConsumerState<_PaymentsTab> with AutomaticKeepAl
   }
 
   PaymentFilter _filter() => PaymentFilter(
-    range: _date.resolve(DateTime.now()),
+    range: _date.resolve(DateTime.now(), context.fmt.calendar),
     personId: _personId,
     category: _category,
     type: _type,
@@ -125,7 +148,7 @@ class _PaymentsTabState extends ConsumerState<_PaymentsTab> with AutomaticKeepAl
 
   String _filterText(AppLocalizations l, Fmt f) {
     final parts = <String>[];
-    final r = _date.resolve(DateTime.now());
+    final r = _date.resolve(DateTime.now(), context.fmt.calendar);
     parts.add(r == null ? l.filterAllTime : f.range(r));
     if (_category != null) parts.add(_category!.label(l));
     if (_type != null) parts.add(_type!.label(l));
@@ -230,7 +253,7 @@ class _PaymentsTabState extends ConsumerState<_PaymentsTab> with AutomaticKeepAl
                       children: [
                         Expanded(
                           child: Text(
-                            '${l.paymentsCount(totals.count)} · ${f.money(totals.total)}',
+                            '${f.digits(l.paymentsCount(totals.count))} · ${f.money(totals.total)}',
                             style: Theme.of(context).textTheme.titleSmall,
                           ),
                         ),
@@ -267,7 +290,7 @@ class _PaymentsTabState extends ConsumerState<_PaymentsTab> with AutomaticKeepAl
       }
       widgets.add(
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: PaymentCard(row: r, onTap: () => context.push<void>('/payment/${r.payment.id}')),
         ),
       );
@@ -311,7 +334,7 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> with AutomaticKeepAl
   }
 
   ExpenseFilter _filter() => ExpenseFilter(
-    range: _date.resolve(DateTime.now()),
+    range: _date.resolve(DateTime.now(), context.fmt.calendar),
     categoryId: _categoryId,
     vendor: _vendor,
     search: _search.text,
@@ -418,7 +441,7 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> with AutomaticKeepAl
                 }
                 children.add(
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: ExpenseCard(row: r, onTap: () => context.push<void>('/expense/${r.expense.id}')),
                   ),
                 );
@@ -432,7 +455,7 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> with AutomaticKeepAl
                       children: [
                         Expanded(
                           child: Text(
-                            '${l.expensesCount(totals.count)} · ${f.money(totals.total)}',
+                            '${f.digits(l.expensesCount(totals.count))} · ${f.money(totals.total)}',
                             style: Theme.of(context).textTheme.titleSmall,
                           ),
                         ),
@@ -573,7 +596,7 @@ mixin _CustomerFilterState<T extends ConsumerStatefulWidget> on ConsumerState<T>
 
   String filterText(AppLocalizations l, Fmt f, LedgerSnapshot ledger) {
     final parts = <String>[];
-    final r = date.resolve(DateTime.now());
+    final r = date.resolve(DateTime.now(), context.fmt.calendar);
     parts.add(r == null ? l.filterAllTime : f.range(r));
     if (customerId != null) parts.add(ledger.customers[customerId!]?.name ?? '');
     if (search.text.trim().isNotEmpty) parts.add('"${search.text.trim()}"');
@@ -619,7 +642,7 @@ class _SalesTabState extends ConsumerState<_SalesTab> with AutomaticKeepAliveCli
             error: (e, _) => ErrorView(e, onRetry: () => ref.invalidate(ledgerProvider)),
             data: (ledger) {
               final sales = ledger.saleDetails(
-                range: date.resolve(DateTime.now()),
+                range: date.resolve(DateTime.now(), context.fmt.calendar),
                 customerId: customerId,
                 search: search.text,
               );
@@ -639,11 +662,11 @@ class _SalesTabState extends ConsumerState<_SalesTab> with AutomaticKeepAliveCli
                   final dayTotal = sales
                       .where((x) => dateOnly(x.sale.saleDate) == day)
                       .fold<int>(0, (s, x) => s + x.sale.totalAmount);
-                  children.add(DateGroupHeader(day: day, total: dayTotal));
+                  children.add(DateGroupHeader(day: day, total: dayTotal, direction: MoneyDirection.value));
                 }
                 children.add(
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: SaleCard(sale: d, onTap: () => context.push<void>('/sale/${d.sale.id}')),
                   ),
                 );
@@ -657,7 +680,7 @@ class _SalesTabState extends ConsumerState<_SalesTab> with AutomaticKeepAliveCli
                       children: [
                         Expanded(
                           child: Text(
-                            '${l.salesCount(sales.length)} · ${f.money(total)}',
+                            '${f.digits(l.salesCount(sales.length))} · ${f.money(total)}',
                             key: const ValueKey('history-sales-total'),
                             style: Theme.of(context).textTheme.titleSmall,
                           ),
@@ -692,7 +715,7 @@ class _ReceivedTabState extends ConsumerState<_ReceivedTab> with AutomaticKeepAl
   bool get wantKeepAlive => true;
 
   List<PaymentRecord> _filtered(LedgerSnapshot ledger) {
-    final range = date.resolve(DateTime.now());
+    final range = date.resolve(DateTime.now(), context.fmt.calendar);
     final q = search.text.trim().toLowerCase();
     bool matches(PaymentRecord p) {
       if (q.isEmpty) return true;
@@ -745,13 +768,21 @@ class _ReceivedTabState extends ConsumerState<_ReceivedTab> with AutomaticKeepAl
                 final day = dateOnly(p.payment.paymentDate);
                 if (current != day) {
                   current = day;
+                  final ofDay = rows.where((x) => dateOnly(x.payment.paymentDate) == day);
+                  // "+" means confirmed money. A day with a cheque still
+                  // pending shows its total without a sign.
+                  final allConfirmed = ofDay.every((x) => x.state != PaymentState.pending);
                   children.add(
-                    DateGroupHeader(day: day, total: sum(rows.where((x) => dateOnly(x.payment.paymentDate) == day))),
+                    DateGroupHeader(
+                      day: day,
+                      total: sum(ofDay),
+                      direction: allConfirmed ? MoneyDirection.incoming : MoneyDirection.neutral,
+                    ),
                   );
                 }
                 children.add(
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: IncomingPaymentTile(
                       record: p,
                       showCustomer: true,
@@ -770,7 +801,7 @@ class _ReceivedTabState extends ConsumerState<_ReceivedTab> with AutomaticKeepAl
                       children: [
                         Expanded(
                           child: Text(
-                            '${l.receivedCount(rows.length)} · ${f.money(total)}',
+                            '${f.digits(l.receivedCount(rows.length))} · ${f.money(total)}',
                             key: const ValueKey('history-received-total'),
                             style: Theme.of(context).textTheme.titleSmall,
                           ),

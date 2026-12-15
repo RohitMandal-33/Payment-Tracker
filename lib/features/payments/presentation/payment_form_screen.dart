@@ -379,14 +379,14 @@ class _PersonSelector extends StatelessWidget {
     final l = context.l10n;
     final theme = Theme.of(context);
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: error ? AppColors.danger : AppColors.border, width: error ? 2 : 1.4),
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: error ? AppColors.danger : AppColors.fieldBorder, width: error ? 2 : 1),
       ),
       child: InkWell(
         key: const ValueKey('choose-person'),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(8),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -399,11 +399,7 @@ class _PersonSelector extends StatelessWidget {
                   child: Icon(Icons.person_search, color: AppColors.textMuted),
                 )
               else
-                InitialAvatar(
-                  name: person!.name,
-                  color: AppColors.category(person!.category),
-                  background: AppColors.categoryBg(person!.category),
-                ),
+                InitialAvatar(name: person!.name),
               const SizedBox(width: 14),
               Expanded(
                 child: person == null

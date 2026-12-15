@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../core/exports/export_builders.dart';
 import '../../../core/utils/date_ranges.dart';
 import '../../../core/utils/formatters.dart';
@@ -34,7 +35,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
       _anchor = switch (_period) {
         ReportPeriod.day => DateTime(_anchor.year, _anchor.month, _anchor.day + direction),
         ReportPeriod.week => DateTime(_anchor.year, _anchor.month, _anchor.day + 7 * direction),
-        ReportPeriod.month => DateTime(_anchor.year, _anchor.month + direction, 1),
+        ReportPeriod.month => shiftMonth(_anchor, direction, context.fmt.calendar),
       };
     });
   }
@@ -54,7 +55,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
     final l = context.l10n;
     final f = context.fmt;
     final theme = Theme.of(context);
-    final range = rangeForPeriod(_period, _anchor);
+    final range = rangeForPeriod(_period, _anchor, context.fmt.calendar);
     final ledger = ref.watch(ledgerProvider);
     final outgoing = ref.watch(periodReportProvider(range)).value;
     final title = switch (_period) {
@@ -132,16 +133,16 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(l.totalSalesValue, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70)),
+                          Text(l.totalSalesValue, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.background)),
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
                               f.money(r.totalAmount),
                               key: const ValueKey('sales-report-total'),
-                              style: theme.textTheme.headlineMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 36),
+                              style: AppText.amountHero.copyWith(color: Colors.white),
                             ),
                           ),
-                          Text(l.salesCount(r.saleCount), style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70)),
+                          Text(f.digits(l.salesCount(r.saleCount)), style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.background)),
                         ],
                       ),
                     ),
@@ -204,7 +205,9 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                               key: ValueKey('product-row-${p.productId}-${p.unit}'),
                               title: Text(p.name),
                               subtitle: Text(
-                                '${Qty.format(p.quantityMilli)} ${unitLabel(p.unit, l)} · ${l.averageRateLine(f.money(p.averageRate), unitLabel(p.unit, l))} · ${l.transactionsCount(p.transactions)}',
+                                f.digits(
+                                  '${Qty.format(p.quantityMilli)} ${unitLabel(p.unit, l)} · ${l.averageRateLine(f.money(p.averageRate), unitLabel(p.unit, l))} · ${l.transactionsCount(p.transactions)}',
+                                ),
                               ),
                               trailing: Text(f.money(p.amount), style: theme.textTheme.titleSmall),
                               onTap: () => context.push<void>('/product-report/${p.productId}'),
@@ -221,7 +224,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                             ListTile(
                               dense: true,
                               title: Text(f.weekdayDate(d.day)),
-                              subtitle: Text(l.salesCount(d.count)),
+                              subtitle: Text(f.digits(l.salesCount(d.count))),
                               trailing: Text(f.money(d.amount), style: theme.textTheme.titleSmall),
                             ),
                         ],
@@ -239,7 +242,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                             for (final c in r.customers)
                               ListTile(
                                 title: Text(c.customer.name),
-                                subtitle: Text(l.salesCount(c.count)),
+                                subtitle: Text(f.digits(l.salesCount(c.count))),
                                 trailing: Text(f.money(c.amount), style: theme.textTheme.titleSmall),
                                 onTap: () => context.push<void>('/customer/${c.customer.id}'),
                               ),
@@ -250,7 +253,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                   SectionHeader(l.salesInPeriod),
                   for (final s in r.sales)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: EdgeInsets.zero,
                       child: SaleCard(sale: s, onTap: () => context.push<void>('/sale/${s.sale.id}')),
                     ),
                 ],
@@ -307,7 +310,7 @@ class _ProductReportScreenState extends ConsumerState<ProductReportScreen> {
     final f = context.fmt;
     final theme = Theme.of(context);
     final ledger = ref.watch(ledgerProvider);
-    final range = _date.resolve(DateTime.now());
+    final range = _date.resolve(DateTime.now(), context.fmt.calendar);
     final report = ledger.value?.productReport(widget.productId, range);
     return Scaffold(
       appBar: AppBar(
@@ -356,7 +359,7 @@ class _ProductReportScreenState extends ConsumerState<ProductReportScreen> {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      '${Qty.format(u.quantityMilli)} ${unitLabel(u.unit, l)}',
+                                      '${f.digits(Qty.format(u.quantityMilli))} ${unitLabel(u.unit, l)}',
                                       style: theme.textTheme.titleMedium,
                                     ),
                                   ),
@@ -385,7 +388,7 @@ class _ProductReportScreenState extends ConsumerState<ProductReportScreen> {
                       child: Card(
                         child: ListTile(
                           title: Text('${line.customerName} · ${f.date(line.date)}'),
-                          subtitle: Text('${Qty.format(line.quantityMilli)} ${unitLabel(line.unit, l)} × ${f.money(line.rate)}'),
+                          subtitle: Text('${f.digits(Qty.format(line.quantityMilli))} ${unitLabel(line.unit, l)} × ${f.money(line.rate)}'),
                           trailing: Text(f.money(line.total), style: theme.textTheme.titleSmall),
                           onTap: () => context.push<void>('/sale/${line.saleId}'),
                         ),

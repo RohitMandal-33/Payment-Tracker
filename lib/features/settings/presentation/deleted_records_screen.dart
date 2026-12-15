@@ -56,11 +56,7 @@ class DeletedRecordsScreen extends ConsumerWidget {
                 for (final p in people)
                   Card(
                     child: ListTile(
-                      leading: InitialAvatar(
-                        name: p.name,
-                        color: theme.colorScheme.primary,
-                        background: theme.colorScheme.primaryContainer,
-                      ),
+                      leading: InitialAvatar(name: p.name),
                       title: Text(p.name),
                       subtitle: Text('${p.category.label(l)} · ${l.deletedOn(f.date(p.deletedAt!))}'),
                       trailing: TextButton(

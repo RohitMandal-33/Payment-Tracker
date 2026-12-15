@@ -105,7 +105,7 @@ class UnitSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(8),
       onTap: onTap,
       child: InputDecorator(
         decoration: InputDecoration(labelText: l.unit, suffixIcon: const Icon(Icons.arrow_drop_down)),

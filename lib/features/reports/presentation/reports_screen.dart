@@ -48,7 +48,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       _anchor = switch (_period) {
         ReportPeriod.day => DateTime(_anchor.year, _anchor.month, _anchor.day + direction),
         ReportPeriod.week => DateTime(_anchor.year, _anchor.month, _anchor.day + 7 * direction),
-        ReportPeriod.month => DateTime(_anchor.year, _anchor.month + direction, 1),
+        ReportPeriod.month => shiftMonth(_anchor, direction, context.fmt.calendar),
       };
     });
   }
@@ -73,7 +73,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final f = context.fmt;
-    final range = rangeForPeriod(_period, _anchor);
+    final range = rangeForPeriod(_period, _anchor, context.fmt.calendar);
     final async = ref.watch(periodReportProvider(range));
     final today = dateOnly(DateTime.now());
     final atCurrent = range.contains(today);
@@ -195,7 +195,7 @@ class _ReportBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                StatTile(label: l.totalOutgoing, value: f.money(report.outgoing), color: AppColors.seed),
+                StatTile(label: l.totalOutgoing, value: f.money(report.outgoing), color: AppColors.outInk),
                 const Divider(height: 24),
                 Row(
                   children: [
@@ -204,14 +204,13 @@ class _ReportBody extends StatelessWidget {
                       child: StatTile(
                         label: l.businessExpenses,
                         value: f.money(e.total),
-                        color: AppColors.expense,
                         icon: Icons.shopping_bag_outlined,
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(l.transactionsCount(p.count + e.count), style: theme.textTheme.bodySmall),
+                Text(f.digits(l.transactionsCount(p.count + e.count)), style: theme.textTheme.bodySmall),
               ],
             ),
           ),
@@ -225,8 +224,8 @@ class _ReportBody extends StatelessWidget {
                 _SplitBar(
                   left: p.advance,
                   right: p.normal,
-                  leftColor: AppColors.advance,
-                  rightColor: AppColors.normal,
+                  leftColor: AppColors.valueMarker,
+                  rightColor: AppColors.textMuted,
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -251,7 +250,7 @@ class _ReportBody extends StatelessWidget {
                     icon: personCategoryIcon(c),
                     color: AppColors.category(c),
                     label: c.pluralLabel(l),
-                    detail: l.paymentsCount(p.countByCategory[c] ?? 0),
+                    detail: f.digits(l.paymentsCount(p.countByCategory[c] ?? 0)),
                     amount: f.money(p.forCategory(c)),
                   ),
               ],
@@ -270,7 +269,7 @@ class _ReportBody extends StatelessWidget {
                       icon: expenseIcon(c.category.iconKey),
                       color: AppColors.expense,
                       label: expenseCategoryName(c.category, l),
-                      detail: l.expensesCount(c.count),
+                      detail: f.digits(l.expensesCount(c.count)),
                       amount: f.money(c.total),
                     ),
                 ],
@@ -290,7 +289,7 @@ class _ReportBody extends StatelessWidget {
                       icon: Icons.emoji_events_outlined,
                       color: i == 0 ? AppColors.advance : AppColors.textMuted,
                       label: f.weekdayDate(topDays[i].day),
-                      detail: l.paymentsCount(topDays[i].paymentCount),
+                      detail: f.digits(l.paymentsCount(topDays[i].paymentCount)),
                       amount: f.money(topDays[i].payments),
                     ),
                 ],
@@ -400,6 +399,8 @@ class _SplitBar extends StatelessWidget {
       child: SizedBox(
         height: 16,
         child: Row(
+          // Stretch, or the coloured parts have no height and never show.
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (left > 0) Expanded(flex: left, child: ColoredBox(color: leftColor)),
             if (right > 0) Expanded(flex: right, child: ColoredBox(color: rightColor)),

@@ -89,7 +89,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       if (!mounted || report == null) return;
       showSnack(
         context,
-        fullRestore ? l.restoreSucceeded(report.pulled.applied) : l.backupSucceeded,
+        fullRestore ? context.fmt.digits(l.restoreSucceeded(report.pulled.applied)) : l.backupSucceeded,
       );
     } on SyncException catch (e) {
       if (mounted) showSnack(context, l.lastBackupFailed(syncErrorText(e, l)), error: true);
@@ -150,17 +150,19 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       final ok = await confirmDialog(
         context,
         title: l.restoreFileTitle,
-        message: l.restoreFileSummary(
-          f.dateTime(preview.createdAt),
-          preview.counts['people'] ?? 0,
-          preview.counts['payments'] ?? 0,
-          preview.counts['business_expenses'] ?? 0,
+        message: f.digits(
+          l.restoreFileSummary(
+            f.dateTime(preview.createdAt),
+            preview.counts['people'] ?? 0,
+            preview.counts['payments'] ?? 0,
+            preview.counts['business_expenses'] ?? 0,
+          ),
         ),
         confirmLabel: l.restore,
       );
       if (!ok || !mounted) return;
       final result = await service.restore(preview);
-      if (mounted) showSnack(context, l.restoreSucceeded(result.applied));
+      if (mounted) showSnack(context, context.fmt.digits(l.restoreSucceeded(result.applied)));
     } on BackupValidationException catch (e) {
       if (!mounted) return;
       final text = switch (e.problem) {
@@ -216,7 +218,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       icon = Icons.cloud_upload_outlined;
       color = AppColors.warning;
       background = AppColors.warningBg;
-      title = l.pendingChanges(pending);
+      title = context.fmt.digits(l.pendingChanges(pending));
       if (meta?.lastSuccessfulBackupAt != null) detail = l.lastBackupAt(f.dateTime(meta!.lastSuccessfulBackupAt!));
     } else {
       icon = Icons.cloud_off_outlined;

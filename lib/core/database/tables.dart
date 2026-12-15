@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../shared/models/enums.dart';
+import '../format/numerals.dart';
 import 'converters.dart';
 
 /// People the business pays: drivers, labourers, clients and employees.
@@ -319,6 +320,17 @@ class AppSettings extends Table {
   BoolColumn get biometricEnabled => boolean().withDefault(const Constant(false))();
   BoolColumn get autoBackupEnabled => boolean().withDefault(const Constant(true))();
   BoolColumn get onboardingDone => boolean().withDefault(const Constant(false))();
+
+  /// Digits for amounts and dates. Existing installs keep international
+  /// digits, which is what they showed before this setting existed.
+  TextColumn get numeralSystem =>
+      textEnum<NumeralSystem>().withDefault(const Constant('international'))();
+
+  /// The calendar dates are shown in first. Bikram Sambat by default.
+  TextColumn get calendarSystem => textEnum<CalendarSystem>().withDefault(const Constant('bs'))();
+
+  /// High-contrast "sun mode" for outdoor use.
+  BoolColumn get sunMode => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

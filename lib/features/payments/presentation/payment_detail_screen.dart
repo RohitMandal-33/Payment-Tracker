@@ -5,10 +5,12 @@ import 'package:go_router/go_router.dart';
 import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/cards.dart';
 import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/dialogs.dart';
+import '../../../shared/widgets/ledger.dart';
 import '../../../core/database/app_database.dart';
 import '../../../shared/models/enums.dart';
 import '../../sales/domain/sales_models.dart' show Qty;
@@ -18,7 +20,7 @@ import 'payment_providers.dart';
 
 /// "2,000 KG × NPR 35" with the product name first when there is one.
 String _goodsText(Payment p, Fmt f, AppLocalizations l) {
-  final line = '${Qty.format(p.goodsQuantityMilli!)} ${unitLabel(p.goodsUnit!, l)} × ${f.money(p.goodsRate!)}';
+  final line = '${f.digits(Qty.format(p.goodsQuantityMilli!))} ${unitLabel(p.goodsUnit!, l)} × ${f.money(p.goodsRate!)}';
   return p.goodsName == null ? line : '${p.goodsName}: $line';
 }
 
@@ -44,7 +46,7 @@ class PaymentDetailScreen extends ConsumerWidget {
       l.paymentDeleted,
       action: SnackBarAction(
         label: l.undo,
-        textColor: Colors.white,
+        textColor: AppColors.surface,
         onPressed: () => repo.restorePayment(paymentId),
       ),
     );
@@ -80,9 +82,15 @@ class PaymentDetailScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  Text(
-                    f.money(p.amount),
-                    style: theme.textTheme.headlineMedium?.copyWith(fontSize: 38, fontWeight: FontWeight.w800, color: AppColors.seed),
+                  // Money paid out: terracotta and "−", as in every list.
+                  AmountText(
+                    p.amount,
+                    key: const ValueKey('payment-amount'),
+                    direction: MoneyDirection.outgoing,
+                    signed: true,
+                    style: AppText.amountHero,
+                    textAlign: TextAlign.center,
+                    maxWidthFraction: 0.8,
                   ),
                   const SizedBox(height: 10),
                   TypePill(p.paymentType),
@@ -131,7 +139,7 @@ class PaymentDetailScreen extends ConsumerWidget {
                   const Divider(),
                   DetailRow(label: l.remarks, value: p.remarks ?? '—'),
                   const Divider(),
-                  DetailRow(label: l.date, value: f.fullDate(p.paymentDate)),
+                  DetailRow(label: l.date, value: f.fullDate(p.paymentDate), secondary: f.secondaryDate(p.paymentDate)),
                   const Divider(),
                   DetailRow(label: l.time, value: f.time(p.paymentDate)),
                   const Divider(),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../app/localization/l10n.dart';
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_theme.dart';
+import '../../app/theme/ledger_tokens.dart';
 import '../../core/database/app_database.dart';
 import '../../core/utils/formatters.dart';
 import '../../features/expenses/domain/expense_models.dart';
@@ -10,11 +12,12 @@ import '../../features/payments/domain/payment_models.dart';
 import '../../features/sales/domain/sales_models.dart' show Qty;
 import '../models/enums.dart';
 import 'common.dart';
+import 'ledger.dart';
 
 IconData expenseIcon(String key) => switch (key) {
-  'fuel' => Icons.local_gas_station,
+  'fuel' => Icons.local_gas_station_rounded,
   'packaging' => Icons.inventory_2_outlined,
-  'food' => Icons.restaurant,
+  'food' => Icons.restaurant_rounded,
   'transport' => Icons.local_shipping_outlined,
   'vehicle' => Icons.build_outlined,
   'materials' => Icons.handyman_outlined,
@@ -25,49 +28,57 @@ IconData expenseIcon(String key) => switch (key) {
 };
 
 const expenseIconKeys = [
-  'fuel', 'packaging', 'food', 'transport', 'vehicle', 'materials', 'shopping', 'bills', 'rent', 'other',
+  'fuel',
+  'packaging',
+  'food',
+  'transport',
+  'vehicle',
+  'materials',
+  'shopping',
+  'bills',
+  'rent',
+  'other',
 ];
 
 IconData personCategoryIcon(PersonCategory c) => switch (c) {
-  PersonCategory.driver => Icons.local_shipping,
-  PersonCategory.labour => Icons.engineering,
+  PersonCategory.driver => Icons.local_shipping_outlined,
+  PersonCategory.labour => Icons.engineering_outlined,
   PersonCategory.client => Icons.handshake_outlined,
   PersonCategory.employee => Icons.badge_outlined,
 };
 
+/// Driver, Labour, Client or Employee: an icon and a word on soft cream.
 class CategoryPill extends StatelessWidget {
   const CategoryPill(this.category, {super.key});
   final PersonCategory category;
 
   @override
-  Widget build(BuildContext context) => Pill(
-    category.label(context.l10n),
-    color: AppColors.category(category),
-    background: AppColors.categoryBg(category),
+  Widget build(BuildContext context) => StatusChip(
+    label: category.label(context.l10n),
+    ink: AppColors.text,
+    wash: AppColors.softCream,
+    icon: personCategoryIcon(category),
   );
 }
 
+/// Advance (gold: money given ahead) or Normal (neutral).
 class TypePill extends StatelessWidget {
   const TypePill(this.type, {super.key});
   final PaymentType type;
 
   @override
-  Widget build(BuildContext context) => Pill(
-    type.label(context.l10n).toUpperCase(),
-    color: AppColors.type(type),
-    background: AppColors.typeBg(type),
-  );
+  Widget build(BuildContext context) {
+    final label = type.label(context.l10n);
+    return type == PaymentType.advance
+        ? StatusChip.pending(label, icon: Icons.schedule_rounded)
+        : StatusChip.neutral(label);
+  }
 }
 
-/// One payment in a list: person, category, amount, type, purpose, time.
+/// One payment to a person: a ruled row with a terracotta marker and a
+/// "−" amount, because it is money going out.
 class PaymentCard extends StatelessWidget {
-  const PaymentCard({
-    super.key,
-    required this.row,
-    required this.onTap,
-    this.showPerson = true,
-    this.showDate = false,
-  });
+  const PaymentCard({super.key, required this.row, required this.onTap, this.showPerson = true, this.showDate = false});
 
   final PaymentWithPerson row;
   final VoidCallback onTap;
@@ -82,79 +93,84 @@ class PaymentCard extends StatelessWidget {
     final theme = Theme.of(context);
     final p = row.payment;
     final when = showDate ? f.dateTime(p.paymentDate) : f.time(p.paymentDate);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (showPerson) ...[
-                InitialAvatar(
-                  name: row.person.name,
-                  color: AppColors.category(row.person.category),
-                  background: AppColors.categoryBg(row.person.category),
-                ),
-                const SizedBox(width: 12),
-              ],
-              Expanded(
-                child: Column(
+    return LedgerRow(
+      marker: MoneyDirection.outgoing.marker,
+      onTap: onTap,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (showPerson) ...[InitialAvatar(name: row.person.name, size: 40), const SizedBox(width: 12)],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Only the name and purpose share the line with the amount;
+                // everything below uses the full width.
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (showPerson)
-                      Text(row.person.name, style: theme.textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    Text(p.purpose, style: theme.textTheme.bodyLarge, maxLines: 2, overflow: TextOverflow.ellipsis),
-                    if (p.hasGoods)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          '${p.paymentType == PaymentType.advance ? '${context.l10n.goodsPromisedShort}: ' : ''}'
-                          '${p.goodsName == null ? '' : '${p.goodsName} '}'
-                          '${Qty.format(p.goodsQuantityMilli!)} ${p.goodsUnit} × ${f.money(p.goodsRate!)}',
-                          style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.seed, fontWeight: FontWeight.w600),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (showPerson)
+                            Text(
+                              row.person.name,
+                              style: theme.textTheme.titleMedium,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          Text(p.purpose, style: theme.textTheme.bodyMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
+                        ],
                       ),
-                    if (p.remarks != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          p.remarks!,
-                          style: theme.textTheme.bodySmall,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        TypePill(p.paymentType),
-                        if (showPerson) CategoryPill(row.person.category),
-                        Text(when, style: theme.textTheme.bodySmall),
-                      ],
                     ),
+                    const SizedBox(width: 8),
+                    AmountText(p.amount, direction: MoneyDirection.outgoing, signed: true, showIcon: true),
                   ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                f.money(p.amount),
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-              ),
-            ],
+                if (p.hasGoods)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      '${p.paymentType == PaymentType.advance ? '${context.l10n.goodsPromisedShort}: ' : ''}'
+                      '${p.goodsName == null ? '' : '${p.goodsName} '}'
+                      '${f.digits(Qty.format(p.goodsQuantityMilli!))} ${p.goodsUnit} × ${f.money(p.goodsRate!)}',
+                      style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                if (p.remarks != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      p.remarks!,
+                      style: theme.textTheme.bodySmall,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    TypePill(p.paymentType),
+                    if (showPerson) CategoryPill(row.person.category),
+                    Text(when, style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
+/// One business expense: money going out, so terracotta and "−".
 class ExpenseCard extends StatelessWidget {
   const ExpenseCard({super.key, required this.row, required this.onTap, this.showDate = false});
 
@@ -167,49 +183,51 @@ class ExpenseCard extends StatelessWidget {
     final f = context.fmt;
     final theme = Theme.of(context);
     final e = row.expense;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 24,
-                backgroundColor: AppColors.expenseBg,
-                child: Icon(expenseIcon(row.category.iconKey), color: AppColors.expense),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
+    return LedgerRow(
+      marker: MoneyDirection.outgoing.marker,
+      onTap: onTap,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: 20,
+            backgroundColor: AppColors.softCream,
+            child: Icon(expenseIcon(row.category.iconKey), color: AppColors.text, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(e.description, style: theme.textTheme.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 2),
-                    Text(
-                      expenseCategoryName(row.category, context.l10n),
-                      style: theme.textTheme.bodyMedium,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            e.description,
+                            style: theme.textTheme.titleMedium,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(expenseCategoryName(row.category, context.l10n), style: theme.textTheme.bodyMedium),
+                        ],
+                      ),
                     ),
-                    if (e.vendorName != null)
-                      Text('${e.vendorName}', style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 4),
-                    Text(
-                      showDate ? f.dateTime(e.expenseDate) : f.time(e.expenseDate),
-                      style: theme.textTheme.bodySmall,
-                    ),
+                    const SizedBox(width: 8),
+                    AmountText(e.amount, direction: MoneyDirection.outgoing, signed: true, showIcon: true),
                   ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                f.money(e.amount),
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.expense),
-              ),
-            ],
+                if (e.vendorName != null)
+                  Text(e.vendorName!, style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 4),
+                Text(showDate ? f.dateTime(e.expenseDate) : f.time(e.expenseDate), style: theme.textTheme.bodySmall),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -228,64 +246,64 @@ class PersonCard extends StatelessWidget {
     final l = context.l10n;
     final theme = Theme.of(context);
     final person = stats.person;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-          child: Row(
-            children: [
-              InitialAvatar(
-                name: person.name,
-                color: AppColors.category(person.category),
-                background: AppColors.categoryBg(person.category),
-                size: 52,
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return LedgerRow(
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+      child: Row(
+        children: [
+          InitialAvatar(name: person.name, size: 48),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(person.name, style: theme.textTheme.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(person.name, style: theme.textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        CategoryPill(person.category),
-                        if (person.isArchived) ...[
-                          const SizedBox(width: 6),
-                          Icon(Icons.inventory_2_outlined, size: 16, color: theme.colorScheme.outline),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      stats.paymentCount == 0
-                          ? l.neverPaid
-                          : '${l.totalPaid}: ${f.money(stats.totalPaid)}',
-                      style: theme.textTheme.bodySmall,
-                    ),
+                    CategoryPill(person.category),
+                    if (person.isArchived) StatusChip.neutral(l.archived, icon: Icons.inventory_2_outlined),
                   ],
                 ),
-              ),
-              if (onQuickPay != null)
-                IconButton.filledTonal(
-                  tooltip: l.addPayment,
-                  iconSize: 26,
-                  onPressed: onQuickPay,
-                  icon: const Icon(Icons.add),
-                )
-              else
-                const Icon(Icons.chevron_right),
-            ],
+                const SizedBox(height: 4),
+                if (stats.paymentCount == 0)
+                  Text(l.neverPaid, style: theme.textTheme.bodySmall)
+                else
+                  Text.rich(
+                    TextSpan(
+                      text: '${l.totalPaid}: ',
+                      children: [
+                        TextSpan(
+                          text: f.signedMoney(stats.totalPaid, incoming: false),
+                          style: AppText.amountRow.copyWith(fontSize: 14, color: AppColors.outInk),
+                        ),
+                      ],
+                    ),
+                    style: theme.textTheme.bodySmall,
+                  ),
+              ],
+            ),
           ),
-        ),
+          if (onQuickPay != null)
+            IconButton.filledTonal(
+              tooltip: l.addPayment,
+              iconSize: 26,
+              style: IconButton.styleFrom(backgroundColor: AppColors.softCream, foregroundColor: AppColors.primaryDark),
+              onPressed: onQuickPay,
+              icon: const Icon(Icons.add_rounded),
+            )
+          else
+            const Icon(Icons.chevron_right_rounded),
+        ],
       ),
     );
   }
 }
 
-/// A big number with a caption, used on the dashboard and ledgers.
+/// A figure with a caption, used on summaries and ledgers.
 class StatTile extends StatelessWidget {
   const StatTile({super.key, required this.label, required this.value, this.color, this.icon});
 
@@ -303,17 +321,15 @@ class StatTile extends StatelessWidget {
         Row(
           children: [
             if (icon != null) ...[Icon(icon, size: 16, color: color ?? AppColors.textMuted), const SizedBox(width: 4)],
-            Flexible(child: Text(label, style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            Flexible(
+              child: Text(label, style: theme.textTheme.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+            ),
           ],
         ),
-        const SizedBox(height: 2),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(
-            value,
-            style: theme.textTheme.titleLarge?.copyWith(color: color, fontWeight: FontWeight.w800),
-          ),
+          child: Text(value, style: AppText.amountTile.copyWith(color: color ?? AppColors.text)),
         ),
       ],
     );
@@ -328,13 +344,9 @@ class SyncBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final synced = status == SyncStatus.synced;
-    return Pill(
-      synced ? l.backedUp : l.notBackedUp,
-      color: synced ? AppColors.success : AppColors.warning,
-      background: synced ? AppColors.successBg : AppColors.warningBg,
-      icon: synced ? Icons.cloud_done_outlined : Icons.cloud_upload_outlined,
-    );
+    return status == SyncStatus.synced
+        ? StatusChip.confirmed(l.backedUp, icon: Icons.cloud_done_outlined)
+        : StatusChip.pending(l.notBackedUp, icon: Icons.cloud_upload_outlined);
   }
 }
 
@@ -369,7 +381,8 @@ class PersonCategoryFilter extends StatelessWidget {
   }
 }
 
-/// Two large buttons: ADVANCE / NORMAL.
+/// Two large buttons: ADVANCE / NORMAL. The chosen one is Forest Green with
+/// a tick, so the choice is clear without colour too.
 class PaymentTypeSelector extends StatelessWidget {
   const PaymentTypeSelector({super.key, required this.value, required this.onChanged});
 
@@ -381,38 +394,41 @@ class PaymentTypeSelector extends StatelessWidget {
     final l = context.l10n;
     Widget button(PaymentType type, String label) {
       final selected = value == type;
-      final color = AppColors.type(type);
       return Expanded(
         child: Semantics(
           button: true,
           selected: selected,
           label: label,
           child: Material(
-            color: selected ? color : Colors.white,
+            color: selected ? LedgerTokens.forestGreen : LedgerTokens.paperWhite,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: BorderSide(color: selected ? color : AppColors.border, width: selected ? 2 : 1.4),
+              borderRadius: BorderRadius.circular(8),
+              side: BorderSide(
+                color: selected ? LedgerTokens.forestGreen : LedgerTokens.fieldBorder,
+                width: selected ? 2 : 1,
+              ),
             ),
             child: InkWell(
               key: ValueKey('type-${type.name}'),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(8),
               onTap: () => onChanged(type),
               child: SizedBox(
-                height: 60,
+                height: 56,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                      selected ? Icons.check_circle : Icons.circle_outlined,
-                      color: selected ? Colors.white : AppColors.textMuted,
+                      selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                      color: selected ? Colors.white : LedgerTokens.fieldBorder,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: selected ? Colors.white : const Color(0xFF14201B),
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: selected ? Colors.white : LedgerTokens.ledgerInk,
+                        ),
                       ),
                     ),
                   ],
@@ -436,10 +452,13 @@ class PaymentTypeSelector extends StatelessWidget {
 
 /// A labelled row for detail screens.
 class DetailRow extends StatelessWidget {
-  const DetailRow({super.key, required this.label, required this.value, this.child});
+  const DetailRow({super.key, required this.label, required this.value, this.secondary, this.child});
 
   final String label;
   final String value;
+
+  /// A quieter second line, such as the same date in the other calendar.
+  final String? secondary;
   final Widget? child;
 
   @override
@@ -451,30 +470,52 @@ class DetailRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(width: 110, child: Text(label, style: theme.textTheme.bodySmall)),
-          Expanded(child: child ?? Text(value, style: theme.textTheme.bodyLarge)),
+          Expanded(
+            child:
+                child ??
+                (secondary == null || secondary!.isEmpty
+                    ? Text(value, style: theme.textTheme.bodyLarge)
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(value, style: theme.textTheme.bodyLarge),
+                          Text(secondary!, style: theme.textTheme.bodySmall),
+                        ],
+                      )),
+          ),
         ],
       ),
     );
   }
 }
 
-/// Groups list rows under a date heading.
+/// The day heading above a group of ledger rows, with the day's total.
 class DateGroupHeader extends StatelessWidget {
-  const DateGroupHeader({super.key, required this.day, required this.total});
+  const DateGroupHeader({super.key, required this.day, required this.total, this.direction = MoneyDirection.outgoing});
 
   final DateTime day;
   final int total;
+  final MoneyDirection direction;
 
   @override
   Widget build(BuildContext context) {
     final f = context.fmt;
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.fieldBorder)),
+      ),
       child: Row(
         children: [
           Expanded(child: Text(f.relativeDay(day), style: theme.textTheme.titleSmall)),
-          Text(f.money(total), style: theme.textTheme.titleSmall),
+          AmountText(
+            total,
+            direction: direction,
+            signed: direction != MoneyDirection.value,
+            style: AppText.amountRow.copyWith(fontSize: 15),
+          ),
         ],
       ),
     );
@@ -482,5 +523,4 @@ class DateGroupHeader extends StatelessWidget {
 }
 
 /// Convenience: the first/last Person row from a [Person].
-String personSubtitle(Person p, AppLocalizations l) =>
-    [p.category.label(l), if (p.phone != null) p.phone!].join(' · ');
+String personSubtitle(Person p, AppLocalizations l) => [p.category.label(l), if (p.phone != null) p.phone!].join(' · ');

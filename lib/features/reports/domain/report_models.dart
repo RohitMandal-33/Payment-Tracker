@@ -1,13 +1,19 @@
+import '../../../core/format/numerals.dart';
 import '../../../core/utils/date_ranges.dart';
 import '../../expenses/domain/expense_models.dart';
 import '../../payments/domain/payment_models.dart';
 
 enum ReportPeriod { day, week, month }
 
-DateRange rangeForPeriod(ReportPeriod period, DateTime anchor) => switch (period) {
+/// Months follow the owner's calendar: a Bikram Sambat month by default.
+DateRange rangeForPeriod(
+  ReportPeriod period,
+  DateTime anchor, [
+  CalendarSystem calendar = CalendarSystem.ad,
+]) => switch (period) {
   ReportPeriod.day => DateRange.day(anchor),
   ReportPeriod.week => DateRange.week(anchor),
-  ReportPeriod.month => DateRange.month(anchor),
+  ReportPeriod.month => DateRange.monthIn(anchor, calendar),
 };
 
 /// Totals for one calendar day.

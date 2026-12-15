@@ -245,7 +245,7 @@ abstract class AppLocalizations {
   /// No description provided for @currencySymbol.
   ///
   /// In en, this message translates to:
-  /// **'NPR'**
+  /// **'Rs.'**
   String get currencySymbol;
 
   /// No description provided for @categoryDriver.
@@ -3100,7 +3100,7 @@ abstract class AppLocalizations {
   /// No description provided for @chequeReceived.
   ///
   /// In en, this message translates to:
-  /// **'Received'**
+  /// **'Pending'**
   String get chequeReceived;
 
   /// No description provided for @chequeDeposited.
@@ -3978,6 +3978,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter the quantity of goods and the rate. They are needed on payments to clients.'**
   String get goodsRequiredForClient;
+
+  /// No description provided for @inWords.
+  ///
+  /// In en, this message translates to:
+  /// **'In words: {words}'**
+  String inWords(String words);
+
+  /// No description provided for @displaySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Display'**
+  String get displaySection;
+
+  /// No description provided for @numeralsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers'**
+  String get numeralsLabel;
+
+  /// No description provided for @numeralsNepali.
+  ///
+  /// In en, this message translates to:
+  /// **'Nepali १२३'**
+  String get numeralsNepali;
+
+  /// No description provided for @numeralsInternational.
+  ///
+  /// In en, this message translates to:
+  /// **'International 123'**
+  String get numeralsInternational;
+
+  /// No description provided for @calendarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates shown first'**
+  String get calendarLabel;
+
+  /// No description provided for @calendarBs.
+  ///
+  /// In en, this message translates to:
+  /// **'Bikram Sambat'**
+  String get calendarBs;
+
+  /// No description provided for @calendarAd.
+  ///
+  /// In en, this message translates to:
+  /// **'AD'**
+  String get calendarAd;
+
+  /// No description provided for @sunMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun mode'**
+  String get sunMode;
+
+  /// No description provided for @sunModeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Whiter page and darker text, easier to read outdoors'**
+  String get sunModeHelp;
+
+  /// No description provided for @settledShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get settledShort;
+
+  /// No description provided for @creditAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance {amount}'**
+  String creditAmount(String amount);
+
+  /// No description provided for @todaysAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s account'**
+  String get todaysAccount;
+
+  /// No description provided for @soFar.
+  ///
+  /// In en, this message translates to:
+  /// **'So far'**
+  String get soFar;
+
+  /// No description provided for @salesValueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales (value)'**
+  String get salesValueLabel;
+
+  /// No description provided for @salesValueNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Value of goods sold, not money received'**
+  String get salesValueNote;
+
+  /// No description provided for @moneyMovementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Money movement (confirmed)'**
+  String get moneyMovementTitle;
+
+  /// No description provided for @moneyCameIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Came in'**
+  String get moneyCameIn;
+
+  /// No description provided for @moneyWentOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Went out'**
+  String get moneyWentOut;
+
+  /// No description provided for @netInMinusOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Net (in − out)'**
+  String get netInMinusOut;
+
+  /// No description provided for @stillToCome.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to come'**
+  String get stillToCome;
+
+  /// No description provided for @customersOweCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Customers owe (1)} other{Customers owe ({count})}}'**
+  String customersOweCount(int count);
+
+  /// No description provided for @pendingChequesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Pending cheques (1)} other{Pending cheques ({count})}}'**
+  String pendingChequesCount(int count);
+
+  /// No description provided for @quickSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Record sale'**
+  String get quickSale;
+
+  /// No description provided for @quickReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Money received'**
+  String get quickReceive;
+
+  /// No description provided for @quickExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Record expense'**
+  String get quickExpense;
+
+  /// No description provided for @quickPersonPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay a person'**
+  String get quickPersonPayment;
+
+  /// No description provided for @displayPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like: {sample}'**
+  String displayPreview(String sample);
 }
 
 class _AppLocalizationsDelegate

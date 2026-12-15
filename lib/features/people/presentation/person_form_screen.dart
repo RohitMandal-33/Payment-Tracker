@@ -209,14 +209,14 @@ class _CategoryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = AppColors.category(category);
     return Material(
-      color: selected ? AppColors.categoryBg(category) : Colors.white,
+      color: selected ? AppColors.categoryBg(category) : AppColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: selected ? color : AppColors.border, width: selected ? 2 : 1.4),
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: selected ? color : AppColors.fieldBorder, width: selected ? 2 : 1),
       ),
       child: InkWell(
         key: ValueKey('category-${category.name}'),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(8),
         onTap: onTap,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -225,7 +225,7 @@ class _CategoryButton extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               category.label(context.l10n),
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: selected ? color : const Color(0xFF14201B)),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: selected ? color : AppColors.text),
             ),
           ],
         ),

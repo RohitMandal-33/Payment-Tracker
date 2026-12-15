@@ -7,6 +7,7 @@ import '../../../app/app_lock.dart';
 import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/utils/formatters.dart';
 import 'pin_pad.dart';
 
 /// Shown over the whole app when a PIN is set and the app is locked.
@@ -100,7 +101,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                   key: ValueKey(_padKey),
                   title: l.enterPin,
                   enabled: !locked,
-                  errorText: locked ? l.tooManyAttempts(_lockedFor) : (_wrong ? l.wrongPin : null),
+                  errorText: locked ? context.fmt.digits(l.tooManyAttempts(_lockedFor)) : (_wrong ? l.wrongPin : null),
                   onComplete: _submit,
                   extra: _biometricEnabled
                       ? IconButton(

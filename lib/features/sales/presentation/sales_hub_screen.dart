@@ -86,6 +86,8 @@ class _SalesTabState extends ConsumerState<_SalesTab> {
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         key: const ValueKey('add-sale'),
+        // Tab screens stay mounted together; each button needs its own tag.
+        heroTag: 'fab-add-sale',
         onPressed: () => context.push<void>('/sale/new'),
         icon: const Icon(Icons.add),
         label: Text(l.recordSale),
@@ -94,7 +96,7 @@ class _SalesTabState extends ConsumerState<_SalesTab> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ErrorView(e, onRetry: () => ref.invalidate(ledgerProvider)),
         data: (snapshot) {
-          final range = _date.resolve(DateTime.now());
+          final range = _date.resolve(DateTime.now(), context.fmt.calendar);
           final sales = snapshot.saleDetails(range: range, search: _search.text);
           final total = sales.fold<int>(0, (s, d) => s + d.sale.totalAmount);
           return ListView(
@@ -113,7 +115,7 @@ class _SalesTabState extends ConsumerState<_SalesTab> {
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
                 child: Row(
                   children: [
-                    Expanded(child: Text(l.salesCount(sales.length), style: theme.textTheme.titleSmall)),
+                    Expanded(child: Text(f.digits(l.salesCount(sales.length)), style: theme.textTheme.titleSmall)),
                     Text(f.money(total), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                   ],
                 ),
@@ -130,7 +132,7 @@ class _SalesTabState extends ConsumerState<_SalesTab> {
               else
                 for (final s in sales)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: SaleCard(sale: s, onTap: () => context.push<void>('/sale/${s.sale.id}')),
                   ),
             ],
@@ -170,6 +172,8 @@ class _CustomersTabState extends ConsumerState<_CustomersTab> {
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         key: const ValueKey('add-customer'),
+        // Tab screens stay mounted together; each button needs its own tag.
+        heroTag: 'fab-add-customer',
         onPressed: () => context.push<String>('/customer/new'),
         icon: const Icon(Icons.person_add_alt_1),
         label: Text(l.addCustomer),
@@ -226,7 +230,7 @@ class _CustomersTabState extends ConsumerState<_CustomersTab> {
               else
                 for (final s in list)
                   Padding(
-                    padding: const EdgeInsets.only(top: 10),
+                    padding: EdgeInsets.zero,
                     child: CustomerCard(summary: s, onTap: () => context.push<void>('/customer/${s.customer.id}')),
                   ),
             ],
@@ -265,7 +269,7 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
     status: _status,
     customerId: _customerId,
     bank: _bank,
-    range: _date.resolve(DateTime.now()),
+    range: _date.resolve(DateTime.now(), context.fmt.calendar),
     search: _search.text,
   );
 
@@ -278,6 +282,8 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         key: const ValueKey('add-cheque'),
+        // Tab screens stay mounted together; each button needs its own tag.
+        heroTag: 'fab-add-cheque',
         onPressed: () => context.push<void>('/incoming/new'),
         icon: const Icon(Icons.add),
         label: Text(l.recordIncomingPayment),
@@ -397,7 +403,7 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
                 padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
                 child: Row(
                   children: [
-                    Expanded(child: Text(l.chequesCount(list.length), style: theme.textTheme.titleSmall)),
+                    Expanded(child: Text(context.fmt.digits(l.chequesCount(list.length)), style: theme.textTheme.titleSmall)),
                     ExportMenuButton(
                       buildDocument: () async {
                         final fresh = await ref.read(salesRepositoryProvider).loadLedger();
@@ -419,7 +425,7 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
               else
                 for (final d in list)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: ChequeCard(details: d, onTap: () => context.push<void>('/incoming/${d.record.payment.id}')),
                   ),
             ],
@@ -444,7 +450,7 @@ class _ChequeSummary extends StatelessWidget {
       child: Container(
         key: key,
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.border)),
         child: StatTile(label: label, value: f.money(amount), color: color),
       ),
     );
@@ -454,15 +460,15 @@ class _ChequeSummary extends StatelessWidget {
           children: [
             tile(l.chequesReceivedTotal, totals.received, AppColors.textMuted, key: const ValueKey('cheque-received')),
             const SizedBox(width: 10),
-            tile(l.chequesPendingTotal, totals.pending, AppColors.warning, key: const ValueKey('cheque-pending')),
+            tile(l.chequesPendingTotal, totals.pending, AppColors.valueInk, key: const ValueKey('cheque-pending')),
           ],
         ),
         const SizedBox(height: 10),
         Row(
           children: [
-            tile(l.chequesDepositedTotal, totals.deposited, AppColors.normal, key: const ValueKey('cheque-deposited')),
+            tile(l.chequesDepositedTotal, totals.deposited, AppColors.valueInk, key: const ValueKey('cheque-deposited')),
             const SizedBox(width: 10),
-            tile(l.chequesClearedTotal, totals.cleared, AppColors.success, key: const ValueKey('cheque-cleared')),
+            tile(l.chequesClearedTotal, totals.cleared, AppColors.inInk, key: const ValueKey('cheque-cleared')),
           ],
         ),
         const SizedBox(height: 10),

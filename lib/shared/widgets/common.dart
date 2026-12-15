@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/localization/l10n.dart';
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/ledger_tokens.dart';
 
 /// Friendly placeholder for empty lists.
 class EmptyState extends StatelessWidget {
@@ -27,7 +28,7 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 64, color: AppColors.seed.withValues(alpha: 0.35)),
+            Icon(icon, size: 64, color: LedgerTokens.mutedInk),
             const SizedBox(height: 16),
             Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
             if (message != null) ...[
@@ -48,12 +49,15 @@ class SectionHeader extends StatelessWidget {
   final String title;
   final Widget? trailing;
 
+  /// Section titles use Noto Serif Devanagari, as in the ledger's headings.
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
     child: Row(
       children: [
-        Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
+        Expanded(
+          child: Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 18.5, height: 28 / 18.5)),
+        ),
         ?trailing,
       ],
     ),
@@ -76,7 +80,8 @@ class ErrorView extends StatelessWidget {
   );
 }
 
-/// Small coloured label such as "ADVANCE" or "Driver".
+/// Small labelled chip such as "ADVANCE" or "Driver". [color] is the text
+/// ink; [background] the wash. Long text wraps inside the chip.
 class Pill extends StatelessWidget {
   const Pill(this.text, {super.key, required this.color, required this.background, this.icon});
 
@@ -87,15 +92,17 @@ class Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(20)),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(4)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (icon != null) ...[Icon(icon, size: 14, color: color), const SizedBox(width: 4)],
-        Text(
-          text,
-          style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w700),
+        if (icon != null) ...[Icon(icon, size: 15, color: color), const SizedBox(width: 4)],
+        Flexible(
+          child: Text(
+            text,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w600, height: 1.35),
+          ),
         ),
       ],
     ),
@@ -123,9 +130,9 @@ class InfoBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: background,
-    borderRadius: BorderRadius.circular(14),
+    borderRadius: BorderRadius.circular(8),
     child: InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(8),
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -147,9 +154,16 @@ class InfoBanner extends StatelessWidget {
   );
 }
 
-/// Round avatar showing the first letter of a name.
+/// Round avatar with a name's initial: cream on Forest Green. Devanagari
+/// names show their first letter with its vowel sign ("रा" for राम).
 class InitialAvatar extends StatelessWidget {
-  const InitialAvatar({super.key, required this.name, required this.color, required this.background, this.size = 48});
+  const InitialAvatar({
+    super.key,
+    required this.name,
+    this.color = LedgerTokens.ledgerCream,
+    this.background = LedgerTokens.forestGreen,
+    this.size = 48,
+  });
 
   final String name;
   final Color color;
@@ -158,13 +172,21 @@ class InitialAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initial = name.trim().isEmpty ? '?' : String.fromCharCode(name.trim().runes.first);
-    return CircleAvatar(
-      radius: size / 2,
-      backgroundColor: background,
-      child: Text(
-        initial.toUpperCase(),
-        style: TextStyle(color: color, fontSize: size * 0.42, fontWeight: FontWeight.w700),
+    final trimmed = name.trim();
+    final initial = trimmed.isEmpty ? '?' : trimmed.characters.first;
+    return ExcludeSemantics(
+      child: CircleAvatar(
+        radius: size / 2,
+        backgroundColor: background,
+        child: Text(
+          initial.toUpperCase(),
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: color,
+            fontSize: size * 0.4,
+            height: 1.2,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
     );
   }

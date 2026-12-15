@@ -35,7 +35,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
 
   PaymentFilter _filter() => PaymentFilter(
     personId: widget.personId,
-    range: _date.resolve(DateTime.now()),
+    range: _date.resolve(DateTime.now(), context.fmt.calendar),
     type: _type,
   );
 
@@ -71,7 +71,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
       context: context,
       builder: (_) => _DeletePersonDialog(
         person: person,
-        message: l.deletePersonHasPayments(person.name, totals.count, f.money(totals.total)),
+        message: f.digits(l.deletePersonHasPayments(person.name, totals.count, f.money(totals.total))),
       ),
     );
     if (!mounted) return;
@@ -116,8 +116,9 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
         actions: [
           ExportMenuButton(
             buildDocument: () async {
+              final range = _date.resolve(DateTime.now(), context.fmt.calendar);
               final rows = await ref.read(paymentsRepositoryProvider).getPayments(_filter());
-              return ExportBuilders(l).personLedger(person, rows, _date.resolve(DateTime.now()));
+              return ExportBuilders(l).personLedger(person, rows, range);
             },
           ),
           PopupMenuButton<String>(
@@ -215,7 +216,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                 }
                 children.add(
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: PaymentCard(
                       row: r,
                       showPerson: false,
@@ -263,12 +264,7 @@ class _Overview extends StatelessWidget {
           children: [
             Row(
               children: [
-                InitialAvatar(
-                  name: person.name,
-                  color: AppColors.category(person.category),
-                  background: AppColors.categoryBg(person.category),
-                  size: 60,
-                ),
+                InitialAvatar(name: person.name, size: 60),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(

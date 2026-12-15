@@ -5,6 +5,7 @@ import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/database/app_database.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/cards.dart';
 import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/dialogs.dart';
@@ -83,8 +84,8 @@ class ExpenseCategoriesScreen extends ConsumerWidget {
                   child: ListTile(
                     key: ValueKey('cat-${c.category.id}'),
                     leading: CircleAvatar(
-                      backgroundColor: AppColors.expenseBg,
-                      child: Icon(expenseIcon(c.category.iconKey), color: AppColors.expense),
+                      backgroundColor: AppColors.softCream,
+                      child: Icon(expenseIcon(c.category.iconKey), color: AppColors.text),
                     ),
                     title: Text(
                       expenseCategoryName(c.category, l),
@@ -94,7 +95,7 @@ class ExpenseCategoriesScreen extends ConsumerWidget {
                     ),
                     subtitle: Text(
                       [
-                        l.expensesCount(c.expenseCount),
+                        context.fmt.digits(l.expensesCount(c.expenseCount)),
                         if (c.category.systemKey != null) l.builtIn,
                         if (c.category.isArchived) l.hidden,
                       ].join(' · '),

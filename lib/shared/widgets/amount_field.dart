@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/localization/l10n.dart';
+import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_theme.dart';
 import '../../core/utils/amount_input_formatter.dart';
 import '../../core/utils/money.dart';
+import 'ledger.dart';
 
-/// Large numeric amount entry in NPR. Use [AmountField.parse] to read it.
+/// Large numeric amount entry in rupees, with the amount in words beneath
+/// so a missing or extra zero is easy to catch. Use [AmountField.parse].
 class AmountField extends StatelessWidget {
   const AmountField({
     super.key,
@@ -25,14 +29,14 @@ class AmountField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return TextFormField(
+    final field = TextFormField(
       controller: controller,
       autofocus: autofocus,
       onChanged: onChanged,
       textInputAction: textInputAction,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: const [AmountInputFormatter()],
-      style: Theme.of(context).textTheme.headlineMedium,
+      style: AppText.amountHero.copyWith(color: AppColors.text),
       decoration: InputDecoration(
         labelText: l.amount,
         prefixIcon: Padding(
@@ -41,12 +45,23 @@ class AmountField extends StatelessWidget {
             widthFactor: 1,
             child: Text(
               l.currencySymbol,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+              style: AppText.amountTile.copyWith(color: AppColors.text),
             ),
           ),
         ),
       ),
       validator: (value) => Money.parse(value ?? '') == null ? l.invalidAmountError : null,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        field,
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: controller,
+          builder: (context, value, _) => AmountInWords(Money.parse(value.text)),
+        ),
+      ],
     );
   }
 }

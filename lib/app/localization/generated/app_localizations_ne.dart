@@ -81,7 +81,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get next => 'अर्को';
 
   @override
-  String get currencySymbol => 'रू';
+  String get currencySymbol => 'रु.';
 
   @override
   String get categoryDriver => 'चालक';
@@ -1547,7 +1547,7 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String get fullyPaid => 'पूरा तिरिएको';
+  String get fullyPaid => 'भुक्तानी भयो';
 
   @override
   String owedAmount(String amount) {
@@ -1573,7 +1573,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get pendingCheques => 'पर्खाइमा रहेका चेक';
 
   @override
-  String get stillOwed => 'तिर्न बाँकी';
+  String get stillOwed => 'लिन बाँकी';
 
   @override
   String get pendingNotMoneyNote =>
@@ -1718,10 +1718,10 @@ class AppLocalizationsNe extends AppLocalizations {
       'यो चेक बाउन्स भयो वा रद्द भयो, त्यसैले पैसाको रूपमा गनिँदैन।';
 
   @override
-  String get chequeReceived => 'प्राप्त';
+  String get chequeReceived => 'पर्खाइमा';
 
   @override
-  String get chequeDeposited => 'बैंकमा बुझाइयो';
+  String get chequeDeposited => 'बैंकमा जम्मा';
 
   @override
   String get chequeCleared => 'क्लियर भयो';
@@ -2243,4 +2243,108 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get goodsRequiredForClient =>
       'यो भुक्तानीमा सामानको परिमाण र दर चाहिन्छ।';
+
+  @override
+  String inWords(String words) {
+    return 'अक्षरमा: $words';
+  }
+
+  @override
+  String get displaySection => 'देखाउने तरिका';
+
+  @override
+  String get numeralsLabel => 'अङ्क';
+
+  @override
+  String get numeralsNepali => 'नेपाली १२३';
+
+  @override
+  String get numeralsInternational => 'अन्तर्राष्ट्रिय 123';
+
+  @override
+  String get calendarLabel => 'पहिले देखाउने मिति';
+
+  @override
+  String get calendarBs => 'विक्रम संवत्';
+
+  @override
+  String get calendarAd => 'ईस्वी संवत्';
+
+  @override
+  String get sunMode => 'घाम मोड';
+
+  @override
+  String get sunModeHelp => 'सेतो पाना र गाढा अक्षर, बाहिर घाममा पढ्न सजिलो';
+
+  @override
+  String get settledShort => 'हिसाब मिल्यो';
+
+  @override
+  String creditAmount(String amount) {
+    return 'अग्रिम $amount';
+  }
+
+  @override
+  String get todaysAccount => 'आजको हिसाब';
+
+  @override
+  String get soFar => 'हालसम्म';
+
+  @override
+  String get salesValueLabel => 'बिक्री (मूल्य)';
+
+  @override
+  String get salesValueNote => 'बेचेको सामानको मूल्य, प्राप्त पैसा होइन';
+
+  @override
+  String get moneyMovementTitle => 'पैसाको हिसाब (पक्का)';
+
+  @override
+  String get moneyCameIn => 'आयो';
+
+  @override
+  String get moneyWentOut => 'गयो';
+
+  @override
+  String get netInMinusOut => 'नेट (आयो − गयो)';
+
+  @override
+  String get stillToCome => 'आउन बाँकी';
+
+  @override
+  String customersOweCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ग्राहकमा बाँकी ($count जना)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingChequesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'पर्खाइमा रहेका चेक ($count वटा)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quickSale => 'बिक्री लेख्नुहोस्';
+
+  @override
+  String get quickReceive => 'पैसा प्राप्त';
+
+  @override
+  String get quickExpense => 'खर्च लेख्नुहोस्';
+
+  @override
+  String get quickPersonPayment => 'व्यक्तिलाई भुक्तानी';
+
+  @override
+  String displayPreview(String sample) {
+    return 'यस्तो देखिन्छ: $sample';
+  }
 }

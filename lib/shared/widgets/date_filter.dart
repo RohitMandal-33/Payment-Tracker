@@ -12,7 +12,9 @@ class DateSelection {
   final DatePreset preset;
   final DateRange? custom;
 
-  DateRange? resolve(DateTime now) => rangeForPreset(preset, now, custom: custom);
+  /// "This month" is a Bikram Sambat month when [calendar] is BS.
+  DateRange? resolve(DateTime now, [CalendarSystem calendar = CalendarSystem.ad]) =>
+      rangeForPreset(preset, now, custom: custom, calendar: calendar);
 
   @override
   bool operator ==(Object other) =>

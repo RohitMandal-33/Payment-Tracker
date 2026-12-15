@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/format/numerals.dart';
 
 class SettingsRepository {
   SettingsRepository(this._db);
@@ -27,6 +28,14 @@ class SettingsRepository {
       reminderMinutes: minutes == null ? const Value.absent() : Value(minutes),
     ),
   );
+
+  Future<void> setNumerals(NumeralSystem value) =>
+      update(AppSettingsCompanion(numeralSystem: Value(value)));
+
+  Future<void> setCalendar(CalendarSystem value) =>
+      update(AppSettingsCompanion(calendarSystem: Value(value)));
+
+  Future<void> setSunMode(bool value) => update(AppSettingsCompanion(sunMode: Value(value)));
 
   Future<void> completeOnboarding() =>
       update(const AppSettingsCompanion(onboardingDone: Value(true)));

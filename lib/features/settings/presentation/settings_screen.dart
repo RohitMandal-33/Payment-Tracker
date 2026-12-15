@@ -128,6 +128,60 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
               ),
             ),
           ),
+          SectionHeader(l.displaySection),
+          card([
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(l.numeralsLabel, style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 8),
+                  SegmentedButton<NumeralSystem>(
+                    key: const ValueKey('numerals-setting'),
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment(value: NumeralSystem.nepali, label: Text(l.numeralsNepali, textAlign: TextAlign.center)),
+                      ButtonSegment(
+                        value: NumeralSystem.international,
+                        label: Text(l.numeralsInternational, textAlign: TextAlign.center),
+                      ),
+                    ],
+                    selected: {settings.numeralSystem},
+                    onSelectionChanged: (s) => ref.read(settingsRepositoryProvider).setNumerals(s.first),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(l.calendarLabel, style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 8),
+                  SegmentedButton<CalendarSystem>(
+                    key: const ValueKey('calendar-setting'),
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment(value: CalendarSystem.bs, label: Text(l.calendarBs, textAlign: TextAlign.center)),
+                      ButtonSegment(value: CalendarSystem.ad, label: Text(l.calendarAd, textAlign: TextAlign.center)),
+                    ],
+                    selected: {settings.calendarSystem},
+                    onSelectionChanged: (s) => ref.read(settingsRepositoryProvider).setCalendar(s.first),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    l.displayPreview('${f.money(12500000)}  ·  ${f.fullDate(DateTime.now())}'),
+                    key: const ValueKey('display-preview'),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+            const Divider(),
+            SwitchListTile(
+              key: const ValueKey('sun-mode-switch'),
+              secondary: const Icon(Icons.wb_sunny_outlined),
+              title: Text(l.sunMode),
+              subtitle: Text(l.sunModeHelp),
+              value: settings.sunMode,
+              onChanged: (on) => ref.read(settingsRepositoryProvider).setSunMode(on),
+            ),
+          ]),
           SectionHeader(l.reminderSection),
           card([
             SwitchListTile(
@@ -220,7 +274,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
               key: const ValueKey('open-backup'),
               leading: Icon(pending > 0 ? Icons.cloud_upload_outlined : Icons.cloud_done_outlined),
               title: Text(l.backupTitle),
-              subtitle: pending > 0 ? Text(l.pendingChanges(pending)) : null,
+              subtitle: pending > 0 ? Text(f.digits(l.pendingChanges(pending))) : null,
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push<void>('/settings/backup'),
             ),
@@ -260,7 +314,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
                   const SizedBox(height: 6),
                   Text(l.aboutText, style: Theme.of(context).textTheme.bodyMedium),
                   const SizedBox(height: 6),
-                  Text(l.version('1.1.3'), style: Theme.of(context).textTheme.bodySmall),
+                  Text(l.version('1.2.0'), style: Theme.of(context).textTheme.bodySmall),
                   Text(f.dateTime(DateTime.now()), style: Theme.of(context).textTheme.bodySmall),
                 ],
               ),

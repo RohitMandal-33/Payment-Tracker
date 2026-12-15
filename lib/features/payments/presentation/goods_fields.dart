@@ -131,14 +131,14 @@ class GoodsFields extends ConsumerWidget {
         Text(advance ? l.goodsPromisedHelp : l.goodsBoughtHelp, style: theme.textTheme.bodyMedium),
         const SizedBox(height: 10),
         Material(
-          color: Colors.white,
+          color: AppColors.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: AppColors.border, width: 1.4),
+            borderRadius: BorderRadius.circular(8),
+            side: const BorderSide(color: AppColors.fieldBorder),
           ),
           child: InkWell(
             key: const ValueKey('goods-product'),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(8),
             onTap: () => _pickProduct(context, ref),
             child: Padding(
               padding: const EdgeInsets.all(14),
@@ -211,14 +211,14 @@ class GoodsFields extends ConsumerWidget {
           const SizedBox(height: 10),
           Card(
             key: const ValueKey('goods-summary'),
-            color: AppColors.normalBg,
+            color: AppColors.softCream,
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${Qty.format(draft.quantityMilli!)} ${unitLabel(draft.unit, l)} × ${f.money(draft.ratePaisa!)}',
+                    '${f.digits(Qty.format(draft.quantityMilli!))} ${unitLabel(draft.unit, l)} × ${f.money(draft.ratePaisa!)}',
                     style: theme.textTheme.bodyLarge,
                   ),
                   const SizedBox(height: 4),

@@ -140,9 +140,9 @@ class SaleLineCard extends ConsumerWidget {
               children: [
                 Expanded(
                   child: Material(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                       side: BorderSide(
                         color: productMissing ? AppColors.danger : AppColors.border,
                         width: productMissing ? 2 : 1.4,
@@ -150,7 +150,7 @@ class SaleLineCard extends ConsumerWidget {
                     ),
                     child: InkWell(
                       key: ValueKey('pick-product-$index'),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                       onTap: onPickProduct,
                       child: Padding(
                         padding: const EdgeInsets.all(14),

@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/cards.dart';
 import '../../../shared/widgets/common.dart';
+import '../../../shared/widgets/ledger.dart';
 import '../../../shared/widgets/dialogs.dart';
 import 'expense_providers.dart';
 
@@ -66,13 +68,18 @@ class ExpenseDetailScreen extends ConsumerWidget {
                 children: [
                   CircleAvatar(
                     radius: 28,
-                    backgroundColor: AppColors.expenseBg,
-                    child: Icon(expenseIcon(row.category.iconKey), color: AppColors.expense, size: 30),
+                    backgroundColor: AppColors.softCream,
+                    child: Icon(expenseIcon(row.category.iconKey), color: AppColors.text, size: 30),
                   ),
                   const SizedBox(height: 12),
-                  Text(
-                    f.money(e.amount),
-                    style: theme.textTheme.headlineMedium?.copyWith(fontSize: 38, fontWeight: FontWeight.w800, color: AppColors.expense),
+                  AmountText(
+                    e.amount,
+                    direction: MoneyDirection.outgoing,
+                    signed: true,
+                    showIcon: true,
+                    style: AppText.amountHero,
+                    textAlign: TextAlign.center,
+                    maxWidthFraction: 0.85,
                   ),
                   const SizedBox(height: 6),
                   Text(expenseCategoryName(row.category, l), style: theme.textTheme.titleMedium),
@@ -92,7 +99,7 @@ class ExpenseDetailScreen extends ConsumerWidget {
                   const Divider(),
                   DetailRow(label: l.remarks, value: e.remarks ?? '—'),
                   const Divider(),
-                  DetailRow(label: l.date, value: f.fullDate(e.expenseDate)),
+                  DetailRow(label: l.date, value: f.fullDate(e.expenseDate), secondary: f.secondaryDate(e.expenseDate)),
                   const Divider(),
                   DetailRow(label: l.time, value: f.time(e.expenseDate)),
                   const Divider(),
@@ -109,7 +116,6 @@ class ExpenseDetailScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 20),
           FilledButton.icon(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.expense),
             onPressed: () => context.push<void>('/expense/$expenseId/edit'),
             icon: const Icon(Icons.edit_outlined),
             label: Text(l.edit),

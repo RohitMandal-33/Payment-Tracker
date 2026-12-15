@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/dialogs.dart';
@@ -90,9 +91,9 @@ class SaleDetailScreen extends ConsumerWidget {
         children: [
           Card(
             child: ListTile(
-              leading: InitialAvatar(name: d.customer.name, color: AppColors.normal, background: AppColors.normalBg),
+              leading: InitialAvatar(name: d.customer.name),
               title: Text(d.customer.name, style: theme.textTheme.titleMedium),
-              subtitle: Text(f.fullDate(d.sale.saleDate)),
+              subtitle: Text(f.fullDateBoth(d.sale.saleDate)),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push<void>('/customer/${d.customer.id}'),
             ),
@@ -129,7 +130,7 @@ class SaleDetailScreen extends ConsumerWidget {
                       Text(
                         f.money(d.sale.totalAmount),
                         key: const ValueKey('sale-total'),
-                        style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                        style: AppText.amountTile.copyWith(color: AppColors.text, fontWeight: FontWeight.w700),
                       ),
                     ],
                   ),
@@ -149,7 +150,7 @@ class SaleDetailScreen extends ConsumerWidget {
           else
             for (final p in payments)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: EdgeInsets.zero,
                 child: IncomingPaymentTile(
                   record: p,
                   onTap: () => context.push<void>('/incoming/${p.payment.id}'),
