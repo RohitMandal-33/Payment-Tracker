@@ -491,6 +491,93 @@ void main() {
     });
   });
 
+  group('goods sold with a payment', () {
+    const saleId = '22222222-2222-4222-8222-222222222222';
+    SaleInput paddy(String quantity, int rupeesPerKg) => SaleInput(
+      customerId: abc,
+      date: day,
+      lines: [
+        SaleLineInput(
+          productId: DefaultProducts.paddyId,
+          quantityMilli: Qty.parse(quantity)!,
+          unit: 'KG',
+          ratePerUnit: rs(rupeesPerKg),
+        ),
+      ],
+    );
+    IncomingPaymentInput cheque(int rupees, {String bank = 'Nepal Bank', int? allocate, bool credit = false}) =>
+        IncomingPaymentInput(
+          customerId: abc,
+          method: IncomingMethod.cheque,
+          amount: rs(rupees),
+          date: day,
+          allocations: [AllocationInput(saleId: saleId, amount: rs(allocate ?? rupees))],
+          keepRemainderAsCredit: credit,
+          cheque: ChequeInput(bank: bank, chequeDate: DateTime(2026, 12, 20)),
+        );
+
+    test('are saved as a sale with its quantity, settled by the payment', () async {
+      await r.sales.addSaleWithPayment(paddy('2,500', 40), cheque(100000), saleId: saleId);
+      final ledger = await r.sales.loadLedger();
+      final sale = ledger.sale(saleId)!;
+      expect(sale.sale.customerId, abc);
+      expect(sale.sale.totalAmount, rs(100000));
+      expect(sale.items.single.productNameSnapshot, 'Paddy');
+      expect(sale.items.single.quantityMilli, 2500000);
+      expect(sale.items.single.unit, 'KG');
+      expect(sale.items.single.ratePerUnit, rs(40));
+      // A received cheque is linked to the sale but is not money yet.
+      expect(sale.money.pending, rs(100000));
+      expect(sale.money.confirmed, 0);
+      final payment = ledger.payments.single;
+      expect(payment.payment.customerId, abc);
+      expect(payment.allocated, rs(100000));
+      expect(payment.allocations.map((a) => (a.saleId, a.allocatedAmount)), [(saleId, rs(100000))]);
+    });
+
+    test('a part payment leaves the rest of the goods to receive', () async {
+      await r.sales.addSaleWithPayment(paddy('2,500', 40), cheque(60000), saleId: saleId);
+      final ledger = await r.sales.loadLedger();
+      final id = ledger.payments.single.payment.id;
+      await r.sales.confirmCheque(ledger.chequeOf(id)!.cheque.id, clearanceDate: day, confirmedAmount: rs(60000));
+      final money = (await r.sales.loadLedger()).sale(saleId)!.money;
+      expect(money.confirmed, rs(60000));
+      expect(money.outstanding, rs(40000));
+    });
+
+    test('if the payment is refused, the goods are not saved either', () async {
+      // A cheque needs a bank.
+      await expectLater(
+        r.sales.addSaleWithPayment(paddy('100', 40), cheque(4000, bank: ' '), saleId: saleId),
+        throwsCode(AppErrorCode.chequeDetailsRequired),
+      );
+      // Paying more to the goods than they are worth.
+      await expectLater(
+        r.sales.addSaleWithPayment(paddy('100', 40), cheque(5000), saleId: saleId),
+        throwsCode(AppErrorCode.overAllocation),
+      );
+      final ledger = await r.sales.loadLedger();
+      expect(ledger.sales, isEmpty);
+      expect(ledger.payments, isEmpty);
+
+      // The same goods and payment, put right, save normally.
+      await r.sales.addSaleWithPayment(paddy('100', 40), cheque(5000, allocate: 4000, credit: true), saleId: saleId);
+      final saved = await r.sales.loadLedger();
+      expect(saved.sales, hasLength(1));
+      expect(saved.payments.single.allocated, rs(4000));
+    });
+
+    test('the sale and the payment must be for the same customer', () async {
+      final other = await r.customers.addCustomer(const CustomerInput(name: 'XYZ'));
+      final sale = SaleInput(customerId: other, date: day, lines: paddy('1', 40).lines);
+      await expectLater(
+        r.sales.addSaleWithPayment(sale, cheque(40), saleId: saleId),
+        throwsCode(AppErrorCode.customerNotFound),
+      );
+      expect((await r.sales.loadLedger()).sales, isEmpty);
+    });
+  });
+
   group('customers and products', () {
     test('a customer with records can only be archived', () async {
       await specSale();

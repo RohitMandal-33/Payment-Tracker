@@ -19,10 +19,14 @@ import '../../../shared/widgets/dialogs.dart';
 import '../data/cheque_photo.dart';
 import '../domain/sales_models.dart';
 import 'bank_field.dart';
+import 'sale_lines.dart';
 import 'sales_widgets.dart';
+import 'unit_picker.dart';
 
 /// Record money received from a customer — cash, bank transfer or a cheque —
-/// and say which sale(s) it settles.
+/// and say which sale(s) it settles. The goods sold can be entered here too:
+/// they are saved as a sale (so the quantities are kept) that this payment
+/// settles first. When the customer has no unpaid sales, they are required.
 class IncomingFormScreen extends ConsumerStatefulWidget {
   const IncomingFormScreen({super.key, this.initialCustomerId, this.initialSaleId});
 
@@ -53,10 +57,22 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
   bool _customerMissing = false;
   bool _showAllocError = false;
 
+  /// Goods sold with this payment, saved as a new sale.
+  final _goodsLines = <SaleLineDraft>[];
+  final String _saleDraftId = const IdGenerator().newId();
+  List<String> _units = defaultUnits;
+  bool _showGoodsErrors = false;
+
+  /// Once the owner types the amount, the goods total never overwrites it.
+  bool _amountEdited = false;
+
   @override
   void initState() {
     super.initState();
     _customerId = widget.initialCustomerId;
+    ref.read(productsRepositoryProvider).knownUnits().then((u) {
+      if (mounted) setState(() => _units = u);
+    });
     if (_customerId == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _chooseCustomer());
     }
@@ -70,6 +86,9 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
     for (final c in _allocControllers.values) {
       c.dispose();
     }
+    for (final line in _goodsLines) {
+      line.dispose();
+    }
     super.dispose();
   }
 
@@ -82,6 +101,12 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
         _customerMissing = false;
         _clearAllocations();
         _autoAllocate = true;
+        // Untouched goods lines follow the new customer's needs.
+        _goodsLines.removeWhere((line) {
+          if (!line.isBlank) return false;
+          line.dispose();
+          return true;
+        });
       });
       _autoFill();
     }
@@ -117,12 +142,60 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
     return sum;
   }
 
-  /// Fills the amounts oldest sale first, starting with the chosen sale.
+  /// Lines with anything typed or chosen in them.
+  List<SaleLineDraft> get _enteredGoods => [
+    for (final line in _goodsLines)
+      if (!line.isBlank) line,
+  ];
+
+  /// Value of the goods typed so far; unfinished lines count as nothing.
+  int _goodsTotal() => _goodsLines.fold(0, (s, line) => s + (line.total ?? 0));
+
+  /// The part of [amount] that pays for the goods sold with it: all of it,
+  /// up to their value.
+  int _goodsShare(int amount) {
+    final total = _goodsTotal();
+    if (total <= 0 || amount <= 0) return 0;
+    return amount < total ? amount : total;
+  }
+
+  void _goodsChanged() {
+    setState(() {
+      _showGoodsErrors = false;
+      final total = _goodsTotal();
+      if (!_amountEdited && total > 0 && total <= Money.maxPaisa) _amount.text = Money.toInputText(total);
+    });
+    if (_autoAllocate) _autoFill();
+  }
+
+  Future<void> _pickGoodsProduct(SaleLineDraft line) async {
+    if (await pickProductForLine(context, ref, line) && mounted) _goodsChanged();
+  }
+
+  Future<void> _pickGoodsUnit(SaleLineDraft line) async {
+    final u = await pickUnit(context, current: line.unit, units: _units);
+    if (u == null || !mounted) return;
+    setState(() {
+      line.unit = u;
+      if (!_units.any((x) => x.toLowerCase() == u.toLowerCase())) _units = [..._units, u];
+    });
+  }
+
+  void _addGoodsLine() => setState(() => _goodsLines.add(SaleLineDraft()));
+
+  void _removeGoodsLine(int index) {
+    setState(() => _goodsLines.removeAt(index).dispose());
+    _goodsChanged();
+  }
+
+  /// Fills the amounts oldest sale first, starting with the chosen sale,
+  /// after the goods sold with this payment have taken their part.
   void _autoFill() {
     final ledger = ref.read(ledgerProvider).value;
     final customerId = _customerId;
     if (ledger == null || customerId == null) return;
-    var left = Money.parse(_amount.text) ?? 0;
+    final amount = Money.parse(_amount.text) ?? 0;
+    var left = amount - _goodsShare(amount);
     final open = ledger.openSales(customerId);
     final first = widget.initialSaleId;
     open.sort((a, b) {
@@ -151,7 +224,31 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
     final amount = Money.parse(_amount.text);
     if (amount == null) return;
 
+    final ledger = ref.read(ledgerProvider).value;
+    final customer = ledger?.customers[_customerId!];
+    // The same rule as the form shows: a customer with nothing unpaid must
+    // have the goods sold entered, so the quantity is on record.
+    final goodsRequired =
+        ledger != null && customer != null && ledger.openSales(_customerId!).isEmpty && !customer.isArchived;
+    final goods = _enteredGoods;
+    if (goodsRequired && goods.isEmpty) {
+      setState(() => _showGoodsErrors = true);
+      showSnack(context, l.goodsSoldRequired, error: true);
+      return;
+    }
+    if (goods.any((line) => !line.isValid)) {
+      setState(() => _showGoodsErrors = true);
+      showSnack(context, l.goodsLinesIncomplete, error: true);
+      return;
+    }
+    if (_goodsTotal() > Money.maxPaisa) {
+      showSnack(context, l.invalidAmountError, error: true);
+      return;
+    }
+
     final allocations = <AllocationInput>[];
+    final goodsShare = goods.isEmpty ? 0 : _goodsShare(amount);
+    if (goodsShare > 0) allocations.add(AllocationInput(saleId: _saleDraftId, amount: goodsShare));
     for (final e in _allocControllers.entries) {
       final v = Money.parse(e.value.text);
       if (v != null) allocations.add(AllocationInput(saleId: e.key, amount: v));
@@ -170,28 +267,26 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
 
     setState(() => _saving = true);
     final repo = ref.read(salesRepositoryProvider);
-    final customer = ref.read(ledgerProvider).value?.customers[_customerId!];
     try {
-      await repo.addIncomingPayment(
-        IncomingPaymentInput(
-          customerId: _customerId!,
-          method: _method,
-          amount: amount,
-          date: withTimeOf(_date, DateTime.now()),
-          allocations: allocations,
-          keepRemainderAsCredit: allocated < amount,
-          remarks: _remarks.text,
-          cheque: _method == IncomingMethod.cheque
-              ? ChequeInput(
-                  bank: _bank.text,
-                  chequeDate: _chequeDate,
-                  depositDate: _depositDate,
-                  imagePath: _photoPath,
-                )
-              : null,
-        ),
-        id: _draftId,
+      final receivedAt = withTimeOf(_date, DateTime.now());
+      final payment = IncomingPaymentInput(
+        customerId: _customerId!,
+        method: _method,
+        amount: amount,
+        date: receivedAt,
+        allocations: allocations,
+        keepRemainderAsCredit: allocated < amount,
+        remarks: _remarks.text,
+        cheque: _method == IncomingMethod.cheque
+            ? ChequeInput(bank: _bank.text, chequeDate: _chequeDate, depositDate: _depositDate, imagePath: _photoPath)
+            : null,
       );
+      if (goods.isEmpty) {
+        await repo.addIncomingPayment(payment, id: _draftId);
+      } else {
+        final sale = SaleInput(customerId: _customerId!, date: receivedAt, lines: await saleLineInputs(ref, l, goods));
+        await repo.addSaleWithPayment(sale, payment, saleId: _saleDraftId, paymentId: _draftId);
+      }
       if (!mounted) return;
       showSnack(
         context,
@@ -216,7 +311,13 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
     final customer = _customerId == null ? null : ledger?.customers[_customerId!];
     final open = (ledger != null && _customerId != null) ? ledger.openSales(_customerId!) : <SaleWithDetails>[];
     final amount = Money.parse(_amount.text) ?? 0;
-    final allocated = _allocated();
+    final archived = customer?.isArchived ?? false;
+    final goodsRequired = customer != null && ledger != null && open.isEmpty && !archived;
+    // A required goods section starts with one line to type into.
+    if (goodsRequired && _goodsLines.isEmpty) _goodsLines.add(SaleLineDraft());
+    final goodsTotal = _goodsTotal();
+    final goodsShare = _goodsShare(amount);
+    final allocated = _allocated() + goodsShare;
     final remainder = amount - allocated;
     final isCheque = _method == IncomingMethod.cheque;
 
@@ -256,7 +357,7 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
             AmountField(
               controller: _amount,
               onChanged: (_) {
-                setState(() {});
+                setState(() => _amountEdited = true);
                 if (_autoAllocate) _autoFill();
               },
             ),
@@ -350,7 +451,7 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
             if (_customerId == null)
               Text(l.chooseCustomerFirst, style: theme.textTheme.bodyMedium)
             else if (open.isEmpty)
-              Text(l.noOpenSales, style: theme.textTheme.bodyMedium)
+              Text(archived ? l.noOpenSales : l.noOpenSalesEnterGoods, style: theme.textTheme.bodyMedium)
             else ...[
               Row(
                 children: [
@@ -373,6 +474,66 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
                   onChanged: () => setState(() => _autoAllocate = false),
                 ),
             ],
+            if (_customerId != null && _goodsLines.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              Text(l.goodsSoldTitle, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Text(l.goodsSoldHelp, style: theme.textTheme.bodySmall),
+              const SizedBox(height: 8),
+              for (var i = 0; i < _goodsLines.length; i++)
+                SaleLineCard(
+                  key: ObjectKey(_goodsLines[i]),
+                  index: i,
+                  line: _goodsLines[i],
+                  showErrors: _showGoodsErrors,
+                  canRemove: _goodsLines.length > 1 || !goodsRequired,
+                  onChanged: _goodsChanged,
+                  onPickProduct: () => _pickGoodsProduct(_goodsLines[i]),
+                  onPickUnit: () => _pickGoodsUnit(_goodsLines[i]),
+                  onRemove: () => _removeGoodsLine(i),
+                ),
+              OutlinedButton.icon(
+                key: const ValueKey('add-goods-line'),
+                onPressed: _addGoodsLine,
+                icon: const Icon(Icons.add),
+                label: Text(l.addAnotherProduct),
+              ),
+              if (goodsTotal > 0)
+                Card(
+                  key: const ValueKey('goods-sold-summary'),
+                  color: AppColors.normalBg,
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.goodsSoldTotal(f.money(goodsTotal)),
+                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        if (amount > 0) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            goodsShare < goodsTotal
+                                ? l.goodsSoldPartPaid(f.money(goodsShare), f.money(goodsTotal - goodsShare))
+                                : l.goodsSoldFullyPaid,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+            ] else if (_customerId != null && !archived && open.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: OutlinedButton.icon(
+                  key: const ValueKey('add-goods-sold'),
+                  onPressed: _addGoodsLine,
+                  icon: const Icon(Icons.add_shopping_cart),
+                  label: Text(l.addGoodsSold),
+                ),
+              ),
             if (amount > 0 && _customerId != null) ...[
               const SizedBox(height: 8),
               Card(

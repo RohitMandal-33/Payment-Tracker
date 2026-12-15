@@ -3882,6 +3882,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Details: {detail}'**
   String errorDetails(String detail);
+
+  /// No description provided for @tabReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get tabReceived;
+
+  /// No description provided for @searchReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Search customer, bank or remarks'**
+  String get searchReceived;
+
+  /// No description provided for @receivedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No payments received} =1{1 payment received} other{{count} payments received}}'**
+  String receivedCount(int count);
+
+  /// No description provided for @noReceivedInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments received in this period.'**
+  String get noReceivedInPeriod;
+
+  /// No description provided for @goodsSoldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods sold'**
+  String get goodsSoldTitle;
+
+  /// No description provided for @goodsSoldHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What the customer bought. Saving records it as a sale with these quantities, and this payment pays for it first.'**
+  String get goodsSoldHelp;
+
+  /// No description provided for @noOpenSalesEnterGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has no unpaid sales. Enter the goods they bought, so the quantity is saved with this payment.'**
+  String get noOpenSalesEnterGoods;
+
+  /// No description provided for @addGoodsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Add goods sold with this payment'**
+  String get addGoodsSold;
+
+  /// No description provided for @goodsSoldTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods total: {amount}'**
+  String goodsSoldTotal(String amount);
+
+  /// No description provided for @goodsSoldPartPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment pays {paid} of it. Still to receive: {left}.'**
+  String goodsSoldPartPaid(String paid, String left);
+
+  /// No description provided for @goodsSoldFullyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment covers the goods in full.'**
+  String get goodsSoldFullyPaid;
+
+  /// No description provided for @goodsSoldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the goods sold: product, quantity and rate.'**
+  String get goodsSoldRequired;
+
+  /// No description provided for @goodsLinesIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a product and enter the quantity and rate on every line.'**
+  String get goodsLinesIncomplete;
+
+  /// No description provided for @goodsBoughtTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods bought'**
+  String get goodsBoughtTitleRequired;
+
+  /// No description provided for @goodsPromisedTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods promised'**
+  String get goodsPromisedTitleRequired;
+
+  /// No description provided for @goodsRequiredForClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the quantity of goods and the rate. They are needed on payments to clients.'**
+  String get goodsRequiredForClient;
 }
 
 class _AppLocalizationsDelegate

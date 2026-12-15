@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
-import '../../../core/database/app_database.dart';
-import '../../../core/utils/amount_input_formatter.dart';
 import '../../../core/utils/clock.dart';
 import '../../../core/utils/date_ranges.dart';
 import '../../../core/utils/formatters.dart';
@@ -15,38 +12,9 @@ import '../../../core/utils/money.dart';
 import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/dialogs.dart';
 import '../domain/sales_models.dart';
-import 'product_picker.dart';
-import 'products_screen.dart' show productsProvider;
+import 'sale_lines.dart';
 import 'sales_widgets.dart';
 import 'unit_picker.dart';
-
-/// One product line being typed.
-class _Line {
-  _Line({this.productId, String quantity = '', this.unit = 'KG', String rate = ''})
-    : quantity = TextEditingController(text: quantity),
-      rate = TextEditingController(text: rate);
-
-  String? productId;
-  String unit;
-  final TextEditingController quantity;
-  final TextEditingController rate;
-
-  /// Name kept with an existing sale line, shown if the product is archived.
-  String? savedName;
-
-  int? get quantityMilli => Qty.parse(quantity.text);
-  int? get ratePaisa => Money.parse(rate.text);
-  int? get total {
-    final q = quantityMilli;
-    final r = ratePaisa;
-    return (q == null || r == null) ? null : Qty.lineTotal(q, r);
-  }
-
-  void dispose() {
-    quantity.dispose();
-    rate.dispose();
-  }
-}
 
 /// Record a sale with one or more products, or edit one when [saleId] is given.
 class SaleFormScreen extends ConsumerStatefulWidget {
@@ -61,7 +29,7 @@ class SaleFormScreen extends ConsumerStatefulWidget {
 
 class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
   final _remarks = TextEditingController();
-  final _lines = <_Line>[_Line()];
+  final _lines = <SaleLineDraft>[SaleLineDraft()];
   final String _draftId = const IdGenerator().newId();
 
   String? _customerId;
@@ -110,14 +78,14 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
       ..clear()
       ..addAll([
         for (final i in d.items)
-          _Line(
+          SaleLineDraft(
             productId: i.productId,
             quantity: Qty.toInputText(i.quantityMilli),
             unit: i.unit,
             rate: Money.toInputText(i.ratePerUnit),
           )..savedName = i.productNameSnapshot,
       ]);
-    if (_lines.isEmpty) _lines.add(_Line());
+    if (_lines.isEmpty) _lines.add(SaleLineDraft());
   }
 
   Future<void> _chooseCustomer() async {
@@ -143,35 +111,11 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
     if (picked != null) setState(() => _date = dateOnly(picked));
   }
 
-  Future<void> _pickProduct(_Line line) async {
-    final id = await showProductPicker(context, selectedId: line.productId);
-    if (id == null || !mounted) return;
-    final product = await ref.read(productsRepositoryProvider).getProduct(id);
-    if (product == null || !mounted) return;
-    setState(() {
-      line.productId = id;
-      line.savedName = null;
-      if (line.quantity.text.isEmpty) line.unit = product.defaultUnit;
-      // Suggest the rate used last time for this product; the owner can type over it.
-      if (line.rate.text.isEmpty) {
-        final last = _lastRate(id);
-        if (last != null) line.rate.text = Money.toInputText(last);
-      }
-    });
+  Future<void> _pickProduct(SaleLineDraft line) async {
+    if (await pickProductForLine(context, ref, line) && mounted) setState(() {});
   }
 
-  int? _lastRate(String productId) {
-    final ledger = ref.read(ledgerProvider).value;
-    if (ledger == null) return null;
-    for (final s in ledger.sales) {
-      for (final i in ledger.itemsBySale[s.id] ?? const <SaleItem>[]) {
-        if (i.productId == productId) return i.ratePerUnit;
-      }
-    }
-    return null;
-  }
-
-  Future<void> _pickUnitFor(_Line line) async {
+  Future<void> _pickUnitFor(SaleLineDraft line) async {
     final u = await pickUnit(context, current: line.unit, units: _units);
     if (u == null || !mounted) return;
     setState(() {
@@ -181,8 +125,6 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
   }
 
   int get _grandTotal => _lines.fold(0, (s, l) => s + (l.total ?? 0));
-
-  bool _lineValid(_Line l) => l.productId != null && l.quantityMilli != null && l.ratePaisa != null && l.total != null;
 
   DateTime _timestamp() {
     final original = _originalDate;
@@ -198,7 +140,7 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
       setState(() => _customerMissing = true);
       return;
     }
-    if (!_lines.every(_lineValid)) return;
+    if (!_lines.every((line) => line.isValid)) return;
     if (_grandTotal > Money.maxPaisa) {
       showSnack(context, l.invalidAmountError, error: true);
       return;
@@ -206,22 +148,11 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
 
     setState(() => _saving = true);
     final repo = ref.read(salesRepositoryProvider);
-    final products = {for (final p in await ref.read(productsRepositoryProvider).getProducts()) p.id: p};
     final input = SaleInput(
       customerId: _customerId!,
       date: _timestamp(),
       remarks: _remarks.text,
-      lines: [
-        for (final line in _lines)
-          SaleLineInput(
-            productId: line.productId!,
-            quantityMilli: line.quantityMilli!,
-            unit: line.unit,
-            ratePerUnit: line.ratePaisa!,
-            // Keep the name in the owner's language for built-in products.
-            productName: line.savedName ?? (products[line.productId] == null ? null : productName(products[line.productId]!, l)),
-          ),
-      ],
+      lines: await saleLineInputs(ref, l, _lines),
     );
     try {
       final String saleId;
@@ -335,7 +266,7 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
           Text(l.productsSold, style: theme.textTheme.titleSmall),
           const SizedBox(height: 8),
           for (var i = 0; i < _lines.length; i++)
-            _LineCard(
+            SaleLineCard(
               key: ObjectKey(_lines[i]),
               index: i,
               line: _lines[i],
@@ -348,7 +279,7 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
             ),
           OutlinedButton.icon(
             key: const ValueKey('add-line'),
-            onPressed: () => setState(() => _lines.add(_Line())),
+            onPressed: () => setState(() => _lines.add(SaleLineDraft())),
             icon: const Icon(Icons.add),
             label: Text(l.addAnotherProduct),
           ),
@@ -390,140 +321,6 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
             label: Text(_editing ? l.saveChanges : l.saveSale, style: const TextStyle(fontSize: 19)),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _LineCard extends ConsumerWidget {
-  const _LineCard({
-    super.key,
-    required this.index,
-    required this.line,
-    required this.showErrors,
-    required this.canRemove,
-    required this.onChanged,
-    required this.onPickProduct,
-    required this.onPickUnit,
-    required this.onRemove,
-  });
-
-  final int index;
-  final _Line line;
-  final bool showErrors;
-  final bool canRemove;
-  final VoidCallback onChanged;
-  final VoidCallback onPickProduct;
-  final VoidCallback onPickUnit;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final f = context.fmt;
-    final theme = Theme.of(context);
-    final products = ref.watch(productsProvider).value ?? const <Product>[];
-    final product = line.productId == null ? null : products.where((p) => p.id == line.productId).firstOrNull;
-    final name = product != null ? productName(product, l) : line.savedName;
-    final productMissing = showErrors && line.productId == null;
-    final total = line.total;
-    return Card(
-      key: ValueKey('line-$index'),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Material(
-                    color: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(color: productMissing ? AppColors.danger : AppColors.border, width: productMissing ? 2 : 1.4),
-                    ),
-                    child: InkWell(
-                      key: ValueKey('pick-product-$index'),
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: onPickProduct,
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.grass, color: AppColors.seed),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                name ?? l.chooseProduct,
-                                style: theme.textTheme.titleMedium?.copyWith(color: name == null ? AppColors.textMuted : null),
-                              ),
-                            ),
-                            const Icon(Icons.arrow_drop_down),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                if (canRemove)
-                  IconButton(
-                    tooltip: l.removeLine,
-                    icon: const Icon(Icons.close, color: AppColors.danger),
-                    onPressed: onRemove,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 5,
-                  child: TextField(
-                    key: ValueKey('qty-$index'),
-                    controller: line.quantity,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9०-९.,]'))],
-                    textInputAction: TextInputAction.next,
-                    onChanged: (_) => onChanged(),
-                    style: theme.textTheme.titleLarge,
-                    decoration: InputDecoration(
-                      labelText: l.quantity,
-                      errorText: showErrors && line.quantityMilli == null ? l.invalidQuantityError : null,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(flex: 4, child: UnitSelector(unit: line.unit, onTap: onPickUnit)),
-              ],
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              key: ValueKey('rate-$index'),
-              controller: line.rate,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: const [AmountInputFormatter()],
-              textInputAction: TextInputAction.next,
-              onChanged: (_) => onChanged(),
-              style: theme.textTheme.titleLarge,
-              decoration: InputDecoration(
-                labelText: l.ratePerUnit(unitLabel(line.unit, l)),
-                prefixText: '${l.currencySymbol} ',
-                errorText: showErrors && line.ratePaisa == null ? l.invalidAmountError : null,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                '${l.lineTotal}: ${total == null ? '—' : f.money(total)}',
-                key: ValueKey('line-total-$index'),
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -324,4 +324,129 @@ void main() {
     await tester.pump();
     expect(amountText(), '10000');
   });
+
+  testWidgets('a payment to a client is not saved without the quantity and rate', (tester) async {
+    await pumpApp(tester);
+    final clientId = await db(
+      tester,
+      () => r.people.addPerson(const PersonInput(name: 'Hari Farmer', category: PersonCategory.client)),
+    );
+    await tester.tap(find.byKey(const ValueKey('add-payment')));
+    await settle(tester);
+    await tester.tap(find.byKey(ValueKey('pick-$clientId')));
+    await settle(tester);
+
+    // For a client the goods are not optional.
+    expect(find.text('Goods bought'), findsOneWidget);
+    expect(find.text('Goods bought (optional)'), findsNothing);
+    await tester.enterText(find.byType(TextFormField).first, '5000');
+    await tester.tap(find.text('Daily wages'));
+    await tester.pump();
+    final save = find.byKey(const ValueKey('save-payment'));
+    await tester.scrollUntilVisible(save, 300, scrollable: find.byType(Scrollable).first);
+    await tester.pump();
+    await tester.tap(save);
+    await settle(tester);
+
+    expect(await db(tester, () => r.payments.getPayments(const PaymentFilter())), isEmpty);
+    expect(find.byKey(const ValueKey('goods-required')), findsOneWidget);
+    expect(find.text('Enter a quantity.'), findsOneWidget);
+
+    final quantity = find.byKey(const ValueKey('goods-quantity'));
+    await tester.scrollUntilVisible(quantity, -300, scrollable: find.byType(Scrollable).first);
+    await tester.pump();
+    await tester.enterText(quantity, '10');
+    await tester.enterText(find.byKey(const ValueKey('goods-rate')), '500');
+    await tester.pump();
+    expect(find.byKey(const ValueKey('goods-required')), findsNothing);
+    // Let the error message disappear; it sits over the Save button.
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.scrollUntilVisible(save, 300, scrollable: find.byType(Scrollable).first);
+    await tester.pump();
+    await tester.tap(save);
+    await settle(tester);
+
+    final saved = await db(tester, () => r.payments.getPayments(const PaymentFilter()));
+    expect(saved, hasLength(1));
+    final p = saved.single.payment;
+    expect((p.amount, p.goodsQuantityMilli, p.goodsRate), (500000, 10000, 50000));
+  });
+
+  testWidgets('money received from a customer with no sales records the goods sold, shown in History', (tester) async {
+    await pumpApp(tester);
+    final String customerId = await db(tester, () => r.customers.addCustomer(const CustomerInput(name: 'Dhn Udhyog')));
+
+    await tester.tap(find.widgetWithText(NavigationDestination, 'History'));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('history-tab-received')));
+    await settle(tester);
+    expect(find.text('No payments received yet.'), findsOneWidget);
+
+    // The button follows the tab: on Received it records money received.
+    await tester.tap(find.byKey(const ValueKey('history-add')));
+    await settle(tester);
+    await tester.tap(find.text('Dhn Udhyog'));
+    await settle(tester);
+
+    expect(
+      find.text('This customer has no unpaid sales. Enter the goods they bought, so the quantity is saved with this payment.'),
+      findsOneWidget,
+    );
+    await tester.enterText(find.byType(TextFormField).first, '100000');
+    await tester.tap(find.byKey(const ValueKey('cheque-bank')));
+    await settle(tester);
+    await tester.tap(find.text('Nabil Bank').last);
+    await settle(tester);
+
+    // Without the goods, nothing is saved.
+    final save = find.byKey(const ValueKey('save-incoming'));
+    await tester.scrollUntilVisible(save, 300, scrollable: find.byType(Scrollable).first);
+    await tester.pump();
+    await tester.tap(save);
+    await settle(tester);
+    expect(find.text('Enter the goods sold: product, quantity and rate.'), findsOneWidget);
+    expect((await db(tester, () => r.sales.loadLedger())).payments, isEmpty);
+
+    final pick = find.byKey(const ValueKey('pick-product-0'));
+    await tester.scrollUntilVisible(pick, -300, scrollable: find.byType(Scrollable).first);
+    await tester.pump();
+    await tester.tap(pick);
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('choose-${DefaultProducts.paddyId}')));
+    await settle(tester);
+    await tester.enterText(find.byKey(const ValueKey('qty-0')), '2,500');
+    await tester.enterText(find.byKey(const ValueKey('rate-0')), '40');
+    await tester.pump();
+    expect(find.text('Goods total: NPR 1,00,000'), findsOneWidget);
+    expect(find.text('This payment covers the goods in full.'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.scrollUntilVisible(save, 300, scrollable: find.byType(Scrollable).first);
+    await tester.pump();
+    await tester.tap(save);
+    await settle(tester);
+
+    // One sale with the quantity, and the cheque settling it.
+    final ledger = await db(tester, () => r.sales.loadLedger());
+    final sale = ledger.saleDetails(customerId: customerId).single;
+    expect(sale.items.single.productNameSnapshot, 'Paddy');
+    expect(sale.items.single.quantityMilli, 2500000);
+    expect(sale.items.single.ratePerUnit, 4000);
+    expect(sale.sale.totalAmount, 10000000);
+    final payment = ledger.payments.single;
+    expect(payment.payment.amount, 10000000);
+    expect(payment.allocations.single.saleId, sale.sale.id);
+    expect(sale.money.pending, 10000000, reason: 'a received cheque is not money yet');
+
+    // Back in History: the payment under Received, the sale under Sales.
+    expect(find.byKey(const ValueKey('history-received-total')), findsOneWidget);
+    expect(find.text('1 payment received · NPR 1,00,000'), findsOneWidget);
+    expect(find.text('Dhn Udhyog'), findsWidgets);
+    await tester.tap(find.byKey(const ValueKey('history-tab-sales')));
+    await settle(tester);
+    expect(find.text('1 sale · NPR 1,00,000'), findsOneWidget);
+    expect(find.textContaining('2,500'), findsOneWidget);
+  });
 }

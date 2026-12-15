@@ -369,6 +369,22 @@ class SalesRepository {
     return paymentId;
   }
 
+  /// Records the goods sold and the payment received for them together:
+  /// both are saved, or neither is. [payment] settles the new sale by
+  /// allocating to [saleId], which the caller chooses up front.
+  Future<void> addSaleWithPayment(
+    SaleInput sale,
+    IncomingPaymentInput payment, {
+    required String saleId,
+    String? paymentId,
+  }) async {
+    if (sale.customerId != payment.customerId) throw const AppException(AppErrorCode.customerNotFound);
+    await _db.transaction(() async {
+      await addSale(sale, id: saleId);
+      await addIncomingPayment(payment, id: paymentId);
+    });
+  }
+
   /// Changes which sales an existing payment settles.
   Future<void> replaceAllocations(
     String paymentId,

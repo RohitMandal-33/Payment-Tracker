@@ -56,7 +56,8 @@ class GoodsDraft {
   }
 }
 
-/// Quantity of goods and rate per unit on a payment to a client. Optional.
+/// Quantity of goods and rate per unit on a payment. Required on a payment
+/// to a client ([required]); optional for anyone else.
 ///
 /// For a normal payment this is what was bought; for an advance it is the
 /// quantity promised and the rate agreed.
@@ -68,6 +69,7 @@ class GoodsFields extends ConsumerWidget {
     required this.advanceAmount,
     required this.onChanged,
     this.showErrors = false,
+    this.required = false,
   });
 
   final GoodsDraft draft;
@@ -77,6 +79,9 @@ class GoodsFields extends ConsumerWidget {
   final int? advanceAmount;
   final VoidCallback onChanged;
   final bool showErrors;
+
+  /// Quantity and rate must both be entered (a payment to a client).
+  final bool required;
 
   Future<void> _pickProduct(BuildContext context, WidgetRef ref) async {
     final id = await showProductPicker(context);
@@ -106,11 +111,23 @@ class GoodsFields extends ConsumerWidget {
     final value = draft.value;
     final paid = advanceAmount;
     final half = !draft.isEmpty && !draft.isComplete;
+    final qtyText = draft.quantity.text.trim();
+    final rateText = draft.rate.text.trim();
+    // A field is wrong when it is filled in badly, or empty while it is needed:
+    // always for a client, otherwise only when the other field is filled in.
+    final qtyError = showErrors && (qtyText.isEmpty ? (required || rateText.isNotEmpty) : draft.quantityMilli == null);
+    final rateError = showErrors && (rateText.isEmpty ? (required || qtyText.isNotEmpty) : draft.ratePaisa == null);
+    final String title;
+    if (required) {
+      title = advance ? l.goodsPromisedTitleRequired : l.goodsBoughtTitleRequired;
+    } else {
+      title = advance ? l.goodsPromisedTitle : l.goodsBoughtTitle;
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(advance ? l.goodsPromisedTitle : l.goodsBoughtTitle),
+        SectionHeader(title),
         Text(advance ? l.goodsPromisedHelp : l.goodsBoughtHelp, style: theme.textTheme.bodyMedium),
         const SizedBox(height: 10),
         Material(
@@ -167,11 +184,7 @@ class GoodsFields extends ConsumerWidget {
                 style: theme.textTheme.titleLarge,
                 decoration: InputDecoration(
                   labelText: advance ? l.promisedQuantity : l.quantity,
-                  errorText: showErrors && draft.quantity.text.trim().isEmpty && draft.rate.text.trim().isNotEmpty
-                      ? l.invalidQuantityError
-                      : (showErrors && draft.quantity.text.trim().isNotEmpty && draft.quantityMilli == null
-                            ? l.invalidQuantityError
-                            : null),
+                  errorText: qtyError ? l.invalidQuantityError : null,
                 ),
               ),
             ),
@@ -191,9 +204,7 @@ class GoodsFields extends ConsumerWidget {
           decoration: InputDecoration(
             labelText: advance ? l.agreedRatePerUnit(unitLabel(draft.unit, l)) : l.ratePerUnit(unitLabel(draft.unit, l)),
             prefixText: '${l.currencySymbol} ',
-            errorText: showErrors && draft.rate.text.trim().isEmpty && draft.quantity.text.trim().isNotEmpty
-                ? l.invalidAmountError
-                : (showErrors && draft.rate.text.trim().isNotEmpty && draft.ratePaisa == null ? l.invalidAmountError : null),
+            errorText: rateError ? l.invalidAmountError : null,
           ),
         ),
         if (value != null) ...[
@@ -229,6 +240,13 @@ class GoodsFields extends ConsumerWidget {
                 ],
               ),
             ),
+          ),
+        ] else if (required && (showErrors || half)) ...[
+          const SizedBox(height: 8),
+          Text(
+            l.goodsRequiredForClient,
+            key: const ValueKey('goods-required'),
+            style: const TextStyle(color: AppColors.danger),
           ),
         ] else if (half) ...[
           const SizedBox(height: 8),

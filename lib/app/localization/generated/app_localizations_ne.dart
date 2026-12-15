@@ -2177,4 +2177,70 @@ class AppLocalizationsNe extends AppLocalizations {
   String errorDetails(String detail) {
     return 'विवरण: $detail';
   }
+
+  @override
+  String get tabReceived => 'प्राप्त';
+
+  @override
+  String get searchReceived => 'ग्राहक, बैंक वा टिप्पणी खोज्नुहोस्';
+
+  @override
+  String receivedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count भुक्तानी प्राप्त',
+      one: '१ भुक्तानी प्राप्त',
+      zero: 'कुनै भुक्तानी प्राप्त छैन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noReceivedInPeriod => 'यस अवधिमा कुनै भुक्तानी प्राप्त भएन।';
+
+  @override
+  String get goodsSoldTitle => 'बेचिएको सामान';
+
+  @override
+  String get goodsSoldHelp =>
+      'ग्राहकले के किन्यो। सुरक्षित गर्दा यो परिमाणसहित बिक्रीको रूपमा दर्ता हुन्छ, र यो भुक्तानी पहिले यसैमा लाग्छ।';
+
+  @override
+  String get noOpenSalesEnterGoods =>
+      'यो ग्राहकको तिर्न बाँकी बिक्री छैन। ग्राहकले किनेको सामान लेख्नुहोस्, ताकि परिमाण यो भुक्तानीसँगै सुरक्षित होस्।';
+
+  @override
+  String get addGoodsSold => 'यो भुक्तानीसँग बेचिएको सामान थप्नुहोस्';
+
+  @override
+  String goodsSoldTotal(String amount) {
+    return 'सामानको जम्मा: $amount';
+  }
+
+  @override
+  String goodsSoldPartPaid(String paid, String left) {
+    return 'यो भुक्तानीले $paid तिर्छ। अझै लिन बाँकी: $left।';
+  }
+
+  @override
+  String get goodsSoldFullyPaid => 'यो भुक्तानीले सामानको पूरा रकम तिर्छ।';
+
+  @override
+  String get goodsSoldRequired =>
+      'बेचिएको सामान लेख्नुहोस्: उत्पादन, परिमाण र दर।';
+
+  @override
+  String get goodsLinesIncomplete =>
+      'हरेक पङ्क्तिमा उत्पादन छान्नुहोस् र परिमाण तथा दर लेख्नुहोस्।';
+
+  @override
+  String get goodsBoughtTitleRequired => 'किनेको सामान';
+
+  @override
+  String get goodsPromisedTitleRequired => 'वाचा गरिएको सामान';
+
+  @override
+  String get goodsRequiredForClient =>
+      'यो भुक्तानीमा सामानको परिमाण र दर चाहिन्छ।';
 }

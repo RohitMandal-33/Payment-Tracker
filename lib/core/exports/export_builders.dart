@@ -412,45 +412,89 @@ class ExportBuilders {
           ],
         ),
         _salesTable(sales, includeCustomer: false),
-        ExportTable(
-          title: l.paymentsReceivedHistory,
-          headers: [
-            l.date,
-            l.method,
-            l.chequeNumber,
-            l.issuingBank,
-            l.chequeDateLabel,
-            l.status,
-            l.amount,
-            l.countedAsReceived,
-          ],
-          rows: [
-            for (final p in payments)
-              [
-                TextCell(_date.format(p.payment.paymentDate)),
-                TextCell(methodLabel(p.payment.method, l)),
-                TextCell(p.cheque == null || !hasChequeNumber(p.cheque!.chequeNumber) ? '' : p.cheque!.chequeNumber),
-                TextCell(p.cheque?.bankName ?? ''),
-                TextCell(p.cheque == null ? '' : _date.format(p.cheque!.chequeDate)),
-                TextCell(p.cheque == null ? l.stateConfirmed : chequeStatusLabel(p.cheque!.status, l)),
-                MoneyCell(p.payment.amount),
-                MoneyCell(p.state == PaymentState.confirmed ? p.amount : 0),
-              ],
-          ],
-          footer: [
-            TextCell(l.all),
-            const TextCell(''),
-            const TextCell(''),
-            const TextCell(''),
-            const TextCell(''),
-            const TextCell(''),
-            MoneyCell(payments.fold(0, (a, p) => a + p.payment.amount)),
-            MoneyCell(payments.fold(0, (a, p) => a + (p.state == PaymentState.confirmed ? p.amount : 0))),
-          ],
-        ),
+        _incomingTable(payments),
       ],
     );
   }
+
+  /// History → Sales: every sale in the filter with its goods and quantities.
+  ExportDocument salesHistory(List<SaleWithDetails> sales, String filterText) => ExportDocument(
+    title: '${l.historyTitle}: ${l.tabSales}',
+    subtitle: filterText,
+    fileBaseName: 'sales_${_fileDate.format(now)}',
+    generatedAt: now,
+    summary: [
+      (l.totalSales, MoneyCell(sales.fold(0, (a, s) => a + s.sale.totalAmount))),
+      (l.paidConfirmed, MoneyCell(sales.fold(0, (a, s) => a + s.money.confirmed))),
+      (l.pendingCheques, MoneyCell(sales.fold(0, (a, s) => a + s.money.pending))),
+      (l.stillOwed, MoneyCell(sales.fold(0, (a, s) => a + s.money.outstanding))),
+      (l.transactions, CountCell(sales.length)),
+    ],
+    tables: [_salesTable(sales)],
+  );
+
+  /// History → Received: money received from customers in the filter.
+  ExportDocument receivedHistory(List<PaymentRecord> payments, Map<String, Customer> customers, String filterText) =>
+      ExportDocument(
+        title: '${l.historyTitle}: ${l.tabReceived}',
+        subtitle: filterText,
+        fileBaseName: 'payments-received_${_fileDate.format(now)}',
+        generatedAt: now,
+        summary: [
+          // Bounced and cancelled cheques are listed but add nothing.
+          (
+            l.paymentsReceivedHistory,
+            MoneyCell(payments.fold(0, (a, p) => a + (p.state == PaymentState.voided ? 0 : p.amount))),
+          ),
+          (
+            l.countedAsReceived,
+            MoneyCell(payments.fold(0, (a, p) => a + (p.state == PaymentState.confirmed ? p.amount : 0))),
+          ),
+          (l.transactions, CountCell(payments.length)),
+        ],
+        tables: [_incomingTable(payments, customers: customers)],
+      );
+
+  /// Payments received; with [customers], a column says who paid.
+  ExportTable _incomingTable(List<PaymentRecord> payments, {Map<String, Customer>? customers}) => ExportTable(
+    title: l.paymentsReceivedHistory,
+    headers: [
+      l.date,
+      if (customers != null) l.customer,
+      l.method,
+      l.chequeNumber,
+      l.issuingBank,
+      l.chequeDateLabel,
+      l.status,
+      l.amount,
+      l.countedAsReceived,
+    ],
+    rows: [
+      for (final p in payments)
+        [
+          TextCell(_date.format(p.payment.paymentDate)),
+          if (customers != null) TextCell(customers[p.payment.customerId]?.name ?? ''),
+          TextCell(methodLabel(p.payment.method, l)),
+          TextCell(p.cheque == null || !hasChequeNumber(p.cheque!.chequeNumber) ? '' : p.cheque!.chequeNumber),
+          TextCell(p.cheque?.bankName ?? ''),
+          TextCell(p.cheque == null ? '' : _date.format(p.cheque!.chequeDate)),
+          TextCell(p.cheque == null ? l.stateConfirmed : chequeStatusLabel(p.cheque!.status, l)),
+          MoneyCell(p.payment.amount),
+          MoneyCell(p.state == PaymentState.confirmed ? p.amount : 0),
+        ],
+    ],
+    footer: [
+      TextCell(l.all),
+      if (customers != null) const TextCell(''),
+      const TextCell(''),
+      const TextCell(''),
+      const TextCell(''),
+      const TextCell(''),
+      const TextCell(''),
+      MoneyCell(payments.fold(0, (a, p) => a + p.payment.amount)),
+      MoneyCell(payments.fold(0, (a, p) => a + (p.state == PaymentState.confirmed ? p.amount : 0))),
+    ],
+  );
 
   ExportDocument chequeList(LedgerSnapshot ledger, ChequeFilter filter) {
     final list = ledger.cheques(filter);

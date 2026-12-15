@@ -2188,4 +2188,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String errorDetails(String detail) {
     return 'Details: $detail';
   }
+
+  @override
+  String get tabReceived => 'Received';
+
+  @override
+  String get searchReceived => 'Search customer, bank or remarks';
+
+  @override
+  String receivedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments received',
+      one: '1 payment received',
+      zero: 'No payments received',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noReceivedInPeriod => 'No payments received in this period.';
+
+  @override
+  String get goodsSoldTitle => 'Goods sold';
+
+  @override
+  String get goodsSoldHelp =>
+      'What the customer bought. Saving records it as a sale with these quantities, and this payment pays for it first.';
+
+  @override
+  String get noOpenSalesEnterGoods =>
+      'This customer has no unpaid sales. Enter the goods they bought, so the quantity is saved with this payment.';
+
+  @override
+  String get addGoodsSold => 'Add goods sold with this payment';
+
+  @override
+  String goodsSoldTotal(String amount) {
+    return 'Goods total: $amount';
+  }
+
+  @override
+  String goodsSoldPartPaid(String paid, String left) {
+    return 'This payment pays $paid of it. Still to receive: $left.';
+  }
+
+  @override
+  String get goodsSoldFullyPaid => 'This payment covers the goods in full.';
+
+  @override
+  String get goodsSoldRequired =>
+      'Enter the goods sold: product, quantity and rate.';
+
+  @override
+  String get goodsLinesIncomplete =>
+      'Choose a product and enter the quantity and rate on every line.';
+
+  @override
+  String get goodsBoughtTitleRequired => 'Goods bought';
+
+  @override
+  String get goodsPromisedTitleRequired => 'Goods promised';
+
+  @override
+  String get goodsRequiredForClient =>
+      'Enter the quantity of goods and the rate. They are needed on payments to clients.';
 }

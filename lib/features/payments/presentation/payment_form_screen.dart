@@ -169,6 +169,18 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
     }
 
     setState(() => _saving = true);
+    final person = await ref.read(peopleRepositoryProvider).getPerson(_personId!);
+    if (!mounted) return;
+    // A payment to a client records how much was bought or promised, and at
+    // what rate, so the quantity is never missing from the record.
+    if (person?.category == PersonCategory.client && !_goods.isComplete) {
+      setState(() {
+        _saving = false;
+        _showGoodsErrors = true;
+      });
+      showSnack(context, l.goodsRequiredForClient, error: true);
+      return;
+    }
     final repo = ref.read(paymentsRepositoryProvider);
     final input = PaymentInput(
       personId: _personId!,
@@ -183,8 +195,6 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
       if (!_editing) {
         final duplicate = await repo.findRecentDuplicate(input);
         if (duplicate != null && mounted) {
-          final person = await ref.read(peopleRepositoryProvider).getPerson(_personId!);
-          if (!mounted) return;
           final ok = await confirmDialog(
             context,
             title: l.duplicateTitle,
@@ -197,7 +207,6 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
           }
         }
       }
-      final person = await ref.read(peopleRepositoryProvider).getPerson(_personId!);
       if (_editing) {
         await repo.updatePayment(widget.paymentId!, input);
       } else {
@@ -289,6 +298,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
                 type: _type,
                 advanceAmount: Money.parse(_amount.text),
                 showErrors: _showGoodsErrors,
+                required: person?.category == PersonCategory.client,
                 onChanged: _goodsChanged,
               ),
             const SizedBox(height: 18),
