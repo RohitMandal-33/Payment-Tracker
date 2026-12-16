@@ -745,5 +745,9 @@
   "quickReceive": "पैसा प्राप्त",
   "quickExpense": "खर्च लेख्नुहोस्",
   "quickPersonPayment": "व्यक्तिलाई भुक्तानी",
-  "displayPreview": "यस्तो देखिन्छ: {sample}"
+  "displayPreview": "यस्तो देखिन्छ: {sample}",
+  "attentionNotBackedUp": "ब्याकअप भएको छैन",
+  "attentionBackupFailed": "ब्याकअप असफल",
+  "attentionBackupPending": "{count, plural, other{{count} ब्याकअप बाँकी}}",
+  "attentionChequesDue": "{count, plural, other{{count} चेकको मिति आयो}}"
 }

@@ -785,5 +785,11 @@
   "quickExpense": "Record expense",
   "quickPersonPayment": "Pay a person",
   "displayPreview": "Looks like: {sample}",
-  "@displayPreview": {"placeholders": {"sample": {"type": "String"}}}
+  "@displayPreview": {"placeholders": {"sample": {"type": "String"}}},
+  "attentionNotBackedUp": "No backup yet",
+  "attentionBackupFailed": "Backup failed",
+  "attentionBackupPending": "{count, plural, other{{count} not backed up}}",
+  "@attentionBackupPending": {"placeholders": {"count": {"type": "int"}}},
+  "attentionChequesDue": "{count, plural, =1{1 cheque due} other{{count} cheques due}}",
+  "@attentionChequesDue": {"placeholders": {"count": {"type": "int"}}}
 }

@@ -2361,4 +2361,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String displayPreview(String sample) {
     return 'Looks like: $sample';
   }
+
+  @override
+  String get attentionNotBackedUp => 'No backup yet';
+
+  @override
+  String get attentionBackupFailed => 'Backup failed';
+
+  @override
+  String attentionBackupPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count not backed up',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String attentionChequesDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cheques due',
+      one: '1 cheque due',
+    );
+    return '$_temp0';
+  }
 }

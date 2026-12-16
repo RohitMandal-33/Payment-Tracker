@@ -4146,6 +4146,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Looks like: {sample}'**
   String displayPreview(String sample);
+
+  /// No description provided for @attentionNotBackedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet'**
+  String get attentionNotBackedUp;
+
+  /// No description provided for @attentionBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup failed'**
+  String get attentionBackupFailed;
+
+  /// No description provided for @attentionBackupPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} not backed up}}'**
+  String attentionBackupPending(int count);
+
+  /// No description provided for @attentionChequesDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 cheque due} other{{count} cheques due}}'**
+  String attentionChequesDue(int count);
 }
 
 class _AppLocalizationsDelegate

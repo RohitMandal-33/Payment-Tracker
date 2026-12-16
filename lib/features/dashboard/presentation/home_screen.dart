@@ -74,8 +74,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const _BackupBanner(),
-                  if (ledger != null) _DueChequesBanner(ledger: ledger, day: _today),
+                  _AttentionRow(ledger: ledger, day: _today),
                   report.when(
                     loading: () => const SizedBox(height: 240, child: Center(child: CircularProgressIndicator())),
                     error: (e, _) => ErrorView(e, onRetry: () => ref.invalidate(periodReportProvider(DateRange.day(_today)))),
@@ -474,69 +473,145 @@ class _QuickActions extends StatelessWidget {
   }
 }
 
-/// Cheques whose date has arrived can be taken to the bank.
-class _DueChequesBanner extends StatelessWidget {
-  const _DueChequesBanner({required this.ledger, required this.day});
+/// What needs the owner's attention (backup, cheques due) as small chips
+/// on one line, so the day's figures stay near the top of the screen.
+/// Each chip opens the screen where it can be dealt with.
+class _AttentionRow extends ConsumerWidget {
+  const _AttentionRow({required this.ledger, required this.day});
 
-  final LedgerSnapshot ledger;
+  final LedgerSnapshot? ledger;
   final DateTime day;
-
-  @override
-  Widget build(BuildContext context) {
-    final endOfDay = DateTime(day.year, day.month, day.day, 23, 59, 59);
-    final due = [
-      for (final c in ledger.upcomingCheques())
-        if (!c.cheque.chequeDate.isAfter(endOfDay)) c,
-    ];
-    if (due.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: InfoBanner(
-        key: const ValueKey('cheques-due-banner'),
-        message: context.fmt.digits(context.l10n.chequesReachedDate(due.length)),
-        icon: Icons.event_available_rounded,
-        action: const Icon(Icons.chevron_right_rounded),
-        onTap: () => context.go('/sales'),
-      ),
-    );
-  }
-}
-
-/// Tells the owner clearly when records are not safely backed up.
-class _BackupBanner extends ConsumerWidget {
-  const _BackupBanner();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final f = context.fmt;
+    final chips = <Widget>[];
+
+    // Backup: failed, never done, or changes waiting while signed in.
     final pending = ref.watch(pendingBackupCountProvider).value ?? 0;
     final meta = ref.watch(syncMetadataProvider).value;
     final user = ref.watch(cloudUserProvider).value;
-    if (meta == null) return const SizedBox.shrink();
-
-    final failed = SyncException.decode(meta.lastError) != null && user != null;
-    final signedIn = user != null;
-    String? message;
-    var error = false;
-    if (failed) {
-      message = l.backupFailedShort;
-      error = true;
-    } else if (pending > 0 && meta.lastSuccessfulBackupAt == null && meta.lastLocalExportAt == null) {
-      message = l.backupNever;
-    } else if (pending > 0 && signedIn) {
-      message = l.backupPendingShort(pending);
+    if (meta != null) {
+      final failed = SyncException.decode(meta.lastError) != null && user != null;
+      final never = pending > 0 && meta.lastSuccessfulBackupAt == null && meta.lastLocalExportAt == null;
+      final waiting = pending > 0 && user != null;
+      if (failed || never || waiting) {
+        chips.add(
+          _AttentionChip(
+            key: const ValueKey('backup-attention'),
+            icon: failed ? Icons.cloud_off_outlined : Icons.cloud_upload_outlined,
+            label: f.digits(
+              failed
+                  ? l.attentionBackupFailed
+                  : never
+                  ? l.attentionNotBackedUp
+                  : l.attentionBackupPending(pending),
+            ),
+            semantics: f.digits(failed ? l.backupFailedShort : never ? l.backupNever : l.backupPendingShort(pending)),
+            ink: failed ? AppColors.danger : AppColors.warning,
+            wash: failed ? AppColors.dangerBg : AppColors.warningBg,
+            onTap: () => context.push<void>('/settings/backup'),
+          ),
+        );
+      }
     }
-    if (message == null) return const SizedBox.shrink();
 
+    // Cheques whose date has arrived can be taken to the bank.
+    final snapshot = ledger;
+    if (snapshot != null) {
+      final endOfDay = DateTime(day.year, day.month, day.day, 23, 59, 59);
+      final due = snapshot.upcomingCheques().where((c) => !c.cheque.chequeDate.isAfter(endOfDay)).length;
+      if (due > 0) {
+        chips.add(
+          _AttentionChip(
+            key: const ValueKey('cheques-due-banner'),
+            icon: Icons.event_available_rounded,
+            label: f.digits(l.attentionChequesDue(due)),
+            semantics: f.digits(l.chequesReachedDate(due)),
+            ink: AppColors.valueInk,
+            wash: AppColors.valueWash,
+            onTap: () => context.go('/sales'),
+          ),
+        );
+      }
+    }
+
+    if (chips.isEmpty) return const SizedBox.shrink();
+    // Always one line: a single chip keeps its own width; two share the
+    // width equally, and a long label wraps inside its chip.
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: InfoBanner(
-        message: context.fmt.digits(message),
-        icon: error ? Icons.cloud_off_outlined : Icons.cloud_upload_outlined,
-        color: error ? AppColors.danger : AppColors.warning,
-        background: error ? AppColors.dangerBg : AppColors.warningBg,
-        action: const Icon(Icons.chevron_right_rounded),
-        onTap: () => context.push<void>('/settings/backup'),
+      child: chips.length == 1
+          ? Align(alignment: AlignmentDirectional.centerStart, child: chips.single)
+          : IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < chips.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(child: chips[i]),
+                  ],
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+class _AttentionChip extends StatelessWidget {
+  const _AttentionChip({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.semantics,
+    required this.ink,
+    required this.wash,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+
+  /// The full sentence, read out by TalkBack.
+  final String semantics;
+  final Color ink;
+  final Color wash;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: semantics,
+      button: true,
+      excludeSemantics: true,
+      child: Material(
+        color: wash,
+        borderRadius: const BorderRadius.all(Radius.circular(8)),
+        child: InkWell(
+          borderRadius: const BorderRadius.all(Radius.circular(8)),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 6, 8, 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 18, color: ink),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    fit: FlexFit.tight,
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: ink, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

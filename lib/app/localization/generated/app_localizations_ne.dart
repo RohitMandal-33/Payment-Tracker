@@ -2347,4 +2347,30 @@ class AppLocalizationsNe extends AppLocalizations {
   String displayPreview(String sample) {
     return 'यस्तो देखिन्छ: $sample';
   }
+
+  @override
+  String get attentionNotBackedUp => 'ब्याकअप भएको छैन';
+
+  @override
+  String get attentionBackupFailed => 'ब्याकअप असफल';
+
+  @override
+  String attentionBackupPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ब्याकअप बाँकी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String attentionChequesDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count चेकको मिति आयो',
+    );
+    return '$_temp0';
+  }
 }
