@@ -260,10 +260,7 @@ class SaleCard extends StatelessWidget {
             spacing: 6,
             runSpacing: 6,
             children: [
-              if (paidUp)
-                StatusChip.confirmed(l.fullyPaid)
-              else
-                StatusChip.owed(l.owedAmount(f.money(m.outstanding))),
+              if (paidUp) StatusChip.confirmed(l.fullyPaid) else StatusChip.owed(l.owedAmount(f.money(m.outstanding))),
               if (m.pending > 0) StatusChip.pending(l.chequeWaitingAmount(f.money(m.pending))),
             ],
           ),
@@ -364,7 +361,12 @@ class ChequeCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(details.customer.name, style: theme.textTheme.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
+                child: Text(
+                  details.customer.name,
+                  style: theme.textTheme.titleMedium,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               const SizedBox(width: 8),
               AmountText(
@@ -517,7 +519,13 @@ class _CustomerPickerState extends ConsumerState<_CustomerPicker> {
 
 /// A tappable box that shows the chosen customer.
 class CustomerSelector extends StatelessWidget {
-  const CustomerSelector({super.key, required this.customer, required this.onTap, this.error = false, this.locked = false});
+  const CustomerSelector({
+    super.key,
+    required this.customer,
+    required this.onTap,
+    this.error = false,
+    this.locked = false,
+  });
 
   final Customer? customer;
   final VoidCallback onTap;
@@ -531,12 +539,12 @@ class CustomerSelector extends StatelessWidget {
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(14),
         side: BorderSide(color: error ? AppColors.danger : AppColors.fieldBorder, width: error ? 2 : 1),
       ),
       child: InkWell(
         key: const ValueKey('choose-customer'),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(14),
         onTap: locked ? null : onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -553,11 +561,17 @@ class CustomerSelector extends StatelessWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: customer == null
-                    ? Text(l.tapToChooseCustomer, style: theme.textTheme.titleMedium?.copyWith(color: AppColors.textMuted))
+                    ? Text(
+                        l.tapToChooseCustomer,
+                        style: theme.textTheme.titleMedium?.copyWith(color: AppColors.textMuted),
+                      )
                     : Text(customer!.name, style: theme.textTheme.titleMedium),
               ),
               if (!locked) ...[
-                Text(customer == null ? '' : l.change, style: theme.textTheme.labelLarge?.copyWith(color: AppColors.seed)),
+                Text(
+                  customer == null ? '' : l.change,
+                  style: theme.textTheme.labelLarge?.copyWith(color: AppColors.seed),
+                ),
                 const Icon(Icons.chevron_right),
               ],
             ],

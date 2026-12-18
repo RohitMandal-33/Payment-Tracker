@@ -237,7 +237,7 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(_editing ? l.editSale : l.newSale)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           Text(l.customer, style: theme.textTheme.titleSmall),
           const SizedBox(height: 8),
@@ -295,7 +295,10 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(l.grandTotal, style: theme.textTheme.titleMedium?.copyWith(color: AppColors.background)),
+                        child: Text(
+                          l.grandTotal,
+                          style: theme.textTheme.titleMedium?.copyWith(color: AppColors.background),
+                        ),
                       ),
                       FittedBox(
                         child: Text(
@@ -333,7 +336,11 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
             onPressed: _saving ? null : _save,
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(64)),
             icon: _saving
-                ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                  )
                 : const Icon(Icons.check_circle_outline, size: 26),
             label: Text(_editing ? l.saveChanges : l.saveSale, style: const TextStyle(fontSize: 19)),
           ),

@@ -11,6 +11,7 @@ import '../../../core/utils/date_ranges.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/cards.dart';
 import '../../../shared/widgets/common.dart';
+import '../../../shared/widgets/ledger.dart';
 import '../../../shared/widgets/date_filter.dart';
 import '../../../shared/widgets/export_menu.dart';
 import '../../reports/domain/report_models.dart';
@@ -79,7 +80,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           SegmentedButton<ReportPeriod>(
             showSelectedIcon: false,
@@ -115,9 +116,14 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
             ],
           ),
           if (!range.contains(today))
-            Center(child: TextButton(onPressed: () => setState(() => _anchor = today), child: Text(l.today))),
+            Center(
+              child: TextButton(onPressed: () => setState(() => _anchor = today), child: Text(l.today)),
+            ),
           ledger.when(
-            loading: () => const Padding(padding: EdgeInsets.all(48), child: Center(child: CircularProgressIndicator())),
+            loading: () => const Padding(
+              padding: EdgeInsets.all(48),
+              child: Center(child: CircularProgressIndicator()),
+            ),
             error: (e, _) => ErrorView(e),
             data: (snapshot) {
               final r = snapshot.salesReport(range);
@@ -133,7 +139,10 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(l.totalSalesValue, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.background)),
+                          Text(
+                            l.totalSalesValue,
+                            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.background),
+                          ),
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
@@ -142,7 +151,10 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                               style: AppText.amountHero.copyWith(color: Colors.white),
                             ),
                           ),
-                          Text(f.digits(l.salesCount(r.saleCount)), style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.background)),
+                          Text(
+                            f.digits(l.salesCount(r.saleCount)),
+                            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.background),
+                          ),
                         ],
                       ),
                     ),
@@ -155,8 +167,20 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                         children: [
                           Row(
                             children: [
-                              Expanded(child: StatTile(label: l.paidConfirmed, value: f.money(r.confirmedOnSales), color: AppColors.success)),
-                              Expanded(child: StatTile(label: l.pendingCheques, value: f.money(r.pendingOnSales), color: AppColors.warning)),
+                              Expanded(
+                                child: StatTile(
+                                  label: l.paidConfirmed,
+                                  value: f.money(r.confirmedOnSales),
+                                  color: AppColors.success,
+                                ),
+                              ),
+                              Expanded(
+                                child: StatTile(
+                                  label: l.pendingCheques,
+                                  value: f.money(r.pendingOnSales),
+                                  color: AppColors.warning,
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 14),
@@ -195,7 +219,10 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                   ),
                   SectionHeader(l.productWiseSales),
                   if (r.products.isEmpty)
-                    Padding(padding: const EdgeInsets.all(8), child: Text(l.noSalesInPeriod, style: theme.textTheme.bodyMedium))
+                    Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Text(l.noSalesInPeriod, style: theme.textTheme.bodyMedium),
+                    )
                   else
                     Card(
                       child: Column(
@@ -234,7 +261,10 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                   if (_period != ReportPeriod.day) ...[
                     SectionHeader(l.customerWiseSales),
                     if (r.customers.isEmpty)
-                      Padding(padding: const EdgeInsets.all(8), child: Text(l.noSalesInPeriod, style: theme.textTheme.bodyMedium))
+                      Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Text(l.noSalesInPeriod, style: theme.textTheme.bodyMedium),
+                      )
                     else
                       Card(
                         child: Column(
@@ -251,11 +281,12 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                       ),
                   ],
                   SectionHeader(l.salesInPeriod),
-                  for (final s in r.sales)
-                    Padding(
-                      padding: EdgeInsets.zero,
-                      child: SaleCard(sale: s, onTap: () => context.push<void>('/sale/${s.sale.id}')),
-                    ),
+                  LedgerGroup(
+                    margin: const EdgeInsets.symmetric(vertical: 4),
+                    children: [
+                      for (final s in r.sales) SaleCard(sale: s, onTap: () => context.push<void>('/sale/${s.sale.id}')),
+                    ],
+                  ),
                 ],
               );
             },
@@ -284,7 +315,10 @@ class _Row extends StatelessWidget {
           Expanded(child: Text(label, style: bold ? theme.textTheme.titleMedium : theme.textTheme.bodyLarge)),
           Text(
             value,
-            style: (bold ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)?.copyWith(color: color, fontWeight: FontWeight.w800),
+            style: (bold ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ],
       ),
@@ -327,8 +361,8 @@ class _ProductReportScreenState extends ConsumerState<ProductReportScreen> {
       ),
       body: report == null
           ? (ledger.isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : EmptyState(icon: Icons.grass, title: l.recordNotFound))
+                ? const Center(child: CircularProgressIndicator())
+                : EmptyState(icon: Icons.grass, title: l.recordNotFound))
           : ListView(
               padding: const EdgeInsets.only(bottom: 32, top: 8),
               children: [
@@ -347,8 +381,12 @@ class _ProductReportScreenState extends ConsumerState<ProductReportScreen> {
                         children: [
                           Row(
                             children: [
-                              Expanded(child: StatTile(label: l.totalSalesValue, value: f.money(report.totalAmount))),
-                              Expanded(child: StatTile(label: l.numberOfSales, value: '${report.transactions}')),
+                              Expanded(
+                                child: StatTile(label: l.totalSalesValue, value: f.money(report.totalAmount)),
+                              ),
+                              Expanded(
+                                child: StatTile(label: l.numberOfSales, value: '${report.transactions}'),
+                              ),
                             ],
                           ),
                           if (report.byUnit.isNotEmpty) const Divider(height: 28),
@@ -380,7 +418,10 @@ class _ProductReportScreenState extends ConsumerState<ProductReportScreen> {
                   child: Text(l.dateWiseSales, style: theme.textTheme.titleMedium),
                 ),
                 if (report.lines.isEmpty)
-                  Padding(padding: const EdgeInsets.all(20), child: Text(l.noSalesInPeriod, style: theme.textTheme.bodyMedium))
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(l.noSalesInPeriod, style: theme.textTheme.bodyMedium),
+                  )
                 else
                   for (final line in report.lines)
                     Padding(
@@ -388,7 +429,9 @@ class _ProductReportScreenState extends ConsumerState<ProductReportScreen> {
                       child: Card(
                         child: ListTile(
                           title: Text('${line.customerName} · ${f.date(line.date)}'),
-                          subtitle: Text('${f.digits(Qty.format(line.quantityMilli))} ${unitLabel(line.unit, l)} × ${f.money(line.rate)}'),
+                          subtitle: Text(
+                            '${f.digits(Qty.format(line.quantityMilli))} ${unitLabel(line.unit, l)} × ${f.money(line.rate)}',
+                          ),
                           trailing: Text(f.money(line.total), style: theme.textTheme.titleSmall),
                           onTap: () => context.push<void>('/sale/${line.saleId}'),
                         ),

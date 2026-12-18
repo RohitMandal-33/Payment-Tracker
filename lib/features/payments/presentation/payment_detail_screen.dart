@@ -20,7 +20,8 @@ import 'payment_providers.dart';
 
 /// "2,000 KG × NPR 35" with the product name first when there is one.
 String _goodsText(Payment p, Fmt f, AppLocalizations l) {
-  final line = '${f.digits(Qty.format(p.goodsQuantityMilli!))} ${unitLabel(p.goodsUnit!, l)} × ${f.money(p.goodsRate!)}';
+  final line =
+      '${f.digits(Qty.format(p.goodsQuantityMilli!))} ${unitLabel(p.goodsUnit!, l)} × ${f.money(p.goodsRate!)}';
   return p.goodsName == null ? line : '${p.goodsName}: $line';
 }
 
@@ -75,7 +76,7 @@ class PaymentDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.paymentDetails)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           Card(
             child: Padding(
@@ -111,7 +112,12 @@ class PaymentDetailScreen extends ConsumerWidget {
                       onTap: () => context.push<void>('/people/${person.id}'),
                       child: Row(
                         children: [
-                          Flexible(child: Text(person.name, style: theme.textTheme.titleMedium?.copyWith(color: AppColors.seed))),
+                          Flexible(
+                            child: Text(
+                              person.name,
+                              style: theme.textTheme.titleMedium?.copyWith(color: AppColors.seed),
+                            ),
+                          ),
                           const SizedBox(width: 8),
                           CategoryPill(person.category),
                         ],
@@ -143,13 +149,19 @@ class PaymentDetailScreen extends ConsumerWidget {
                   const Divider(),
                   DetailRow(label: l.time, value: f.time(p.paymentDate)),
                   const Divider(),
+                  ReferenceRow(p.id),
+                  const Divider(),
                   DetailRow(label: l.recordedAt, value: f.dateTime(p.createdAt)),
                   if (p.updatedAt.difference(p.createdAt).inSeconds.abs() > 1) ...[
                     const Divider(),
                     DetailRow(label: l.lastEdited, value: f.dateTime(p.updatedAt)),
                   ],
                   const Divider(),
-                  DetailRow(label: l.backupStatus, value: '', child: Align(alignment: Alignment.centerLeft, child: SyncBadge(p.syncStatus))),
+                  DetailRow(
+                    label: l.backupStatus,
+                    value: '',
+                    child: Align(alignment: Alignment.centerLeft, child: SyncBadge(p.syncStatus)),
+                  ),
                 ],
               ),
             ),
@@ -162,7 +174,10 @@ class PaymentDetailScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: const BorderSide(color: AppColors.danger)),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.danger,
+              side: const BorderSide(color: AppColors.danger),
+            ),
             onPressed: () => _delete(context, ref),
             icon: const Icon(Icons.delete_outline),
             label: Text(l.delete),

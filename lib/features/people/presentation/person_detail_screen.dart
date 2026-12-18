@@ -33,11 +33,8 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
   DateSelection _date = const DateSelection.all();
   PaymentType? _type;
 
-  PaymentFilter _filter() => PaymentFilter(
-    personId: widget.personId,
-    range: _date.resolve(DateTime.now(), context.fmt.calendar),
-    type: _type,
-  );
+  PaymentFilter _filter() =>
+      PaymentFilter(personId: widget.personId, range: _date.resolve(DateTime.now(), context.fmt.calendar), type: _type);
 
   Future<void> _archive(Person person, bool archive) async {
     final l = context.l10n;
@@ -133,7 +130,10 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
               }
             },
             itemBuilder: (_) => [
-              PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.editPerson))),
+              PopupMenuItem(
+                value: 'edit',
+                child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.editPerson)),
+              ),
               PopupMenuItem(
                 value: 'archive',
                 child: ListTile(
@@ -154,7 +154,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
       ),
       floatingActionButton: person.isArchived
           ? null
-          : FloatingActionButton.extended(
+          : SolidFab(
               onPressed: () => context.push<void>('/payment/new?personId=${person.id}'),
               icon: const Icon(Icons.add),
               label: Text(l.addPayment),
@@ -171,28 +171,23 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: InfoBanner(message: l.archivedBanner, icon: Icons.inventory_2_outlined),
             ),
-          DatePresetChips(value: _date, onChanged: (v) => setState(() => _date = v)),
-          const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                ChoiceChip(label: Text(l.allTypes), selected: _type == null, onSelected: (_) => setState(() => _type = null)),
-                const SizedBox(width: 8),
-                for (final t in PaymentType.values) ...[
-                  ChoiceChip(
-                    label: Text(t.label(l)),
-                    selected: _type == t,
-                    onSelected: (_) => setState(() => _type = _type == t ? null : t),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-              ],
-            ),
+          FilterBar(
+            children: [
+              DateFilterPill(value: _date, onChanged: (v) => setState(() => _date = v)),
+              DropdownPill<PaymentType>(
+                placeholder: l.filterType,
+                allLabel: l.allTypes,
+                items: {for (final t in PaymentType.values) t: t.label(l)},
+                value: _type,
+                onChanged: (v) => setState(() => _type = v),
+              ),
+            ],
           ),
           filtered.when(
-            loading: () => const Padding(padding: EdgeInsets.all(48), child: Center(child: CircularProgressIndicator())),
+            loading: () => const Padding(
+              padding: EdgeInsets.all(48),
+              child: Center(child: CircularProgressIndicator()),
+            ),
             error: (e, _) => ErrorView(e),
             data: (rows) {
               if (rows.isEmpty) {
@@ -215,14 +210,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                   children.add(DateGroupHeader(day: day, total: dayTotal));
                 }
                 children.add(
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: PaymentCard(
-                      row: r,
-                      showPerson: false,
-                      onTap: () => context.push<void>('/payment/${r.payment.id}'),
-                    ),
-                  ),
+                  PaymentCard(row: r, showPerson: false, onTap: () => context.push<void>('/payment/${r.payment.id}')),
                 );
               }
               return Column(
@@ -235,7 +223,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(color: AppColors.seed),
                     ),
                   ),
-                  ...children,
+                  ...groupLedgerRows(children),
                 ],
               );
             },
@@ -287,15 +275,23 @@ class _Overview extends StatelessWidget {
             const Divider(height: 28),
             Row(
               children: [
-                Expanded(child: StatTile(label: l.totalPaid, value: f.money(totals.total), color: AppColors.seed)),
-                Expanded(child: StatTile(label: l.transactions, value: '${totals.count}')),
+                Expanded(
+                  child: StatTile(label: l.totalPaid, value: f.money(totals.total), color: AppColors.seed),
+                ),
+                Expanded(
+                  child: StatTile(label: l.transactions, value: '${totals.count}'),
+                ),
               ],
             ),
             const SizedBox(height: 14),
             Row(
               children: [
-                Expanded(child: StatTile(label: l.totalAdvance, value: f.money(totals.advance), color: AppColors.advance)),
-                Expanded(child: StatTile(label: l.totalNormal, value: f.money(totals.normal), color: AppColors.normal)),
+                Expanded(
+                  child: StatTile(label: l.totalAdvance, value: f.money(totals.advance), color: AppColors.advance),
+                ),
+                Expanded(
+                  child: StatTile(label: l.totalNormal, value: f.money(totals.normal), color: AppColors.normal),
+                ),
               ],
             ),
           ],

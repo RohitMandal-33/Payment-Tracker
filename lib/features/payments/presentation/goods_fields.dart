@@ -38,9 +38,8 @@ class GoodsDraft {
   /// Both quantity and rate, or nothing at all.
   bool get isComplete => value != null;
 
-  GoodsInput? toInput() => isComplete
-      ? GoodsInput(name: name, quantityMilli: quantityMilli!, unit: unit, ratePaisa: ratePaisa!)
-      : null;
+  GoodsInput? toInput() =>
+      isComplete ? GoodsInput(name: name, quantityMilli: quantityMilli!, unit: unit, ratePaisa: ratePaisa!) : null;
 
   void load(Payment p) {
     if (!p.hasGoods) return;
@@ -133,12 +132,12 @@ class GoodsFields extends ConsumerWidget {
         Material(
           color: AppColors.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(14),
             side: const BorderSide(color: AppColors.fieldBorder),
           ),
           child: InkWell(
             key: const ValueKey('goods-product'),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(14),
             onTap: () => _pickProduct(context, ref),
             child: Padding(
               padding: const EdgeInsets.all(14),
@@ -149,7 +148,9 @@ class GoodsFields extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       draft.name ?? l.chooseProduct,
-                      style: theme.textTheme.titleMedium?.copyWith(color: draft.name == null ? AppColors.textMuted : null),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: draft.name == null ? AppColors.textMuted : null,
+                      ),
                     ),
                   ),
                   if (draft.name != null)
@@ -189,7 +190,10 @@ class GoodsFields extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 10),
-            Expanded(flex: 4, child: UnitSelector(unit: draft.unit, onTap: () => _pickUnit(context, ref))),
+            Expanded(
+              flex: 4,
+              child: UnitSelector(unit: draft.unit, onTap: () => _pickUnit(context, ref)),
+            ),
           ],
         ),
         const SizedBox(height: 12),
@@ -202,7 +206,9 @@ class GoodsFields extends ConsumerWidget {
           onChanged: (_) => onChanged(),
           style: theme.textTheme.titleLarge,
           decoration: InputDecoration(
-            labelText: advance ? l.agreedRatePerUnit(unitLabel(draft.unit, l)) : l.ratePerUnit(unitLabel(draft.unit, l)),
+            labelText: advance
+                ? l.agreedRatePerUnit(unitLabel(draft.unit, l))
+                : l.ratePerUnit(unitLabel(draft.unit, l)),
             prefixText: '${l.currencySymbol} ',
             errorText: rateError ? l.invalidAmountError : null,
           ),
@@ -232,7 +238,9 @@ class GoodsFields extends ConsumerWidget {
                     Text(
                       paid < value
                           ? l.goodsAdvanceLeft(f.money(paid), f.money(value - paid))
-                          : (paid == value ? l.goodsAdvanceCoversAll : l.goodsAdvanceMoreThanValue(f.money(paid - value))),
+                          : (paid == value
+                                ? l.goodsAdvanceCoversAll
+                                : l.goodsAdvanceMoreThanValue(f.money(paid - value))),
                       key: const ValueKey('goods-advance-left'),
                       style: theme.textTheme.bodyMedium,
                     ),

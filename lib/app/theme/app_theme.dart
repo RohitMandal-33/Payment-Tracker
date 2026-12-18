@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'ledger_style.dart';
 import 'ledger_tokens.dart';
@@ -140,7 +141,10 @@ class AppTheme {
     );
 
     const radius8 = BorderRadius.all(Radius.circular(8));
-    const rounded = RoundedRectangleBorder(borderRadius: radius8);
+    // Soft, generous corners: 14 for controls, 20 for cards.
+    const radius14 = BorderRadius.all(Radius.circular(14));
+    const rounded = RoundedRectangleBorder(borderRadius: radius14);
+    const cream = LedgerTokens.ledgerCream;
     const fieldSide = BorderSide(color: LedgerTokens.fieldBorder);
 
     final base = ThemeData(
@@ -155,24 +159,32 @@ class AppTheme {
       scaffoldBackgroundColor: page,
       canvasColor: page,
       dividerColor: LedgerTokens.paperLines,
+      // Every screen opens under the same Forest Green band as Home, with
+      // rounded lower corners.
       appBarTheme: AppBarTheme(
-        backgroundColor: page,
-        foregroundColor: ink,
+        backgroundColor: LedgerTokens.forestGreen,
+        foregroundColor: cream,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: textTheme.titleLarge,
-        iconTheme: const IconThemeData(color: ink),
-        shape: const Border(bottom: BorderSide(color: LedgerTokens.paperLines)),
+        toolbarHeight: 64,
+        titleSpacing: 20,
+        titleTextStyle: textTheme.titleLarge?.copyWith(color: cream),
+        iconTheme: const IconThemeData(color: cream),
+        actionsIconTheme: const IconThemeData(color: cream),
+        systemOverlayStyle: SystemUiOverlayStyle.light,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(bottom: Radius.circular(24))),
       ),
-      cardTheme: const CardThemeData(
+      cardTheme: CardThemeData(
         color: LedgerTokens.paperWhite,
-        elevation: 0,
+        elevation: sun ? 0 : 1,
+        shadowColor: LedgerTokens.ledgerInk.withValues(alpha: 0.14),
+        surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: radius8,
-          side: BorderSide(color: LedgerTokens.paperLines),
+          borderRadius: const BorderRadius.all(Radius.circular(20)),
+          side: sun ? const BorderSide(color: LedgerTokens.paperLines) : BorderSide.none,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -203,25 +215,23 @@ class AppTheme {
           textStyle: textTheme.labelLarge,
         ),
       ),
-      iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-      ),
+      iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(minimumSize: const Size(48, 48))),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: LedgerTokens.paperWhite,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        border: const OutlineInputBorder(borderRadius: radius8, borderSide: fieldSide),
-        enabledBorder: const OutlineInputBorder(borderRadius: radius8, borderSide: fieldSide),
+        border: const OutlineInputBorder(borderRadius: radius14, borderSide: fieldSide),
+        enabledBorder: const OutlineInputBorder(borderRadius: radius14, borderSide: fieldSide),
         focusedBorder: const OutlineInputBorder(
-          borderRadius: radius8,
+          borderRadius: radius14,
           borderSide: BorderSide(color: LedgerTokens.forestGreen, width: 2),
         ),
         errorBorder: const OutlineInputBorder(
-          borderRadius: radius8,
+          borderRadius: radius14,
           borderSide: BorderSide(color: LedgerTokens.terracottaInk, width: 1.5),
         ),
         focusedErrorBorder: const OutlineInputBorder(
-          borderRadius: radius8,
+          borderRadius: radius14,
           borderSide: BorderSide(color: LedgerTokens.terracottaInk, width: 2),
         ),
         labelStyle: textTheme.bodyLarge?.copyWith(color: secondary),
@@ -236,7 +246,7 @@ class AppTheme {
         labelStyle: textTheme.labelMedium?.copyWith(color: ink),
         secondaryLabelStyle: textTheme.labelMedium?.copyWith(color: LedgerTokens.greenInk),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
         side: fieldSide,
         backgroundColor: LedgerTokens.paperWhite,
         selectedColor: LedgerTokens.softCream,
@@ -252,9 +262,8 @@ class AppTheme {
         indicatorShape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith(
-          (states) => IconThemeData(
-            color: states.contains(WidgetState.selected) ? LedgerTokens.forestGreen : secondary,
-          ),
+          (states) =>
+              IconThemeData(color: states.contains(WidgetState.selected) ? LedgerTokens.forestGreen : secondary),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => textTheme.labelMedium?.copyWith(
@@ -263,11 +272,16 @@ class AppTheme {
           ),
         ),
       ),
+      // Tabs sit in the green band.
       tabBarTheme: TabBarThemeData(
-        labelColor: LedgerTokens.greenInk,
-        unselectedLabelColor: secondary,
-        indicatorColor: LedgerTokens.forestGreen,
-        dividerColor: LedgerTokens.paperLines,
+        labelColor: cream,
+        unselectedLabelColor: cream.withValues(alpha: 0.72),
+        indicatorColor: LedgerTokens.mint,
+        indicator: const UnderlineTabIndicator(
+          borderSide: BorderSide(color: LedgerTokens.mint, width: 3),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(3)),
+        ),
+        dividerColor: Colors.transparent,
         labelStyle: textTheme.labelLarge,
         unselectedLabelStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w500),
       ),
@@ -295,7 +309,7 @@ class AppTheme {
         hoverElevation: 3,
         highlightElevation: 3,
         extendedTextStyle: textTheme.labelLarge?.copyWith(fontSize: 16.5),
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(28))),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
@@ -339,13 +353,13 @@ class AppTheme {
         elevation: 3,
         modalElevation: 3,
         dragHandleColor: LedgerTokens.fieldBorder,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: LedgerTokens.paperWhite,
         surfaceTintColor: Colors.transparent,
         elevation: 3,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(24))),
         titleTextStyle: textTheme.titleLarge,
         contentTextStyle: textTheme.bodyLarge,
       ),
@@ -354,7 +368,7 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 3,
         shape: const RoundedRectangleBorder(
-          borderRadius: radius8,
+          borderRadius: radius14,
           side: BorderSide(color: LedgerTokens.paperLines),
         ),
         textStyle: textTheme.bodyLarge,
@@ -369,9 +383,7 @@ class AppTheme {
         headerBackgroundColor: LedgerTokens.forestGreen,
         headerForegroundColor: Colors.white,
       ),
-      timePickerTheme: const TimePickerThemeData(
-        backgroundColor: LedgerTokens.paperWhite,
-      ),
+      timePickerTheme: const TimePickerThemeData(backgroundColor: LedgerTokens.paperWhite),
     );
   }
 }

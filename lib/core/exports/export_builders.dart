@@ -12,6 +12,7 @@ import '../database/app_database.dart';
 import '../utils/date_ranges.dart';
 import '../utils/money.dart';
 import 'export_document.dart';
+import '../utils/ref_code.dart';
 
 /// Turns app data into [ExportDocument]s. Labels use [l] (English by
 /// default, because PDF text shaping for Devanagari is limited); names and
@@ -164,6 +165,7 @@ class ExportBuilders {
       headers: [
         l.date,
         l.time,
+        l.referenceNo,
         if (includePerson) l.paidTo,
         if (includePerson) l.category,
         l.paymentType,
@@ -177,6 +179,7 @@ class ExportBuilders {
           [
             TextCell(_date.format(r.payment.paymentDate)),
             TextCell(_time.format(r.payment.paymentDate)),
+            TextCell(refCode(r.payment.id)),
             if (includePerson) TextCell(r.person.name),
             if (includePerson) TextCell(r.person.category.label(l)),
             TextCell(r.payment.paymentType.label(l)),
@@ -189,6 +192,7 @@ class ExportBuilders {
       footer: [
         TextCell(l.all),
         CountCell(rows.length),
+        const TextCell(''),
         if (includePerson) const TextCell(''),
         if (includePerson) const TextCell(''),
         const TextCell(''),
@@ -212,12 +216,13 @@ class ExportBuilders {
     final total = rows.fold<int>(0, (s, r) => s + r.expense.amount);
     return ExportTable(
       title: l.businessExpenses,
-      headers: [l.date, l.time, l.category, l.description, l.vendor, l.remarks, l.amount],
+      headers: [l.date, l.time, l.referenceNo, l.category, l.description, l.vendor, l.remarks, l.amount],
       rows: [
         for (final r in rows)
           [
             TextCell(_date.format(r.expense.expenseDate)),
             TextCell(_time.format(r.expense.expenseDate)),
+            TextCell(refCode(r.expense.id)),
             TextCell(expenseCategoryName(r.category, l)),
             TextCell(r.expense.description),
             TextCell(r.expense.vendorName ?? ''),
@@ -228,6 +233,7 @@ class ExportBuilders {
       footer: [
         TextCell(l.all),
         CountCell(rows.length),
+        const TextCell(''),
         const TextCell(''),
         const TextCell(''),
         const TextCell(''),
@@ -304,6 +310,7 @@ class ExportBuilders {
     title: l.salesInPeriod,
     headers: [
       l.date,
+      l.referenceNo,
       if (includeCustomer) l.customer,
       l.productsSold,
       l.saleTotal,
@@ -315,6 +322,7 @@ class ExportBuilders {
       for (final s in sales)
         [
           TextCell(_date.format(s.sale.saleDate)),
+          TextCell(refCode(s.sale.id)),
           if (includeCustomer) TextCell(s.customer.name),
           TextCell(
             s.items
@@ -329,6 +337,7 @@ class ExportBuilders {
     ],
     footer: [
       TextCell(l.all),
+      const TextCell(''),
       if (includeCustomer) const TextCell(''),
       CountCell(sales.length),
       MoneyCell(sales.fold(0, (a, s) => a + s.sale.totalAmount)),
@@ -403,6 +412,7 @@ class ExportBuilders {
         if (summary.credit > 0) (l.customerCredit, MoneyCell(summary.credit)),
       ],
       tables: [
+        _statement(sales, payments),
         ExportTable(
           title: l.productsBought,
           headers: [l.product, l.quantity, l.averageRate, l.amount],
@@ -413,6 +423,61 @@ class ExportBuilders {
         ),
         _salesTable(sales, includeCustomer: false),
         _incomingTable(payments),
+      ],
+    );
+  }
+
+  /// A statement of account in date order, as a bank or wallet statement
+  /// reads: each sale is a debit, each payment that counts as money a
+  /// credit, with the balance still due after every line. Pending, bounced
+  /// and cancelled cheques are listed with their status but credit nothing.
+  ExportTable _statement(List<SaleWithDetails> sales, List<PaymentRecord> payments) {
+    final lines = <(DateTime, String, String, int, int, String)>[
+      for (final s in sales)
+        (
+          s.sale.saleDate,
+          refCode(s.sale.id),
+          s.items.map((i) => '${i.productNameSnapshot} ${_qtyText(i.quantityMilli, i.unit, l)}').join(', '),
+          s.sale.totalAmount,
+          0,
+          '',
+        ),
+      for (final p in payments)
+        (
+          p.receivedOn,
+          refCode(p.payment.id),
+          [methodLabel(p.payment.method, l), if (p.cheque != null) p.cheque!.bankName].join(' · '),
+          0,
+          p.state == PaymentState.confirmed ? p.amount : 0,
+          p.cheque == null ? l.stateConfirmed : chequeStatusLabel(p.cheque!.status, l),
+        ),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    var balance = 0;
+    final rows = <List<ExportCell>>[];
+    for (final line in lines) {
+      balance += line.$4 - line.$5;
+      rows.add([
+        TextCell(_date.format(line.$1)),
+        TextCell(line.$2),
+        TextCell(line.$3),
+        line.$4 == 0 ? const TextCell('') : MoneyCell(line.$4),
+        line.$5 == 0 ? const TextCell('') : MoneyCell(line.$5),
+        TextCell(line.$6),
+        MoneyCell(balance),
+      ]);
+    }
+    return ExportTable(
+      title: l.statementOfAccount,
+      headers: [l.date, l.referenceNo, l.description, l.debitSale, l.creditReceived, l.status, l.balanceDue],
+      rows: rows,
+      footer: [
+        TextCell(l.all),
+        CountCell(lines.length),
+        const TextCell(''),
+        MoneyCell(lines.fold(0, (a, x) => a + x.$4)),
+        MoneyCell(lines.fold(0, (a, x) => a + x.$5)),
+        const TextCell(''),
+        MoneyCell(balance),
       ],
     );
   }
@@ -460,6 +525,7 @@ class ExportBuilders {
     title: l.paymentsReceivedHistory,
     headers: [
       l.date,
+      l.referenceNo,
       if (customers != null) l.customer,
       l.method,
       l.chequeNumber,
@@ -473,6 +539,7 @@ class ExportBuilders {
       for (final p in payments)
         [
           TextCell(_date.format(p.payment.paymentDate)),
+          TextCell(refCode(p.payment.id)),
           if (customers != null) TextCell(customers[p.payment.customerId]?.name ?? ''),
           TextCell(methodLabel(p.payment.method, l)),
           TextCell(p.cheque == null || !hasChequeNumber(p.cheque!.chequeNumber) ? '' : p.cheque!.chequeNumber),
@@ -485,6 +552,7 @@ class ExportBuilders {
     ],
     footer: [
       TextCell(l.all),
+      const TextCell(''),
       if (customers != null) const TextCell(''),
       const TextCell(''),
       const TextCell(''),

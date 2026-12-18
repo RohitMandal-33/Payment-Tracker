@@ -28,13 +28,14 @@ class PdfRenderer {
         await font('NotoSansDevanagari-Bold'),
       ],
     );
-    const accent = PdfColor.fromInt(0xFF0B6E4F);
+    const accent = PdfColor.fromInt(0xFF1F6E5E);
     const light = PdfColor.fromInt(0xFFE8F3EF);
 
     final pdf = pw.Document(theme: theme, title: doc.title, author: 'Business Payment Register');
     pdf.addPage(
       pw.MultiPage(
-        pageFormat: PdfPageFormat.a4,
+        // Wide ledgers print across the page.
+        pageFormat: doc.tables.any((t) => t.headers.length > 7) ? PdfPageFormat.a4.landscape : PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(32),
         footer: (context) => pw.Container(
           alignment: pw.Alignment.centerRight,
@@ -85,11 +86,12 @@ class PdfRenderer {
   }
 
   List<pw.Widget> _table(ExportTable table, PdfColor accent) {
+    // A column of amounts or counts aligns right, even where some of its
+    // cells are blank (a statement's debit and credit columns).
     final numeric = <int, pw.Alignment>{};
-    final sample = table.rows.isNotEmpty ? table.rows.first : table.footer;
-    if (sample != null) {
-      for (var i = 0; i < sample.length; i++) {
-        if (sample[i] is! TextCell) numeric[i] = pw.Alignment.centerRight;
+    for (final row in [...table.rows, ?table.footer]) {
+      for (var i = 0; i < row.length; i++) {
+        if (row[i] is! TextCell) numeric[i] = pw.Alignment.centerRight;
       }
     }
     final data = [

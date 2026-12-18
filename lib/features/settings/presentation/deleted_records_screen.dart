@@ -37,7 +37,8 @@ class DeletedRecordsScreen extends ConsumerWidget {
     final sales = ref.watch(_deletedSalesProvider).value ?? const [];
     final incoming = ref.watch(_deletedIncomingProvider).value ?? const [];
     final customers = ref.watch(_deletedCustomersProvider).value ?? const [];
-    final empty = people.isEmpty &&
+    final empty =
+        people.isEmpty &&
         payments.isEmpty &&
         expenses.isEmpty &&
         sales.isEmpty &&
@@ -49,7 +50,7 @@ class DeletedRecordsScreen extends ConsumerWidget {
       body: empty
           ? EmptyState(icon: Icons.delete_sweep_outlined, title: l.nothingDeleted, message: l.deletedRecordsHint)
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
                 Text(l.deletedRecordsHint, style: theme.textTheme.bodyMedium),
                 if (people.isNotEmpty) SectionHeader(l.peopleTitle),
@@ -73,7 +74,8 @@ class DeletedRecordsScreen extends ConsumerWidget {
                       subtitle: Text('${r.payment.purpose}\n${l.deletedOn(f.date(r.payment.deletedAt!))}'),
                       isThreeLine: true,
                       trailing: TextButton(
-                        onPressed: () => _run(context, () => ref.read(paymentsRepositoryProvider).restorePayment(r.payment.id)),
+                        onPressed: () =>
+                            _run(context, () => ref.read(paymentsRepositoryProvider).restorePayment(r.payment.id)),
                         child: Text(l.restore),
                       ),
                     ),
@@ -83,10 +85,13 @@ class DeletedRecordsScreen extends ConsumerWidget {
                   Card(
                     child: ListTile(
                       title: Text('${r.expense.description} · ${f.money(r.expense.amount)}'),
-                      subtitle: Text('${expenseCategoryName(r.category, l)}\n${l.deletedOn(f.date(r.expense.deletedAt!))}'),
+                      subtitle: Text(
+                        '${expenseCategoryName(r.category, l)}\n${l.deletedOn(f.date(r.expense.deletedAt!))}',
+                      ),
                       isThreeLine: true,
                       trailing: TextButton(
-                        onPressed: () => _run(context, () => ref.read(expensesRepositoryProvider).restoreExpense(r.expense.id)),
+                        onPressed: () =>
+                            _run(context, () => ref.read(expensesRepositoryProvider).restoreExpense(r.expense.id)),
                         child: Text(l.restore),
                       ),
                     ),
@@ -98,7 +103,8 @@ class DeletedRecordsScreen extends ConsumerWidget {
                       title: Text(c.name),
                       subtitle: Text(l.deletedOn(f.date(c.deletedAt!))),
                       trailing: TextButton(
-                        onPressed: () => _run(context, () => ref.read(customersRepositoryProvider).restoreCustomer(c.id)),
+                        onPressed: () =>
+                            _run(context, () => ref.read(customersRepositoryProvider).restoreCustomer(c.id)),
                         child: Text(l.restore),
                       ),
                     ),
@@ -124,7 +130,8 @@ class DeletedRecordsScreen extends ConsumerWidget {
                       subtitle: Text('${methodLabel(payment.method, l)}\n${l.deletedOn(f.date(payment.deletedAt!))}'),
                       isThreeLine: true,
                       trailing: TextButton(
-                        onPressed: () => _run(context, () => ref.read(salesRepositoryProvider).restorePayment(payment.id)),
+                        onPressed: () =>
+                            _run(context, () => ref.read(salesRepositoryProvider).restorePayment(payment.id)),
                         child: Text(l.restore),
                       ),
                     ),

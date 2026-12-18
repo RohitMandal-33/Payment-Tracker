@@ -121,7 +121,7 @@ class _PersonFormScreenState extends ConsumerState<PersonFormScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
             TextFormField(
               controller: _name,
@@ -165,14 +165,20 @@ class _PersonFormScreenState extends ConsumerState<PersonFormScreen> {
               controller: _phone,
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.next,
-              decoration: InputDecoration(labelText: '${l.phone} (${l.optional})', prefixIcon: const Icon(Icons.phone_outlined)),
+              decoration: InputDecoration(
+                labelText: '${l.phone} (${l.optional})',
+                prefixIcon: const Icon(Icons.phone_outlined),
+              ),
             ),
             const SizedBox(height: 14),
             TextFormField(
               controller: _address,
               textInputAction: TextInputAction.next,
               textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(labelText: '${l.address} (${l.optional})', prefixIcon: const Icon(Icons.place_outlined)),
+              decoration: InputDecoration(
+                labelText: '${l.address} (${l.optional})',
+                prefixIcon: const Icon(Icons.place_outlined),
+              ),
             ),
             const SizedBox(height: 14),
             TextFormField(
@@ -211,12 +217,12 @@ class _CategoryButton extends StatelessWidget {
     return Material(
       color: selected ? AppColors.categoryBg(category) : AppColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(14),
         side: BorderSide(color: selected ? color : AppColors.fieldBorder, width: selected ? 2 : 1),
       ),
       child: InkWell(
         key: ValueKey('category-${category.name}'),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

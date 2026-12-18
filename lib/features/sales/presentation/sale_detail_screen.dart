@@ -8,11 +8,13 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/common.dart';
+import '../../../shared/widgets/ledger.dart';
 import '../../../shared/widgets/dialogs.dart';
 import '../domain/sales_models.dart';
 import 'audit_trail.dart';
 import 'customer_detail_screen.dart';
 import 'sales_widgets.dart';
+import '../../../core/utils/ref_code.dart';
 
 class SaleDetailScreen extends ConsumerWidget {
   const SaleDetailScreen({super.key, required this.saleId});
@@ -79,7 +81,7 @@ class SaleDetailScreen extends ConsumerWidget {
         ],
       ),
       floatingActionButton: m.open > 0
-          ? FloatingActionButton.extended(
+          ? SolidFab(
               key: const ValueKey('sale-record-payment'),
               onPressed: () => context.push<void>('/incoming/new?customerId=${d.customer.id}&saleId=$saleId'),
               icon: const Icon(Icons.payments_outlined),
@@ -87,13 +89,14 @@ class SaleDetailScreen extends ConsumerWidget {
             )
           : null,
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
         children: [
           Card(
             child: ListTile(
               leading: InitialAvatar(name: d.customer.name),
               title: Text(d.customer.name, style: theme.textTheme.titleMedium),
-              subtitle: Text(f.fullDateBoth(d.sale.saleDate)),
+              subtitle: Text('${f.fullDateBoth(d.sale.saleDate)}\n${l.referenceNo} ${refCode(d.sale.id)}'),
+              isThreeLine: true,
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push<void>('/customer/${d.customer.id}'),
             ),
@@ -136,7 +139,10 @@ class SaleDetailScreen extends ConsumerWidget {
                   ),
                   if (d.sale.remarks != null) ...[
                     const SizedBox(height: 10),
-                    Align(alignment: Alignment.centerLeft, child: Text(d.sale.remarks!, style: theme.textTheme.bodyMedium)),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(d.sale.remarks!, style: theme.textTheme.bodyMedium),
+                    ),
                   ],
                 ],
               ),
@@ -146,16 +152,18 @@ class SaleDetailScreen extends ConsumerWidget {
           MoneyBreakdown(total: m.total, paid: m.confirmed, pending: m.pending, outstanding: m.outstanding),
           SectionHeader(l.paymentsForThisSale),
           if (payments.isEmpty)
-            Padding(padding: const EdgeInsets.all(12), child: Text(l.noPaymentsForSale, style: theme.textTheme.bodyMedium))
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(l.noPaymentsForSale, style: theme.textTheme.bodyMedium),
+            )
           else
-            for (final p in payments)
-              Padding(
-                padding: EdgeInsets.zero,
-                child: IncomingPaymentTile(
-                  record: p,
-                  onTap: () => context.push<void>('/incoming/${p.payment.id}'),
-                ),
-              ),
+            LedgerGroup(
+              margin: const EdgeInsets.symmetric(vertical: 4),
+              children: [
+                for (final p in payments)
+                  IncomingPaymentTile(record: p, onTap: () => context.push<void>('/incoming/${p.payment.id}')),
+              ],
+            ),
           AuditTrail(recordIds: [saleId]),
         ],
       ),

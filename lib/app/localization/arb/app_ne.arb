@@ -749,5 +749,15 @@
   "attentionNotBackedUp": "ब्याकअप भएको छैन",
   "attentionBackupFailed": "ब्याकअप असफल",
   "attentionBackupPending": "{count, plural, other{{count} ब्याकअप बाँकी}}",
-  "attentionChequesDue": "{count, plural, other{{count} चेकको मिति आयो}}"
+  "attentionChequesDue": "{count, plural, other{{count} चेकको मिति आयो}}",
+  "quickActionsTitle": "के लेख्ने?",
+  "quickSaleHint": "ग्राहकलाई बेचेको सामान",
+  "quickReceiveHint": "ग्राहकबाट नगद, चेक वा बैंक",
+  "quickPersonPaymentHint": "ज्याला, पेस्की वा सामानको भुक्तानी",
+  "quickExpenseHint": "डिजेल, बोरा, मर्मत र अन्य खर्च",
+  "referenceNo": "सन्दर्भ नं.",
+  "statementOfAccount": "खाता विवरण",
+  "debitSale": "डेबिट (बिक्री)",
+  "creditReceived": "क्रेडिट (प्राप्त)",
+  "balanceDue": "बाँकी रकम"
 }

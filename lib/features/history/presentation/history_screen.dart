@@ -88,9 +88,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> with SingleTicker
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: SolidFab(
         key: const ValueKey('history-add'),
-        heroTag: 'fab-history-add',
         onPressed: () => context.push<void>(route),
         backgroundColor: color,
         icon: const Icon(Icons.add),
@@ -136,7 +135,11 @@ class _PaymentsTabState extends ConsumerState<_PaymentsTab> with AutomaticKeepAl
   );
 
   bool get _hasFilters =>
-      _date.preset != DatePreset.all || _personId != null || _category != null || _type != null || _search.text.isNotEmpty;
+      _date.preset != DatePreset.all ||
+      _personId != null ||
+      _category != null ||
+      _type != null ||
+      _search.text.isNotEmpty;
 
   void _clear() => setState(() {
     _date = const DateSelection.all();
@@ -181,59 +184,47 @@ class _PaymentsTabState extends ConsumerState<_PaymentsTab> with AutomaticKeepAl
             ),
           ),
         ),
-        DatePresetChips(
-          value: _date,
-          onChanged: (v) => setState(() => _date = v),
-          presets: const [
-            DatePreset.all,
-            DatePreset.today,
-            DatePreset.yesterday,
-            DatePreset.thisWeek,
-            DatePreset.thisMonth,
-            DatePreset.custom,
-          ],
-        ),
-        const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              InputChip(
-                key: const ValueKey('filter-person'),
-                avatar: const Icon(Icons.person_outline, size: 18),
-                label: Text(person?.name ?? l.filterPerson),
-                selected: _personId != null,
-                onPressed: () async {
-                  final id = await showPersonPicker(context, selectedId: _personId);
-                  if (id != null) setState(() => _personId = id);
-                },
-                onDeleted: _personId == null ? null : () => setState(() => _personId = null),
-              ),
-              const SizedBox(width: 8),
-              _MenuChip<PersonCategory>(
-                label: _category?.label(l) ?? l.filterCategory,
-                icon: Icons.category_outlined,
-                active: _category != null,
-                items: {for (final c in PersonCategory.values) c: c.label(l)},
-                onSelected: (v) => setState(() => _category = v),
-                onClear: () => setState(() => _category = null),
-              ),
-              const SizedBox(width: 8),
-              _MenuChip<PaymentType>(
-                label: _type?.label(l) ?? l.filterType,
-                icon: Icons.swap_horiz,
-                active: _type != null,
-                items: {for (final t in PaymentType.values) t: t.label(l)},
-                onSelected: (v) => setState(() => _type = v),
-                onClear: () => setState(() => _type = null),
-              ),
-              if (_hasFilters) ...[
-                const SizedBox(width: 8),
-                ActionChip(avatar: const Icon(Icons.filter_alt_off, size: 18), label: Text(l.clearFilters), onPressed: _clear),
+        FilterBar(
+          onClear: _hasFilters ? _clear : null,
+          children: [
+            DateFilterPill(
+              value: _date,
+              onChanged: (v) => setState(() => _date = v),
+              presets: const [
+                DatePreset.all,
+                DatePreset.today,
+                DatePreset.yesterday,
+                DatePreset.thisWeek,
+                DatePreset.thisMonth,
+                DatePreset.custom,
               ],
-            ],
-          ),
+            ),
+            FilterPill(
+              key: const ValueKey('filter-person'),
+              label: person?.name ?? l.filterPerson,
+              active: _personId != null,
+              onTap: (_) async {
+                final id = await showPersonPicker(context, selectedId: _personId);
+                if (id != null) setState(() => _personId = id);
+              },
+              onClear: () => setState(() => _personId = null),
+            ),
+            DropdownPill<PersonCategory>(
+              placeholder: l.filterCategory,
+              allLabel: l.all,
+              items: {for (final c in PersonCategory.values) c: c.label(l)},
+              itemIcon: personCategoryIcon,
+              value: _category,
+              onChanged: (v) => setState(() => _category = v),
+            ),
+            DropdownPill<PaymentType>(
+              placeholder: l.filterType,
+              allLabel: l.allTypes,
+              items: {for (final t in PaymentType.values) t: t.label(l)},
+              value: _type,
+              onChanged: (v) => setState(() => _type = v),
+            ),
+          ],
         ),
         Expanded(
           child: async.when(
@@ -288,14 +279,9 @@ class _PaymentsTabState extends ConsumerState<_PaymentsTab> with AutomaticKeepAl
             .fold<int>(0, (s, x) => s + x.payment.amount);
         widgets.add(DateGroupHeader(day: day, total: total));
       }
-      widgets.add(
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: PaymentCard(row: r, onTap: () => context.push<void>('/payment/${r.payment.id}')),
-        ),
-      );
+      widgets.add(PaymentCard(row: r, onTap: () => context.push<void>('/payment/${r.payment.id}')));
     }
-    return widgets;
+    return groupLedgerRows(widgets);
   }
 }
 
@@ -358,7 +344,6 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> with AutomaticKeepAl
     final filter = _filter();
     final async = ref.watch(expensesProvider(filter));
     final categories = ref.watch(allExpenseCategoriesProvider).value ?? const <CategoryWithUsage>[];
-    final selectedCategory = categories.where((c) => c.category.id == _categoryId).firstOrNull?.category;
 
     return Column(
       children: [
@@ -376,48 +361,39 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> with AutomaticKeepAl
             ),
           ),
         ),
-        DatePresetChips(
-          value: _date,
-          onChanged: (v) => setState(() => _date = v),
-          presets: const [
-            DatePreset.all,
-            DatePreset.today,
-            DatePreset.yesterday,
-            DatePreset.thisWeek,
-            DatePreset.thisMonth,
-            DatePreset.custom,
-          ],
-        ),
-        const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              _MenuChip<String>(
-                label: selectedCategory == null ? l.filterCategory : expenseCategoryName(selectedCategory, l),
-                icon: Icons.category_outlined,
-                active: _categoryId != null,
-                items: {for (final c in categories) c.category.id: expenseCategoryName(c.category, l)},
-                onSelected: (v) => setState(() => _categoryId = v),
-                onClear: () => setState(() => _categoryId = null),
-              ),
-              const SizedBox(width: 8),
-              if (_vendors.isNotEmpty || _vendor != null)
-                _MenuChip<String>(
-                  label: _vendor ?? l.filterVendor,
-                  icon: Icons.storefront_outlined,
-                  active: _vendor != null,
-                  items: {for (final v in _vendors) v: v},
-                  onSelected: (v) => setState(() => _vendor = v),
-                  onClear: () => setState(() => _vendor = null),
-                ),
-              if (_hasFilters) ...[
-                const SizedBox(width: 8),
-                ActionChip(avatar: const Icon(Icons.filter_alt_off, size: 18), label: Text(l.clearFilters), onPressed: _clear),
+        FilterBar(
+          onClear: _hasFilters ? _clear : null,
+          children: [
+            DateFilterPill(
+              value: _date,
+              onChanged: (v) => setState(() => _date = v),
+              presets: const [
+                DatePreset.all,
+                DatePreset.today,
+                DatePreset.yesterday,
+                DatePreset.thisWeek,
+                DatePreset.thisMonth,
+                DatePreset.custom,
               ],
-            ],
-          ),
+            ),
+            DropdownPill<String>(
+              placeholder: l.filterCategory,
+              allLabel: l.all,
+              items: {for (final c in categories) c.category.id: expenseCategoryName(c.category, l)},
+              value: _categoryId,
+              onChanged: (v) => setState(() => _categoryId = v),
+            ),
+            if (_vendors.isNotEmpty || _vendor != null)
+              DropdownPill<String>(
+                placeholder: l.filterVendor,
+                allLabel: l.all,
+                items: {
+                  for (final v in {..._vendors, ?_vendor}) v: v,
+                },
+                value: _vendor,
+                onChanged: (v) => setState(() => _vendor = v),
+              ),
+          ],
         ),
         Expanded(
           child: async.when(
@@ -439,12 +415,7 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> with AutomaticKeepAl
                       .fold<int>(0, (s, x) => s + x.expense.amount);
                   children.add(DateGroupHeader(day: day, total: total));
                 }
-                children.add(
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: ExpenseCard(row: r, onTap: () => context.push<void>('/expense/${r.expense.id}')),
-                  ),
-                );
+                children.add(ExpenseCard(row: r, onTap: () => context.push<void>('/expense/${r.expense.id}')));
               }
               return ListView(
                 padding: const EdgeInsets.only(bottom: 100),
@@ -469,7 +440,7 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> with AutomaticKeepAl
                       ],
                     ),
                   ),
-                  ...children,
+                  ...groupLedgerRows(children),
                 ],
               );
             },
@@ -531,45 +502,32 @@ class _CustomerFilters extends ConsumerWidget {
             ),
           ),
         ),
-        DatePresetChips(
-          value: date,
-          onChanged: onDate,
-          presets: const [
-            DatePreset.all,
-            DatePreset.today,
-            DatePreset.yesterday,
-            DatePreset.thisWeek,
-            DatePreset.thisMonth,
-            DatePreset.custom,
-          ],
-        ),
-        const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              InputChip(
-                key: const ValueKey('filter-customer'),
-                avatar: const Icon(Icons.storefront_outlined, size: 18),
-                label: Text(customerName ?? l.customer),
-                selected: customerId != null,
-                onPressed: () async {
-                  final id = await showCustomerPicker(context, selectedId: customerId, includeArchived: true);
-                  if (id != null) onCustomer(id);
-                },
-                onDeleted: customerId == null ? null : () => onCustomer(null),
-              ),
-              if (_hasFilters) ...[
-                const SizedBox(width: 8),
-                ActionChip(
-                  avatar: const Icon(Icons.filter_alt_off, size: 18),
-                  label: Text(l.clearFilters),
-                  onPressed: onClear,
-                ),
+        FilterBar(
+          onClear: _hasFilters ? onClear : null,
+          children: [
+            DateFilterPill(
+              value: date,
+              onChanged: onDate,
+              presets: const [
+                DatePreset.all,
+                DatePreset.today,
+                DatePreset.yesterday,
+                DatePreset.thisWeek,
+                DatePreset.thisMonth,
+                DatePreset.custom,
               ],
-            ],
-          ),
+            ),
+            FilterPill(
+              key: const ValueKey('filter-customer'),
+              label: customerName ?? l.customer,
+              active: customerId != null,
+              onTap: (_) async {
+                final id = await showCustomerPicker(context, selectedId: customerId, includeArchived: true);
+                if (id != null) onCustomer(id);
+              },
+              onClear: () => onCustomer(null),
+            ),
+          ],
         ),
       ],
     );
@@ -664,12 +622,7 @@ class _SalesTabState extends ConsumerState<_SalesTab> with AutomaticKeepAliveCli
                       .fold<int>(0, (s, x) => s + x.sale.totalAmount);
                   children.add(DateGroupHeader(day: day, total: dayTotal, direction: MoneyDirection.value));
                 }
-                children.add(
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: SaleCard(sale: d, onTap: () => context.push<void>('/sale/${d.sale.id}')),
-                  ),
-                );
+                children.add(SaleCard(sale: d, onTap: () => context.push<void>('/sale/${d.sale.id}')));
               }
               return ListView(
                 padding: const EdgeInsets.only(bottom: 100),
@@ -691,7 +644,7 @@ class _SalesTabState extends ConsumerState<_SalesTab> with AutomaticKeepAliveCli
                       ],
                     ),
                   ),
-                  ...children,
+                  ...groupLedgerRows(children),
                 ],
               );
             },
@@ -781,14 +734,11 @@ class _ReceivedTabState extends ConsumerState<_ReceivedTab> with AutomaticKeepAl
                   );
                 }
                 children.add(
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: IncomingPaymentTile(
-                      record: p,
-                      showCustomer: true,
-                      customerName: ledger.customers[p.payment.customerId]?.name,
-                      onTap: () => context.push<void>('/incoming/${p.payment.id}'),
-                    ),
+                  IncomingPaymentTile(
+                    record: p,
+                    showCustomer: true,
+                    customerName: ledger.customers[p.payment.customerId]?.name,
+                    onTap: () => context.push<void>('/incoming/${p.payment.id}'),
                   ),
                 );
               }
@@ -822,60 +772,13 @@ class _ReceivedTabState extends ConsumerState<_ReceivedTab> with AutomaticKeepAl
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ),
-                  ...children,
+                  ...groupLedgerRows(children),
                 ],
               );
             },
           ),
         ),
       ],
-    );
-  }
-}
-
-/// A filter chip that opens a menu of choices.
-class _MenuChip<T> extends StatelessWidget {
-  const _MenuChip({
-    required this.label,
-    required this.icon,
-    required this.active,
-    required this.items,
-    required this.onSelected,
-    required this.onClear,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool active;
-  final Map<T, String> items;
-  final ValueChanged<T> onSelected;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    return Builder(
-      builder: (chipContext) => InputChip(
-        avatar: Icon(icon, size: 18),
-        label: Text(label),
-        selected: active,
-        onPressed: () async {
-          final box = chipContext.findRenderObject()! as RenderBox;
-          final overlay = Overlay.of(chipContext).context.findRenderObject()! as RenderBox;
-          final topLeft = box.localToGlobal(Offset.zero, ancestor: overlay);
-          final position = RelativeRect.fromRect(
-            Rect.fromLTWH(topLeft.dx, topLeft.dy + box.size.height, box.size.width, 0),
-            Offset.zero & overlay.size,
-          );
-          final value = await showMenu<T>(
-            context: chipContext,
-            position: position,
-            items: [for (final e in items.entries) PopupMenuItem<T>(value: e.key, child: Text(e.value))],
-          );
-          if (value != null) onSelected(value);
-        },
-        onDeleted: active ? onClear : null,
-        deleteIcon: const Icon(Icons.close, size: 18),
-      ),
     );
   }
 }

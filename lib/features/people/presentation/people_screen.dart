@@ -6,6 +6,7 @@ import '../../../app/localization/l10n.dart';
 import '../../../shared/models/enums.dart';
 import '../../../shared/widgets/cards.dart';
 import '../../../shared/widgets/common.dart';
+import '../../../shared/widgets/ledger.dart';
 import '../../../shared/widgets/dialogs.dart';
 import '../domain/person_models.dart';
 import 'people_providers.dart';
@@ -52,8 +53,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'fab-add-person',
+      floatingActionButton: SolidFab(
         onPressed: _addPerson,
         icon: const Icon(Icons.person_add_alt_1),
         label: Text(l.addPerson),
@@ -71,10 +71,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _search.text.isEmpty
                     ? null
-                    : IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () => setState(_search.clear),
-                      ),
+                    : IconButton(icon: const Icon(Icons.clear), onPressed: () => setState(_search.clear)),
               ),
             ),
           ),
@@ -92,8 +89,8 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
                     title: searching
                         ? l.noResults
                         : _archived
-                            ? l.noArchivedPeople
-                            : l.noPeopleYet,
+                        ? l.noArchivedPeople
+                        : l.noPeopleYet,
                     message: searching || _archived ? null : l.noPeopleHint,
                     action: searching || _archived
                         ? null
@@ -104,18 +101,23 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
                           ),
                   );
                 }
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-                  itemCount: list.length,
-                  separatorBuilder: (_, _) => const SizedBox.shrink(),
-                  itemBuilder: (context, i) {
-                    final s = list[i];
-                    return PersonCard(
-                      stats: s,
-                      onTap: () => context.push<void>('/people/${s.person.id}'),
-                      onQuickPay: _archived ? null : () => context.push<void>('/payment/new?personId=${s.person.id}'),
-                    );
-                  },
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+                  children: [
+                    LedgerGroup(
+                      margin: EdgeInsets.zero,
+                      children: [
+                        for (final s in list)
+                          PersonCard(
+                            stats: s,
+                            onTap: () => context.push<void>('/people/${s.person.id}'),
+                            onQuickPay: _archived
+                                ? null
+                                : () => context.push<void>('/payment/new?personId=${s.person.id}'),
+                          ),
+                      ],
+                    ),
+                  ],
                 );
               },
             ),
@@ -181,7 +183,11 @@ class _PersonPickerState extends ConsumerState<_PersonPicker> {
           child: Row(
             children: [
               Expanded(child: Text(l.choosePerson, style: Theme.of(context).textTheme.titleLarge)),
-              TextButton.icon(onPressed: _addNew, icon: const Icon(Icons.person_add_alt_1), label: Text(l.addNewPerson)),
+              TextButton.icon(
+                onPressed: _addNew,
+                icon: const Icon(Icons.person_add_alt_1),
+                label: Text(l.addNewPerson),
+              ),
             ],
           ),
         ),
@@ -227,10 +233,7 @@ class _PersonPickerState extends ConsumerState<_PersonPicker> {
                 controller: widget.scroll,
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 children: [
-                  if (recent.isNotEmpty) ...[
-                    SectionHeader(l.recentPeople),
-                    for (final s in recent) _tile(s),
-                  ],
+                  if (recent.isNotEmpty) ...[SectionHeader(l.recentPeople), for (final s in recent) _tile(s)],
                   if (rest.isNotEmpty) ...[
                     if (recent.isNotEmpty) SectionHeader(l.allPeople),
                     for (final s in rest) _tile(s),
@@ -262,5 +265,4 @@ class _PersonPickerState extends ConsumerState<_PersonPicker> {
 }
 
 /// Shows a snack after a person was saved.
-void notifyPersonSaved(BuildContext context, String name) =>
-    showSnack(context, context.l10n.personSaved(name));
+void notifyPersonSaved(BuildContext context, String name) => showSnack(context, context.l10n.personSaved(name));

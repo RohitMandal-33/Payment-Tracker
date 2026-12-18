@@ -122,10 +122,9 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     final amount = Money.parse(_amount.text);
     if (amount == null) return;
 
-    final category = categories.map((c) => c.category).firstWhere(
-      (c) => c.id == _categoryId,
-      orElse: () => categories.first.category,
-    );
+    final category = categories
+        .map((c) => c.category)
+        .firstWhere((c) => c.id == _categoryId, orElse: () => categories.first.category);
     final categoryName = expenseCategoryName(category, l);
     final repo = ref.read(expensesRepositoryProvider);
     final input = ExpenseInput(
@@ -196,16 +195,17 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     }
 
     // Visible categories, plus the one this expense already uses (even if hidden).
-    final visible = [
-      for (final c in categories)
-        if (!c.category.isArchived || c.category.id == _categoryId) c,
-    ]..sort((a, b) {
-        final at = a.lastUsedAt, bt = b.lastUsedAt;
-        if (at != null && bt != null) return bt.compareTo(at);
-        if (at != null) return -1;
-        if (bt != null) return 1;
-        return a.category.sortOrder.compareTo(b.category.sortOrder);
-      });
+    final visible =
+        [
+          for (final c in categories)
+            if (!c.category.isArchived || c.category.id == _categoryId) c,
+        ]..sort((a, b) {
+          final at = a.lastUsedAt, bt = b.lastUsedAt;
+          if (at != null && bt != null) return bt.compareTo(at);
+          if (at != null) return -1;
+          if (bt != null) return 1;
+          return a.category.sortOrder.compareTo(b.category.sortOrder);
+        });
 
     final selected = categories.where((c) => c.category.id == _categoryId).firstOrNull?.category;
     final defaults = expenseSuggestions(selected?.iconKey, l);
@@ -221,7 +221,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
             Row(
               children: [
@@ -339,7 +339,11 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
               onPressed: _saving ? null : () => _save(categories),
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
               icon: _saving
-                  ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                    )
                   : const Icon(Icons.check_circle_outline, size: 26),
               label: Text(_editing ? l.saveChanges : l.saveExpense, style: const TextStyle(fontSize: 19)),
             ),
@@ -374,12 +378,12 @@ class _CategoryTile extends StatelessWidget {
     return Material(
       color: selected ? AppColors.softCream : AppColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(14),
         side: BorderSide(color: selected ? AppColors.seed : AppColors.fieldBorder, width: selected ? 2 : 1),
       ),
       child: InkWell(
         key: ValueKey('expense-cat-${category.id}'),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(8),

@@ -197,7 +197,7 @@ class IncomingDetailScreen extends ConsumerWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
         children: [
           Card(
             color: switch (state) {
@@ -285,6 +285,7 @@ class IncomingDetailScreen extends ConsumerWidget {
                       value: f.date(p.paymentDate),
                       secondary: f.secondaryDate(p.paymentDate),
                     ),
+                  ReferenceRow(p.id),
                   if ((c?.remarks ?? p.remarks) != null) DetailRow(label: l.remarks, value: (c?.remarks ?? p.remarks)!),
                   if (p.remarks != null && c?.remarks != null) DetailRow(label: l.notes, value: p.remarks!),
                   if (c?.imagePath != null && File(c!.imagePath!).existsSync())

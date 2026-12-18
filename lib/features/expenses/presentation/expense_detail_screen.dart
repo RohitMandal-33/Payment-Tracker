@@ -59,7 +59,7 @@ class ExpenseDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.expenseDetails)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           Card(
             child: Padding(
@@ -103,13 +103,19 @@ class ExpenseDetailScreen extends ConsumerWidget {
                   const Divider(),
                   DetailRow(label: l.time, value: f.time(e.expenseDate)),
                   const Divider(),
+                  ReferenceRow(e.id),
+                  const Divider(),
                   DetailRow(label: l.recordedAt, value: f.dateTime(e.createdAt)),
                   if (e.updatedAt.difference(e.createdAt).inSeconds.abs() > 1) ...[
                     const Divider(),
                     DetailRow(label: l.lastEdited, value: f.dateTime(e.updatedAt)),
                   ],
                   const Divider(),
-                  DetailRow(label: l.backupStatus, value: '', child: Align(alignment: Alignment.centerLeft, child: SyncBadge(e.syncStatus))),
+                  DetailRow(
+                    label: l.backupStatus,
+                    value: '',
+                    child: Align(alignment: Alignment.centerLeft, child: SyncBadge(e.syncStatus)),
+                  ),
                 ],
               ),
             ),
@@ -122,7 +128,10 @@ class ExpenseDetailScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: const BorderSide(color: AppColors.danger)),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.danger,
+              side: const BorderSide(color: AppColors.danger),
+            ),
             onPressed: () => _delete(context, ref),
             icon: const Icon(Icons.delete_outline),
             label: Text(l.delete),

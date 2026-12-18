@@ -56,7 +56,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             Container(
               decoration: const BoxDecoration(
                 color: LedgerTokens.forestGreen,
-                border: Border(bottom: BorderSide(color: LedgerTokens.harvestGold, width: 3)),
+                border: Border(bottom: BorderSide(color: LedgerTokens.mint, width: 3)),
               ),
               child: SafeArea(
                 bottom: false,
@@ -65,7 +65,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.menu_book_rounded, size: 44, color: LedgerTokens.harvestGold),
+                      const Icon(Icons.menu_book_rounded, size: 44, color: LedgerTokens.mint),
                       const SizedBox(height: 12),
                       Text(l.welcomeTitle, style: theme.textTheme.headlineMedium?.copyWith(color: cream)),
                       const SizedBox(height: 2),
@@ -210,12 +210,12 @@ class _ChoiceCard extends StatelessWidget {
         child: Material(
           color: selected ? AppColors.seed : AppColors.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(14),
             side: BorderSide(color: selected ? AppColors.seed : AppColors.fieldBorder, width: selected ? 2 : 1),
           ),
           child: InkWell(
             key: ValueKey(keyName),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(14),
             onTap: onTap,
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: large ? 72 : 60),

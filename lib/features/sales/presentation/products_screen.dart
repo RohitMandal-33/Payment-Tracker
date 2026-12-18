@@ -49,7 +49,7 @@ class ProductsScreen extends ConsumerWidget {
     final products = ref.watch(productsProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l.productsTitle)),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: SolidFab(
         key: const ValueKey('add-product'),
         onPressed: () => _edit(context, ref),
         icon: const Icon(Icons.add),
@@ -59,7 +59,7 @@ class ProductsScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ErrorView(e),
         data: (list) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
           children: [
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -92,7 +92,12 @@ class ProductsScreen extends ConsumerWidget {
                         onPressed: () async {
                           await ref.read(productsRepositoryProvider).setArchived(p.id, !p.isArchived);
                           if (context.mounted) {
-                            showSnack(context, p.isArchived ? l.productActiveAgain(productName(p, l)) : l.productArchived(productName(p, l)));
+                            showSnack(
+                              context,
+                              p.isArchived
+                                  ? l.productActiveAgain(productName(p, l))
+                                  : l.productArchived(productName(p, l)),
+                            );
                           }
                         },
                       ),

@@ -2388,4 +2388,34 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get quickActionsTitle => 'What do you want to record?';
+
+  @override
+  String get quickSaleHint => 'Goods sold to a customer';
+
+  @override
+  String get quickReceiveHint => 'Cash, cheque or bank from a customer';
+
+  @override
+  String get quickPersonPaymentHint => 'Wages, advance or payment for goods';
+
+  @override
+  String get quickExpenseHint => 'Diesel, sacks, repairs and other costs';
+
+  @override
+  String get referenceNo => 'Ref. no.';
+
+  @override
+  String get statementOfAccount => 'Statement of account';
+
+  @override
+  String get debitSale => 'Debit (sale)';
+
+  @override
+  String get creditReceived => 'Credit (received)';
+
+  @override
+  String get balanceDue => 'Balance due';
 }

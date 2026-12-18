@@ -119,7 +119,11 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
     _allocControllers.clear();
   }
 
-  Future<void> _pickDate({required DateTime current, required bool allowFuture, required ValueChanged<DateTime> onPicked}) async {
+  Future<void> _pickDate({
+    required DateTime current,
+    required bool allowFuture,
+    required ValueChanged<DateTime> onPicked,
+  }) async {
     final today = dateOnly(DateTime.now());
     final picked = await showDatePicker(
       context: context,
@@ -326,7 +330,7 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
             Text(l.customer, style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
@@ -387,7 +391,8 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
                   subtitle: Text('${f.fullDate(_chequeDate)}\n${l.chequeDateHint}'),
                   isThreeLine: true,
                   trailing: TextButton(
-                    onPressed: () => _pickDate(current: _chequeDate, allowFuture: true, onPicked: (d) => _chequeDate = d),
+                    onPressed: () =>
+                        _pickDate(current: _chequeDate, allowFuture: true, onPicked: (d) => _chequeDate = d),
                     child: Text(l.change),
                   ),
                   onTap: () => _pickDate(current: _chequeDate, allowFuture: true, onPicked: (d) => _chequeDate = d),
@@ -400,17 +405,11 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
                   subtitle: Text(_depositDate == null ? l.notDepositedYet : f.fullDate(_depositDate!)),
                   trailing: _depositDate == null
                       ? TextButton(
-                          onPressed: () => _pickDate(
-                            current: _date,
-                            allowFuture: false,
-                            onPicked: (d) => _depositDate = d,
-                          ),
+                          onPressed: () =>
+                              _pickDate(current: _date, allowFuture: false, onPicked: (d) => _depositDate = d),
                           child: Text(l.add),
                         )
-                      : IconButton(
-                          icon: const Icon(Icons.close),
-                          onPressed: () => setState(() => _depositDate = null),
-                        ),
+                      : IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _depositDate = null)),
                 ),
               ),
               Card(
@@ -431,20 +430,25 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
                           children: [
                             ClipRRect(
                               borderRadius: BorderRadius.circular(6),
-                              child: Image.file(File(_photoPath!), width: 40, height: 40, fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => const Icon(Icons.image_not_supported_outlined)),
+                              child: Image.file(
+                                File(_photoPath!),
+                                width: 40,
+                                height: 40,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => const Icon(Icons.image_not_supported_outlined),
+                              ),
                             ),
-                            IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _photoPath = null)),
+                            IconButton(
+                              icon: const Icon(Icons.close),
+                              onPressed: () => setState(() => _photoPath = null),
+                            ),
                           ],
                         ),
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
-                child: InfoBanner(
-                  message: l.chequeNotMoneyYet,
-                  icon: Icons.hourglass_top,
-                ),
+                child: InfoBanner(message: l.chequeNotMoneyYet, icon: Icons.hourglass_top),
               ),
             ],
             SectionHeader(l.whatDoesThisSettle),
@@ -540,8 +544,8 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
                 color: remainder == 0
                     ? AppColors.successBg
                     : remainder < 0
-                        ? AppColors.dangerBg
-                        : AppColors.warningBg,
+                    ? AppColors.dangerBg
+                    : AppColors.warningBg,
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Column(
@@ -583,7 +587,11 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
               onPressed: _saving ? null : _save,
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(64)),
               icon: _saving
-                  ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                    )
                   : const Icon(Icons.check_circle_outline, size: 26),
               label: Text(isCheque ? l.saveCheque : l.saveIncomingPayment, style: const TextStyle(fontSize: 19)),
             ),
@@ -623,10 +631,14 @@ class _AllocationRow extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  Text('${f.date(sale.sale.saleDate)} · ${l.saleOf(f.money(sale.sale.totalAmount))}',
-                      style: theme.textTheme.bodySmall),
-                  Text(l.canTakeUpTo(f.money(sale.money.open)),
-                      style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textMuted)),
+                  Text(
+                    '${f.date(sale.sale.saleDate)} · ${l.saleOf(f.money(sale.sale.totalAmount))}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  Text(
+                    l.canTakeUpTo(f.money(sale.money.open)),
+                    style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
+                  ),
                 ],
               ),
             ),

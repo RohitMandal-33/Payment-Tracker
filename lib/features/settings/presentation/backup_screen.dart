@@ -127,11 +127,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     final l = context.l10n;
     try {
       final doc = await ref.read(localBackupServiceProvider).export();
-      await ref.read(exportServiceProvider).shareBytes(
-        utf8.encode(doc.json),
-        doc.fileName,
-        'application/json',
-      );
+      await ref.read(exportServiceProvider).shareBytes(utf8.encode(doc.json), doc.fileName, 'application/json');
     } catch (_) {
       if (mounted) showSnack(context, l.exportFailed, error: true);
     }
@@ -230,7 +226,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l.backupTitle)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           Card(
             color: background,
@@ -281,11 +277,18 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                     FilledButton(
                       onPressed: _authBusy ? null : () => _auth(create: false),
                       child: _authBusy
-                          ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                            )
                           : Text(l.signIn),
                     ),
                     const SizedBox(height: 8),
-                    OutlinedButton(onPressed: _authBusy ? null : () => _auth(create: true), child: Text(l.createAccount)),
+                    OutlinedButton(
+                      onPressed: _authBusy ? null : () => _auth(create: true),
+                      child: Text(l.createAccount),
+                    ),
                   ],
                 ),
               ),
@@ -303,7 +306,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                       key: const ValueKey('backup-now'),
                       onPressed: syncState.running ? null : _runSync,
                       icon: syncState.running
-                          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                            )
                           : Icon(lastError != null ? Icons.refresh : Icons.cloud_upload_outlined),
                       label: Text(syncState.running ? l.backingUp : (lastError != null ? l.retry : l.backupNow)),
                     ),
@@ -342,7 +349,10 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                   if (meta?.lastLocalExportAt != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
-                      child: Text(l.lastFileBackup(f.dateTime(meta!.lastLocalExportAt!)), style: theme.textTheme.bodySmall),
+                      child: Text(
+                        l.lastFileBackup(f.dateTime(meta!.lastLocalExportAt!)),
+                        style: theme.textTheme.bodySmall,
+                      ),
                     ),
                   const SizedBox(height: 14),
                   FilledButton.icon(
@@ -352,9 +362,17 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                     label: Text(l.saveBackupFile),
                   ),
                   const SizedBox(height: 8),
-                  OutlinedButton.icon(onPressed: _shareFile, icon: const Icon(Icons.ios_share), label: Text(l.shareBackupFile)),
+                  OutlinedButton.icon(
+                    onPressed: _shareFile,
+                    icon: const Icon(Icons.ios_share),
+                    label: Text(l.shareBackupFile),
+                  ),
                   const SizedBox(height: 8),
-                  OutlinedButton.icon(onPressed: _restoreFile, icon: const Icon(Icons.upload_file), label: Text(l.restoreFromFile)),
+                  OutlinedButton.icon(
+                    onPressed: _restoreFile,
+                    icon: const Icon(Icons.upload_file),
+                    label: Text(l.restoreFromFile),
+                  ),
                 ],
               ),
             ),

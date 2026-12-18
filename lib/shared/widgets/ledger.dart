@@ -4,7 +4,30 @@ import '../../app/localization/l10n.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/theme/ledger_style.dart';
+import '../../app/theme/ledger_tokens.dart';
 import '../../core/utils/formatters.dart';
+
+/// The faint lifted shadow under cards and list rows.
+final softShadow = [
+  BoxShadow(
+    color: LedgerTokens.ledgerInk.withValues(alpha: 0.08),
+    blurRadius: 20,
+    spreadRadius: -6,
+    offset: const Offset(0, 6),
+  ),
+];
+
+/// A soft white surface with rounded corners and a faint lifted shadow.
+/// In sun mode the shadow gives way to a ruled edge.
+BoxDecoration softSurface(BuildContext context, {double radius = 20}) {
+  final style = LedgerStyle.of(context);
+  return BoxDecoration(
+    color: style.surface,
+    borderRadius: BorderRadius.all(Radius.circular(radius)),
+    border: style.sun ? Border.all(color: style.rule) : null,
+    boxShadow: style.sun ? null : softShadow,
+  );
+}
 
 /// Which way money moved. Decides the marker colour, the ink of the amount,
 /// its sign and its icon, so meaning never rests on colour alone.
@@ -138,7 +161,7 @@ class LedgerRow extends StatelessWidget {
     required this.child,
     this.marker,
     this.onTap,
-    this.padding = const EdgeInsets.fromLTRB(12, 12, 12, 12),
+    this.padding = const EdgeInsets.fromLTRB(14, 14, 14, 14),
   });
 
   final Widget child;
@@ -151,18 +174,45 @@ class LedgerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = LedgerStyle.of(context);
-    return Material(
-      color: style.surface,
-      child: InkWell(
-        onTap: onTap,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(
-              left: BorderSide(color: marker ?? Colors.transparent, width: style.markerWidth),
-              bottom: BorderSide(color: style.rule),
+    final marked = DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          left: BorderSide(color: marker ?? Colors.transparent, width: style.markerWidth),
+        ),
+      ),
+      child: Padding(padding: padding, child: child),
+    );
+    // Inside a statement group the row is a flat line; the group draws the
+    // card and the dividers.
+    if (_InGroup.of(context)) {
+      return Material(
+        color: style.surface,
+        child: InkWell(onTap: onTap, child: marked),
+      );
+    }
+    const r = BorderRadius.all(Radius.circular(16));
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: DecoratedBox(
+        decoration: BoxDecoration(borderRadius: r, boxShadow: style.sun ? null : softShadow),
+        child: Material(
+          color: style.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: r,
+            side: style.sun ? BorderSide(color: style.rule) : BorderSide.none,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(color: marker ?? Colors.transparent, width: style.markerWidth + 1),
+                ),
+              ),
+              child: Padding(padding: padding, child: child),
             ),
           ),
-          child: Padding(padding: padding, child: child),
         ),
       ),
     );
@@ -240,11 +290,11 @@ class StatusChip extends StatelessWidget {
       decorationColor: ink,
     );
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
         color: wash,
         border: outline == null ? null : Border.all(color: outline!),
-        borderRadius: const BorderRadius.all(Radius.circular(4)),
+        borderRadius: const BorderRadius.all(Radius.circular(999)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -274,6 +324,52 @@ class AmountInWords extends StatelessWidget {
         context.l10n.inWords(context.fmt.words(p)),
         key: const ValueKey('amount-in-words'),
         style: Theme.of(context).textTheme.bodySmall?.copyWith(fontStyle: FontStyle.normal),
+      ),
+    );
+  }
+}
+
+/// Marks rows drawn inside a [LedgerGroup].
+class _InGroup extends InheritedWidget {
+  const _InGroup({required super.child});
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_InGroup>() != null;
+
+  @override
+  bool updateShouldNotify(_InGroup oldWidget) => false;
+}
+
+/// Ledger rows on one rounded white card, divided by hairlines, the way a
+/// statement lists its lines: easy to scan, with room between taps.
+class LedgerGroup extends StatelessWidget {
+  const LedgerGroup({super.key, required this.children, this.margin = const EdgeInsets.fromLTRB(16, 4, 16, 6)});
+
+  final List<Widget> children;
+  final EdgeInsetsGeometry margin;
+
+  @override
+  Widget build(BuildContext context) {
+    if (children.isEmpty) return const SizedBox.shrink();
+    final style = LedgerStyle.of(context);
+    const r = BorderRadius.all(Radius.circular(18));
+    return Padding(
+      padding: margin,
+      child: DecoratedBox(
+        decoration: softSurface(context, radius: 18),
+        child: ClipRRect(
+          borderRadius: r,
+          child: _InGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < children.length; i++) ...[
+                  if (i > 0) Divider(height: 1, thickness: 1, color: style.rule),
+                  children[i],
+                ],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -11,6 +11,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../shared/models/enums.dart';
 import '../../../shared/widgets/cards.dart';
 import '../../../shared/widgets/common.dart';
+import '../../../shared/widgets/ledger.dart';
 import '../../../shared/widgets/date_filter.dart';
 import '../../../shared/widgets/export_menu.dart';
 import '../domain/ledger.dart';
@@ -84,10 +85,8 @@ class _SalesTabState extends ConsumerState<_SalesTab> {
     final theme = Theme.of(context);
     final ledger = ref.watch(ledgerProvider);
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: SolidFab(
         key: const ValueKey('add-sale'),
-        // Tab screens stay mounted together; each button needs its own tag.
-        heroTag: 'fab-add-sale',
         onPressed: () => context.push<void>('/sale/new'),
         icon: const Icon(Icons.add),
         label: Text(l.recordSale),
@@ -100,7 +99,7 @@ class _SalesTabState extends ConsumerState<_SalesTab> {
           final sales = snapshot.saleDetails(range: range, search: _search.text);
           final total = sales.fold<int>(0, (s, d) => s + d.sale.totalAmount);
           return ListView(
-            padding: const EdgeInsets.only(bottom: 100, top: 8),
+            padding: const EdgeInsets.only(bottom: 100, top: 12),
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -130,11 +129,11 @@ class _SalesTabState extends ConsumerState<_SalesTab> {
                   ),
                 )
               else
-                for (final s in sales)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: SaleCard(sale: s, onTap: () => context.push<void>('/sale/${s.sale.id}')),
-                  ),
+                LedgerGroup(
+                  children: [
+                    for (final s in sales) SaleCard(sale: s, onTap: () => context.push<void>('/sale/${s.sale.id}')),
+                  ],
+                ),
             ],
           );
         },
@@ -170,10 +169,8 @@ class _CustomersTabState extends ConsumerState<_CustomersTab> {
     final ledger = ref.watch(ledgerProvider);
     final q = _search.text.trim().toLowerCase();
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: SolidFab(
         key: const ValueKey('add-customer'),
-        // Tab screens stay mounted together; each button needs its own tag.
-        heroTag: 'fab-add-customer',
         onPressed: () => context.push<String>('/customer/new'),
         icon: const Icon(Icons.person_add_alt_1),
         label: Text(l.addCustomer),
@@ -194,7 +191,7 @@ class _CustomersTabState extends ConsumerState<_CustomersTab> {
           ];
           final owed = snapshot.totalOutstanding;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
             children: [
               TextField(
                 controller: _search,
@@ -228,11 +225,13 @@ class _CustomersTabState extends ConsumerState<_CustomersTab> {
                   ),
                 )
               else
-                for (final s in list)
-                  Padding(
-                    padding: EdgeInsets.zero,
-                    child: CustomerCard(summary: s, onTap: () => context.push<void>('/customer/${s.customer.id}')),
-                  ),
+                LedgerGroup(
+                  margin: const EdgeInsets.symmetric(vertical: 4),
+                  children: [
+                    for (final s in list)
+                      CustomerCard(summary: s, onTap: () => context.push<void>('/customer/${s.customer.id}')),
+                  ],
+                ),
             ],
           );
         },
@@ -280,10 +279,8 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
     final theme = Theme.of(context);
     final ledger = ref.watch(ledgerProvider);
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: SolidFab(
         key: const ValueKey('add-cheque'),
-        // Tab screens stay mounted together; each button needs its own tag.
-        heroTag: 'fab-add-cheque',
         onPressed: () => context.push<void>('/incoming/new'),
         icon: const Icon(Icons.add),
         label: Text(l.recordIncomingPayment),
@@ -301,7 +298,7 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
               if (snapshot.payments.any((p) => p.cheque != null && p.payment.customerId == c.id)) c,
           ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
           return ListView(
-            padding: const EdgeInsets.only(bottom: 100, top: 8),
+            padding: const EdgeInsets.only(bottom: 100, top: 12),
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -320,7 +317,9 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
                         dense: true,
                         leading: const Icon(Icons.event, color: AppColors.warning),
                         title: Text('${d.customer.name} · ${f.money(d.cheque.chequeAmount)}'),
-                        subtitle: Text('${f.date(d.cheque.chequeDate)} · ${d.cheque.bankName}${hasChequeNumber(d.cheque.chequeNumber) ? ' ${d.cheque.chequeNumber}' : ''}'),
+                        subtitle: Text(
+                          '${f.date(d.cheque.chequeDate)} · ${d.cheque.bankName}${hasChequeNumber(d.cheque.chequeNumber) ? ' ${d.cheque.chequeNumber}' : ''}',
+                        ),
                         trailing: ChequeStatusPill(d.cheque.status),
                         onTap: () => context.push<void>('/incoming/${d.record.payment.id}'),
                       ),
@@ -338,34 +337,22 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
                 ),
               ),
               const SizedBox(height: 8),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    ChoiceChip(
-                      key: const ValueKey('status-all'),
-                      label: Text(l.allCheques),
-                      selected: _status == null,
-                      onSelected: (_) => setState(() => _status = null),
-                    ),
-                    for (final s in ChequeStatus.values) ...[
-                      const SizedBox(width: 8),
-                      ChoiceChip(
-                        key: ValueKey('status-${s.name}'),
-                        label: Text(chequeStatusLabel(s, l)),
-                        selected: _status == s,
-                        onSelected: (_) => setState(() => _status = _status == s ? null : s),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              DatePresetChips(
-                value: _date,
-                onChanged: (v) => setState(() => _date = v),
-                presets: const [DatePreset.all, DatePreset.thisWeek, DatePreset.thisMonth, DatePreset.custom],
+              FilterBar(
+                children: [
+                  DropdownPill<ChequeStatus>(
+                    key: const ValueKey('cheque-status-filter'),
+                    placeholder: l.allCheques,
+                    allLabel: l.allCheques,
+                    items: {for (final s in ChequeStatus.values) s: chequeStatusLabel(s, l)},
+                    value: _status,
+                    onChanged: (v) => setState(() => _status = v),
+                  ),
+                  DateFilterPill(
+                    value: _date,
+                    onChanged: (v) => setState(() => _date = v),
+                    presets: const [DatePreset.all, DatePreset.thisWeek, DatePreset.thisMonth, DatePreset.custom],
+                  ),
+                ],
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -378,7 +365,11 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
                         decoration: InputDecoration(labelText: l.customer, isDense: true),
                         items: [
                           DropdownMenuItem(value: null, child: Text(l.allCustomers)),
-                          for (final c in customers) DropdownMenuItem(value: c.id, child: Text(c.name, overflow: TextOverflow.ellipsis)),
+                          for (final c in customers)
+                            DropdownMenuItem(
+                              value: c.id,
+                              child: Text(c.name, overflow: TextOverflow.ellipsis),
+                            ),
                         ],
                         onChanged: (v) => setState(() => _customerId = v),
                       ),
@@ -391,7 +382,11 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
                         decoration: InputDecoration(labelText: l.issuingBank, isDense: true),
                         items: [
                           DropdownMenuItem(value: null, child: Text(l.allBanks)),
-                          for (final b in banks) DropdownMenuItem(value: b, child: Text(b, overflow: TextOverflow.ellipsis)),
+                          for (final b in banks)
+                            DropdownMenuItem(
+                              value: b,
+                              child: Text(b, overflow: TextOverflow.ellipsis),
+                            ),
                         ],
                         onChanged: (v) => setState(() => _bank = v),
                       ),
@@ -403,7 +398,9 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
                 padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
                 child: Row(
                   children: [
-                    Expanded(child: Text(context.fmt.digits(l.chequesCount(list.length)), style: theme.textTheme.titleSmall)),
+                    Expanded(
+                      child: Text(context.fmt.digits(l.chequesCount(list.length)), style: theme.textTheme.titleSmall),
+                    ),
                     ExportMenuButton(
                       buildDocument: () async {
                         final fresh = await ref.read(salesRepositoryProvider).loadLedger();
@@ -423,11 +420,12 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
                   ),
                 )
               else
-                for (final d in list)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: ChequeCard(details: d, onTap: () => context.push<void>('/incoming/${d.record.payment.id}')),
-                  ),
+                LedgerGroup(
+                  children: [
+                    for (final d in list)
+                      ChequeCard(details: d, onTap: () => context.push<void>('/incoming/${d.record.payment.id}')),
+                  ],
+                ),
             ],
           );
         },
@@ -450,7 +448,11 @@ class _ChequeSummary extends StatelessWidget {
       child: Container(
         key: key,
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.border)),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border),
+        ),
         child: StatTile(label: label, value: f.money(amount), color: color),
       ),
     );
@@ -466,7 +468,12 @@ class _ChequeSummary extends StatelessWidget {
         const SizedBox(height: 10),
         Row(
           children: [
-            tile(l.chequesDepositedTotal, totals.deposited, AppColors.valueInk, key: const ValueKey('cheque-deposited')),
+            tile(
+              l.chequesDepositedTotal,
+              totals.deposited,
+              AppColors.valueInk,
+              key: const ValueKey('cheque-deposited'),
+            ),
             const SizedBox(width: 10),
             tile(l.chequesClearedTotal, totals.cleared, AppColors.inInk, key: const ValueKey('cheque-cleared')),
           ],

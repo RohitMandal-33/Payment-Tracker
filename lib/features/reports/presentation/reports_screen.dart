@@ -91,7 +91,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           SegmentedButton<ReportPeriod>(
             showSelectedIcon: false,
@@ -140,7 +140,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ),
           const SizedBox(height: 8),
           async.when(
-            loading: () => const Padding(padding: EdgeInsets.all(48), child: Center(child: CircularProgressIndicator())),
+            loading: () => const Padding(
+              padding: EdgeInsets.all(48),
+              child: Center(child: CircularProgressIndicator()),
+            ),
             error: (e, _) => ErrorView(e, onRetry: () => ref.invalidate(periodReportProvider(range))),
             data: (report) => _ReportBody(report: report, period: _period),
           ),
@@ -199,7 +202,9 @@ class _ReportBody extends StatelessWidget {
                 const Divider(height: 24),
                 Row(
                   children: [
-                    Expanded(child: StatTile(label: l.personPayments, value: f.money(p.total), icon: Icons.groups_outlined)),
+                    Expanded(
+                      child: StatTile(label: l.personPayments, value: f.money(p.total), icon: Icons.groups_outlined),
+                    ),
                     Expanded(
                       child: StatTile(
                         label: l.businessExpenses,
@@ -230,8 +235,12 @@ class _ReportBody extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(child: StatTile(label: l.totalAdvance, value: f.money(p.advance), color: AppColors.advance)),
-                    Expanded(child: StatTile(label: l.totalNormal, value: f.money(p.normal), color: AppColors.normal)),
+                    Expanded(
+                      child: StatTile(label: l.totalAdvance, value: f.money(p.advance), color: AppColors.advance),
+                    ),
+                    Expanded(
+                      child: StatTile(label: l.totalNormal, value: f.money(p.normal), color: AppColors.normal),
+                    ),
                   ],
                 ),
               ],
@@ -309,10 +318,7 @@ class _ReportBody extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       child: Row(
                         children: [
-                          SizedBox(
-                            width: 72,
-                            child: Text(f.shortDate(d.day), style: theme.textTheme.bodyMedium),
-                          ),
+                          SizedBox(width: 72, child: Text(f.shortDate(d.day), style: theme.textTheme.bodyMedium)),
                           Expanded(
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(6),
@@ -347,7 +353,14 @@ class _ReportBody extends StatelessWidget {
 }
 
 class _AmountRow extends StatelessWidget {
-  const _AmountRow({super.key, required this.icon, required this.color, required this.label, required this.detail, required this.amount});
+  const _AmountRow({
+    super.key,
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.detail,
+    required this.amount,
+  });
 
   final IconData icon;
   final Color color;
@@ -392,7 +405,10 @@ class _SplitBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = left + right;
     if (total == 0) {
-      return Container(height: 16, decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(8)));
+      return Container(
+        height: 16,
+        decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(8)),
+      );
     }
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
@@ -402,8 +418,16 @@ class _SplitBar extends StatelessWidget {
           // Stretch, or the coloured parts have no height and never show.
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (left > 0) Expanded(flex: left, child: ColoredBox(color: leftColor)),
-            if (right > 0) Expanded(flex: right, child: ColoredBox(color: rightColor)),
+            if (left > 0)
+              Expanded(
+                flex: left,
+                child: ColoredBox(color: leftColor),
+              ),
+            if (right > 0)
+              Expanded(
+                flex: right,
+                child: ColoredBox(color: rightColor),
+              ),
           ],
         ),
       ),

@@ -4170,6 +4170,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 cheque due} other{{count} cheques due}}'**
   String attentionChequesDue(int count);
+
+  /// No description provided for @quickActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to record?'**
+  String get quickActionsTitle;
+
+  /// No description provided for @quickSaleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods sold to a customer'**
+  String get quickSaleHint;
+
+  /// No description provided for @quickReceiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash, cheque or bank from a customer'**
+  String get quickReceiveHint;
+
+  /// No description provided for @quickPersonPaymentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Wages, advance or payment for goods'**
+  String get quickPersonPaymentHint;
+
+  /// No description provided for @quickExpenseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Diesel, sacks, repairs and other costs'**
+  String get quickExpenseHint;
+
+  /// No description provided for @referenceNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Ref. no.'**
+  String get referenceNo;
+
+  /// No description provided for @statementOfAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement of account'**
+  String get statementOfAccount;
+
+  /// No description provided for @debitSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Debit (sale)'**
+  String get debitSale;
+
+  /// No description provided for @creditReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit (received)'**
+  String get creditReceived;
+
+  /// No description provided for @balanceDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance due'**
+  String get balanceDue;
 }
 
 class _AppLocalizationsDelegate

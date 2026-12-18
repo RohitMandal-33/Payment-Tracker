@@ -97,7 +97,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
             TextFormField(
               key: const ValueKey('customer-name'),
@@ -144,7 +144,11 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
               onPressed: _saving ? null : _save,
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(60)),
               icon: _saving
-                  ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                    )
                   : const Icon(Icons.check_circle_outline, size: 26),
               label: Text(_editing ? l.saveChanges : l.saveCustomer, style: const TextStyle(fontSize: 18)),
             ),

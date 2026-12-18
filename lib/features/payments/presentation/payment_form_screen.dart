@@ -214,10 +214,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
         await repo.addPayment(input, id: _draftId);
       }
       if (!mounted) return;
-      showSnack(
-        context,
-        _editing ? l.paymentUpdated : l.paymentSaved(context.fmt.money(amount), person?.name ?? ''),
-      );
+      showSnack(context, _editing ? l.paymentUpdated : l.paymentSaved(context.fmt.money(amount), person?.name ?? ''));
       context.pop();
     } catch (e) {
       if (!mounted) return;
@@ -257,15 +254,11 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
             Text(l.selectPerson, style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
-            _PersonSelector(
-              person: person,
-              error: _personMissing,
-              onTap: _choosePerson,
-            ),
+            _PersonSelector(person: person, error: _personMissing, onTap: _choosePerson),
             if (_personMissing)
               Padding(
                 padding: const EdgeInsets.only(top: 6, left: 4),
@@ -356,7 +349,11 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
               onPressed: _saving ? null : _save,
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(64)),
               icon: _saving
-                  ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                    )
                   : const Icon(Icons.check_circle_outline, size: 26),
               label: Text(_editing ? l.saveChanges : l.savePayment, style: const TextStyle(fontSize: 19)),
             ),
@@ -381,12 +378,12 @@ class _PersonSelector extends StatelessWidget {
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(14),
         side: BorderSide(color: error ? AppColors.danger : AppColors.fieldBorder, width: error ? 2 : 1),
       ),
       child: InkWell(
         key: const ValueKey('choose-person'),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -403,7 +400,10 @@ class _PersonSelector extends StatelessWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: person == null
-                    ? Text(l.tapToChoosePerson, style: theme.textTheme.titleMedium?.copyWith(color: AppColors.textMuted))
+                    ? Text(
+                        l.tapToChoosePerson,
+                        style: theme.textTheme.titleMedium?.copyWith(color: AppColors.textMuted),
+                      )
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

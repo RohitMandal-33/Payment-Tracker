@@ -62,7 +62,7 @@ class ExpenseCategoriesScreen extends ConsumerWidget {
     final async = ref.watch(allExpenseCategoriesProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l.expenseCategoriesTitle)),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: SolidFab(
         onPressed: () => _edit(context, ref),
         icon: const Icon(Icons.add),
         label: Text(l.addCategory),
@@ -71,7 +71,7 @@ class ExpenseCategoriesScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ErrorView(e),
         data: (list) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -89,9 +89,9 @@ class ExpenseCategoriesScreen extends ConsumerWidget {
                     ),
                     title: Text(
                       expenseCategoryName(c.category, l),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: c.category.isArchived ? AppColors.textMuted : null,
-                      ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleMedium?.copyWith(color: c.category.isArchived ? AppColors.textMuted : null),
                     ),
                     subtitle: Text(
                       [
@@ -115,7 +115,10 @@ class ExpenseCategoriesScreen extends ConsumerWidget {
                       },
                       itemBuilder: (_) => [
                         PopupMenuItem(value: 'edit', child: Text(l.edit)),
-                        PopupMenuItem(value: 'hide', child: Text(c.category.isArchived ? l.showCategory : l.hideCategory)),
+                        PopupMenuItem(
+                          value: 'hide',
+                          child: Text(c.category.isArchived ? l.showCategory : l.hideCategory),
+                        ),
                         PopupMenuItem(value: 'delete', child: Text(l.delete)),
                       ],
                     ),

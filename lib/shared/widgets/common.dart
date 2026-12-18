@@ -6,13 +6,7 @@ import '../../app/theme/ledger_tokens.dart';
 
 /// Friendly placeholder for empty lists.
 class EmptyState extends StatelessWidget {
-  const EmptyState({
-    super.key,
-    required this.icon,
-    required this.title,
-    this.message,
-    this.action,
-  });
+  const EmptyState({super.key, required this.icon, required this.title, this.message, this.action});
 
   final IconData icon;
   final String title;
@@ -56,7 +50,10 @@ class SectionHeader extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 18.5, height: 28 / 18.5)),
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 18.5, height: 28 / 18.5),
+          ),
         ),
         ?trailing,
       ],
@@ -74,9 +71,7 @@ class ErrorView extends StatelessWidget {
   Widget build(BuildContext context) => EmptyState(
     icon: Icons.error_outline,
     title: context.l10n.errorGeneric,
-    action: onRetry == null
-        ? null
-        : OutlinedButton(onPressed: onRetry, child: Text(context.l10n.retry)),
+    action: onRetry == null ? null : OutlinedButton(onPressed: onRetry, child: Text(context.l10n.retry)),
   );
 }
 
@@ -92,8 +87,8 @@ class Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(4)),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+    decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -101,7 +96,9 @@ class Pill extends StatelessWidget {
         Flexible(
           child: Text(
             text,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w600, height: 1.35),
+            style: Theme.of(
+              context,
+            ).textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w600, height: 1.35),
           ),
         ),
       ],
@@ -130,9 +127,9 @@ class InfoBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: background,
-    borderRadius: BorderRadius.circular(8),
+    borderRadius: BorderRadius.circular(14),
     child: InkWell(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(14),
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -157,18 +154,44 @@ class InfoBanner extends StatelessWidget {
 /// Round avatar with a name's initial: cream on Forest Green. Devanagari
 /// names show their first letter with its vowel sign ("रा" for राम).
 class InitialAvatar extends StatelessWidget {
-  const InitialAvatar({
-    super.key,
-    required this.name,
-    this.color = LedgerTokens.ledgerCream,
-    this.background = LedgerTokens.forestGreen,
-    this.size = 48,
-  });
+  const InitialAvatar({super.key, required this.name, this.color, this.background, this.size = 48});
 
   final String name;
-  final Color color;
-  final Color background;
+
+  /// Initial colour; defaults to white, which reads on every palette colour.
+  final Color? color;
+
+  /// Circle colour; defaults to a colour picked from the name, so the same
+  /// person always gets the same colour and different people look different.
+  final Color? background;
   final double size;
+
+  /// Distinct colours in the spirit of contact avatars. Each one keeps white
+  /// initials at a contrast of at least 4.5:1.
+  static const palette = <Color>[
+    Color(0xFF1A73E8), // blue
+    Color(0xFFD93025), // red
+    Color(0xFF188038), // green
+    Color(0xFF8430CE), // purple
+    Color(0xFF007B83), // teal
+    Color(0xFFB06000), // amber
+    Color(0xFFC2185B), // pink
+    Color(0xFF3949AB), // indigo
+    Color(0xFF795548), // brown
+    Color(0xFFBF360C), // deep orange
+  ];
+
+  /// Picks a palette colour from the name. Uses its own hash, because
+  /// [String.hashCode] is not guaranteed to stay the same between runs.
+  static Color colorFor(String name) {
+    final key = name.trim().toLowerCase();
+    if (key.isEmpty) return palette.first;
+    var hash = 0;
+    for (final unit in key.codeUnits) {
+      hash = (hash * 31 + unit) & 0x7fffffff;
+    }
+    return palette[hash % palette.length];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -177,11 +200,11 @@ class InitialAvatar extends StatelessWidget {
     return ExcludeSemantics(
       child: CircleAvatar(
         radius: size / 2,
-        backgroundColor: background,
+        backgroundColor: background ?? colorFor(trimmed),
         child: Text(
           initial.toUpperCase(),
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: color,
+            color: color ?? Colors.white,
             fontSize: size * 0.4,
             height: 1.2,
             fontWeight: FontWeight.w700,
@@ -190,4 +213,75 @@ class InitialAvatar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The screen's main action as a solid deep-teal pill with a round icon,
+/// used in place of an extended floating action button.
+class SolidFab extends StatelessWidget {
+  const SolidFab({
+    super.key,
+    required this.onPressed,
+    required this.icon,
+    required this.label,
+    this.backgroundColor = LedgerTokens.forestGreen,
+  });
+
+  final VoidCallback onPressed;
+  final Widget icon;
+  final Widget label;
+  final Color backgroundColor;
+
+  static const _radius = BorderRadius.all(Radius.circular(28));
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: _radius,
+      boxShadow: [
+        BoxShadow(
+          color: LedgerTokens.ledgerInk.withValues(alpha: 0.22),
+          blurRadius: 14,
+          spreadRadius: -4,
+          offset: const Offset(0, 6),
+        ),
+      ],
+    ),
+    child: Material(
+      color: backgroundColor,
+      shape: const RoundedRectangleBorder(borderRadius: _radius),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onPressed,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 12, 22, 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: const BoxDecoration(color: LedgerTokens.mint, shape: BoxShape.circle),
+                  child: IconTheme(
+                    data: const IconThemeData(color: LedgerTokens.mintInk, size: 20),
+                    child: icon,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: DefaultTextStyle(
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelLarge!.copyWith(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+                    child: label,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

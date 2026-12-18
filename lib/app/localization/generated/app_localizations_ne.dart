@@ -2373,4 +2373,34 @@ class AppLocalizationsNe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get quickActionsTitle => 'के लेख्ने?';
+
+  @override
+  String get quickSaleHint => 'ग्राहकलाई बेचेको सामान';
+
+  @override
+  String get quickReceiveHint => 'ग्राहकबाट नगद, चेक वा बैंक';
+
+  @override
+  String get quickPersonPaymentHint => 'ज्याला, पेस्की वा सामानको भुक्तानी';
+
+  @override
+  String get quickExpenseHint => 'डिजेल, बोरा, मर्मत र अन्य खर्च';
+
+  @override
+  String get referenceNo => 'सन्दर्भ नं.';
+
+  @override
+  String get statementOfAccount => 'खाता विवरण';
+
+  @override
+  String get debitSale => 'डेबिट (बिक्री)';
+
+  @override
+  String get creditReceived => 'क्रेडिट (प्राप्त)';
+
+  @override
+  String get balanceDue => 'बाँकी रकम';
 }

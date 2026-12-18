@@ -100,7 +100,10 @@ class CustomerDetailScreen extends ConsumerWidget {
               }
             },
             itemBuilder: (_) => [
-              PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.editCustomer))),
+              PopupMenuItem(
+                value: 'edit',
+                child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.editCustomer)),
+              ),
               PopupMenuItem(
                 value: 'archive',
                 child: ListTile(
@@ -120,7 +123,7 @@ class CustomerDetailScreen extends ConsumerWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
         children: [
           if (customer.isArchived)
             Padding(
@@ -202,22 +205,32 @@ class CustomerDetailScreen extends ConsumerWidget {
           ],
           SectionHeader(l.salesHistory),
           if (sales.isEmpty)
-            Padding(padding: const EdgeInsets.all(16), child: Text(l.noSalesYet, style: theme.textTheme.bodyMedium))
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(l.noSalesYet, style: theme.textTheme.bodyMedium),
+            )
           else
-            for (final s in sales)
-              Padding(
-                padding: EdgeInsets.zero,
-                child: SaleCard(sale: s, showCustomer: false, onTap: () => context.push<void>('/sale/${s.sale.id}')),
-              ),
+            LedgerGroup(
+              margin: const EdgeInsets.symmetric(vertical: 4),
+              children: [
+                for (final s in sales)
+                  SaleCard(sale: s, showCustomer: false, onTap: () => context.push<void>('/sale/${s.sale.id}')),
+              ],
+            ),
           SectionHeader(l.paymentsReceivedHistory),
           if (payments.isEmpty)
-            Padding(padding: const EdgeInsets.all(16), child: Text(l.noIncomingYet, style: theme.textTheme.bodyMedium))
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(l.noIncomingYet, style: theme.textTheme.bodyMedium),
+            )
           else
-            for (final p in payments)
-              Padding(
-                padding: EdgeInsets.zero,
-                child: IncomingPaymentTile(record: p, onTap: () => context.push<void>('/incoming/${p.payment.id}')),
-              ),
+            LedgerGroup(
+              margin: const EdgeInsets.symmetric(vertical: 4),
+              children: [
+                for (final p in payments)
+                  IncomingPaymentTile(record: p, onTap: () => context.push<void>('/incoming/${p.payment.id}')),
+              ],
+            ),
         ],
       ),
     );
@@ -246,7 +259,13 @@ class _Line extends StatelessWidget {
 /// One received payment in a list: "+" and green once the money is
 /// confirmed, gold while a cheque waits, struck through if not counted.
 class IncomingPaymentTile extends StatelessWidget {
-  const IncomingPaymentTile({super.key, required this.record, required this.onTap, this.showCustomer = false, this.customerName});
+  const IncomingPaymentTile({
+    super.key,
+    required this.record,
+    required this.onTap,
+    this.showCustomer = false,
+    this.customerName,
+  });
 
   final PaymentRecord record;
   final VoidCallback onTap;
@@ -291,7 +310,9 @@ class IncomingPaymentTile extends StatelessWidget {
                   [
                     if (showCustomer) methodLabel(p.method, l),
                     if (c != null)
-                      hasChequeNumber(c.chequeNumber) ? '${c.bankName} · ${l.chequeNo(f.digits(c.chequeNumber))}' : c.bankName,
+                      hasChequeNumber(c.chequeNumber)
+                          ? '${c.bankName} · ${l.chequeNo(f.digits(c.chequeNumber))}'
+                          : c.bankName,
                     f.date(p.paymentDate),
                   ].join(' · '),
                   style: theme.textTheme.bodySmall,
@@ -300,9 +321,7 @@ class IncomingPaymentTile extends StatelessWidget {
                 Wrap(
                   spacing: 6,
                   runSpacing: 4,
-                  children: [
-                    if (c != null) ChequeStatusPill(c.status) else PaymentStatePill(record.state),
-                  ],
+                  children: [if (c != null) ChequeStatusPill(c.status) else PaymentStatePill(record.state)],
                 ),
               ],
             ),

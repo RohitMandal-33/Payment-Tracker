@@ -791,5 +791,15 @@
   "attentionBackupPending": "{count, plural, other{{count} not backed up}}",
   "@attentionBackupPending": {"placeholders": {"count": {"type": "int"}}},
   "attentionChequesDue": "{count, plural, =1{1 cheque due} other{{count} cheques due}}",
-  "@attentionChequesDue": {"placeholders": {"count": {"type": "int"}}}
+  "@attentionChequesDue": {"placeholders": {"count": {"type": "int"}}},
+  "quickActionsTitle": "What do you want to record?",
+  "quickSaleHint": "Goods sold to a customer",
+  "quickReceiveHint": "Cash, cheque or bank from a customer",
+  "quickPersonPaymentHint": "Wages, advance or payment for goods",
+  "quickExpenseHint": "Diesel, sacks, repairs and other costs",
+  "referenceNo": "Ref. no.",
+  "statementOfAccount": "Statement of account",
+  "debitSale": "Debit (sale)",
+  "creditReceived": "Credit (received)",
+  "balanceDue": "Balance due"
 }

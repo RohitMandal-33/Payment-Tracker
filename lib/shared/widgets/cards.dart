@@ -12,7 +12,9 @@ import '../../features/payments/domain/payment_models.dart';
 import '../../features/sales/domain/sales_models.dart' show Qty;
 import '../models/enums.dart';
 import 'common.dart';
+import 'date_filter.dart';
 import 'ledger.dart';
+import '../../core/utils/ref_code.dart';
 
 IconData expenseIcon(String key) => switch (key) {
   'fuel' => Icons.local_gas_station_rounded,
@@ -47,18 +49,26 @@ IconData personCategoryIcon(PersonCategory c) => switch (c) {
   PersonCategory.employee => Icons.badge_outlined,
 };
 
-/// Driver, Labour, Client or Employee: an icon and a word on soft cream.
+/// Text and background colours for each person type, so Driver, Labour,
+/// Client and Employee can be told apart at a glance. Each pair keeps the
+/// text at a contrast of at least 4.5:1.
+(Color ink, Color wash) personCategoryColors(PersonCategory c) => switch (c) {
+  PersonCategory.driver => (const Color(0xFF0B57D0), const Color(0xFFD3E3FD)), // blue
+  PersonCategory.labour => (const Color(0xFF7A4100), const Color(0xFFFCE8C8)), // amber
+  PersonCategory.client => (const Color(0xFF0D652D), const Color(0xFFC4EED0)), // green
+  PersonCategory.employee => (const Color(0xFF7B1FA2), const Color(0xFFF0E1F7)), // purple
+};
+
+/// Driver, Labour, Client or Employee: an icon and a word in that type's colour.
 class CategoryPill extends StatelessWidget {
   const CategoryPill(this.category, {super.key});
   final PersonCategory category;
 
   @override
-  Widget build(BuildContext context) => StatusChip(
-    label: category.label(context.l10n),
-    ink: AppColors.text,
-    wash: AppColors.softCream,
-    icon: personCategoryIcon(category),
-  );
+  Widget build(BuildContext context) {
+    final (ink, wash) = personCategoryColors(category);
+    return StatusChip(label: category.label(context.l10n), ink: ink, wash: wash, icon: personCategoryIcon(category));
+  }
 }
 
 /// Advance (gold: money given ahead) or Normal (neutral).
@@ -120,7 +130,12 @@ class PaymentCard extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
-                          Text(p.purpose, style: theme.textTheme.bodyMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
+                          Text(
+                            p.purpose,
+                            style: theme.textTheme.bodyMedium,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ],
                       ),
                     ),
@@ -151,14 +166,18 @@ class PaymentCard extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: 6),
+                // Only an advance earns a chip; the category and time are a
+                // quiet line, so the row reads at a glance.
                 Wrap(
-                  spacing: 6,
+                  spacing: 8,
                   runSpacing: 6,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    TypePill(p.paymentType),
-                    if (showPerson) CategoryPill(row.person.category),
-                    Text(when, style: theme.textTheme.bodySmall),
+                    if (p.paymentType == PaymentType.advance) TypePill(p.paymentType),
+                    Text(
+                      [if (showPerson) row.person.category.label(context.l10n), when].join(' · '),
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ],
                 ),
               ],
@@ -350,7 +369,7 @@ class SyncBadge extends StatelessWidget {
   }
 }
 
-/// Wraps a list of person categories as filter chips (with "All").
+/// The person-category filter as one dropdown pill (with "All").
 class PersonCategoryFilter extends StatelessWidget {
   const PersonCategoryFilter({super.key, required this.selected, required this.onChanged});
 
@@ -360,23 +379,19 @@ class PersonCategoryFilter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          ChoiceChip(label: Text(l.all), selected: selected == null, onSelected: (_) => onChanged(null)),
-          for (final c in PersonCategory.values) ...[
-            const SizedBox(width: 8),
-            ChoiceChip(
-              avatar: Icon(personCategoryIcon(c), size: 18),
-              label: Text(c.label(l)),
-              selected: selected == c,
-              onSelected: (_) => onChanged(selected == c ? null : c),
-            ),
-          ],
-        ],
-      ),
+    return FilterBar(
+      children: [
+        DropdownPill<PersonCategory>(
+          key: const ValueKey('person-category-filter'),
+          icon: Icons.category_outlined,
+          placeholder: l.filterCategory,
+          allLabel: l.all,
+          items: {for (final c in PersonCategory.values) c: c.label(l)},
+          itemIcon: personCategoryIcon,
+          value: selected,
+          onChanged: onChanged,
+        ),
+      ],
     );
   }
 }
@@ -402,7 +417,7 @@ class PaymentTypeSelector extends StatelessWidget {
           child: Material(
             color: selected ? LedgerTokens.forestGreen : LedgerTokens.paperWhite,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(14),
               side: BorderSide(
                 color: selected ? LedgerTokens.forestGreen : LedgerTokens.fieldBorder,
                 width: selected ? 2 : 1,
@@ -410,7 +425,7 @@ class PaymentTypeSelector extends StatelessWidget {
             ),
             child: InkWell(
               key: ValueKey('type-${type.name}'),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(14),
               onTap: () => onChanged(type),
               child: SizedBox(
                 height: 56,
@@ -451,6 +466,24 @@ class PaymentTypeSelector extends StatelessWidget {
 }
 
 /// A labelled row for detail screens.
+/// The record's short reference, which can be selected and copied.
+class ReferenceRow extends StatelessWidget {
+  const ReferenceRow(this.id, {super.key});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context) => DetailRow(
+    key: const ValueKey('reference-no'),
+    label: context.l10n.referenceNo,
+    value: '',
+    child: SelectableText(
+      refCode(id),
+      style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 1.2),
+    ),
+  );
+}
+
 class DetailRow extends StatelessWidget {
   const DetailRow({super.key, required this.label, required this.value, this.secondary, this.child});
 
@@ -502,11 +535,8 @@ class DateGroupHeader extends StatelessWidget {
     final f = context.fmt;
     final theme = Theme.of(context);
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.fieldBorder)),
-      ),
+      margin: const EdgeInsets.fromLTRB(16, 18, 16, 2),
+      padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
       child: Row(
         children: [
           Expanded(child: Text(f.relativeDay(day), style: theme.textTheme.titleSmall)),
@@ -524,3 +554,26 @@ class DateGroupHeader extends StatelessWidget {
 
 /// Convenience: the first/last Person row from a [Person].
 String personSubtitle(Person p, AppLocalizations l) => [p.category.label(l), if (p.phone != null) p.phone!].join(' · ');
+
+/// Puts each run of rows between [DateGroupHeader]s on one [LedgerGroup],
+/// so a day reads as one block of statement lines.
+List<Widget> groupLedgerRows(List<Widget> items, {EdgeInsetsGeometry? margin}) {
+  final out = <Widget>[];
+  var run = <Widget>[];
+  void flush() {
+    if (run.isEmpty) return;
+    out.add(margin == null ? LedgerGroup(children: run) : LedgerGroup(margin: margin, children: run));
+    run = <Widget>[];
+  }
+
+  for (final w in items) {
+    if (w is DateGroupHeader) {
+      flush();
+      out.add(w);
+    } else {
+      run.add(w);
+    }
+  }
+  flush();
+  return out;
+}
