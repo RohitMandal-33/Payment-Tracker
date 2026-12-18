@@ -75,8 +75,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final f = context.fmt;
     final range = rangeForPeriod(_period, _anchor, context.fmt.calendar);
     final async = ref.watch(periodReportProvider(range));
-    final today = dateOnly(DateTime.now());
-    final atCurrent = range.contains(today);
 
     return Scaffold(
       appBar: AppBar(
@@ -133,11 +131,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               ),
             ],
           ),
-          if (!atCurrent)
-            Align(
-              alignment: Alignment.center,
-              child: TextButton(onPressed: () => setState(() => _anchor = today), child: Text(l.today)),
-            ),
           const SizedBox(height: 8),
           async.when(
             loading: () => const Padding(

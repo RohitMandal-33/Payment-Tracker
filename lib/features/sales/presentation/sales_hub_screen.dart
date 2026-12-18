@@ -88,8 +88,8 @@ class _SalesTabState extends ConsumerState<_SalesTab> {
       floatingActionButton: SolidFab(
         key: const ValueKey('add-sale'),
         onPressed: () => context.push<void>('/sale/new'),
-        icon: const Icon(Icons.add),
-        label: Text(l.recordSale),
+        icon: Icons.point_of_sale_rounded,
+        label: l.recordSale,
       ),
       body: ledger.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -172,8 +172,8 @@ class _CustomersTabState extends ConsumerState<_CustomersTab> {
       floatingActionButton: SolidFab(
         key: const ValueKey('add-customer'),
         onPressed: () => context.push<String>('/customer/new'),
-        icon: const Icon(Icons.person_add_alt_1),
-        label: Text(l.addCustomer),
+        icon: Icons.person_add_alt_1,
+        label: l.addCustomer,
       ),
       body: ledger.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -282,8 +282,8 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
       floatingActionButton: SolidFab(
         key: const ValueKey('add-cheque'),
         onPressed: () => context.push<void>('/incoming/new'),
-        icon: const Icon(Icons.add),
-        label: Text(l.recordIncomingPayment),
+        icon: Icons.arrow_downward_rounded,
+        label: l.recordIncomingPayment,
       ),
       body: ledger.when(
         loading: () => const Center(child: CircularProgressIndicator()),

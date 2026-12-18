@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
-import '../../../app/theme/app_colors.dart';
 import '../../../core/exports/export_builders.dart';
 import '../../../core/utils/date_ranges.dart';
 import '../../../core/utils/formatters.dart';
@@ -67,11 +66,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> with SingleTicker
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final (route, color, label) = switch (_tabs.index) {
-      0 => ('/payment/new', AppColors.seed, l.addPayment),
-      1 => ('/expense/new', AppColors.seed, l.addExpense),
-      2 => ('/sale/new', AppColors.seed, l.recordSale),
-      _ => ('/incoming/new', AppColors.seed, l.recordIncomingPayment),
+    final (route, icon, label) = switch (_tabs.index) {
+      0 => ('/payment/new', Icons.arrow_upward_rounded, l.addPayment),
+      1 => ('/expense/new', Icons.receipt_long_rounded, l.addExpense),
+      2 => ('/sale/new', Icons.point_of_sale_rounded, l.recordSale),
+      _ => ('/incoming/new', Icons.arrow_downward_rounded, l.recordIncomingPayment),
     };
     return Scaffold(
       appBar: AppBar(
@@ -91,9 +90,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> with SingleTicker
       floatingActionButton: SolidFab(
         key: const ValueKey('history-add'),
         onPressed: () => context.push<void>(route),
-        backgroundColor: color,
-        icon: const Icon(Icons.add),
-        label: Text(label),
+        icon: icon,
+        label: label,
       ),
       body: TabBarView(
         controller: _tabs,

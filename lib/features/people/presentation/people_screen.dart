@@ -53,11 +53,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
           ),
         ],
       ),
-      floatingActionButton: SolidFab(
-        onPressed: _addPerson,
-        icon: const Icon(Icons.person_add_alt_1),
-        label: Text(l.addPerson),
-      ),
+      floatingActionButton: SolidFab(onPressed: _addPerson, icon: Icons.person_add_alt_1, label: l.addPerson),
       body: Column(
         children: [
           Padding(

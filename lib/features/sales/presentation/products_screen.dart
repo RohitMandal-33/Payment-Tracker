@@ -52,8 +52,8 @@ class ProductsScreen extends ConsumerWidget {
       floatingActionButton: SolidFab(
         key: const ValueKey('add-product'),
         onPressed: () => _edit(context, ref),
-        icon: const Icon(Icons.add),
-        label: Text(l.addProduct),
+        icon: Icons.inventory_2_outlined,
+        label: l.addProduct,
       ),
       body: products.when(
         loading: () => const Center(child: CircularProgressIndicator()),

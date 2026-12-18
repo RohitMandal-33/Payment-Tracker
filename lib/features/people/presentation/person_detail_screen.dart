@@ -156,8 +156,8 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
           ? null
           : SolidFab(
               onPressed: () => context.push<void>('/payment/new?personId=${person.id}'),
-              icon: const Icon(Icons.add),
-              label: Text(l.addPayment),
+              icon: Icons.arrow_upward_rounded,
+              label: l.addPayment,
             ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 100),

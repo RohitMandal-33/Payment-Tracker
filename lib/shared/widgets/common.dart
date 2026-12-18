@@ -217,67 +217,70 @@ class InitialAvatar extends StatelessWidget {
 
 /// The screen's main action as a solid deep-teal pill with a round icon,
 /// used in place of an extended floating action button.
+/// The screen's main action: an amber pill with the action's [icon] and the
+/// word "Add", the same size and colour on every screen. [label] names the
+/// full action for screen readers and the long-press tooltip, such as
+/// "Add Payment".
 class SolidFab extends StatelessWidget {
-  const SolidFab({
-    super.key,
-    required this.onPressed,
-    required this.icon,
-    required this.label,
-    this.backgroundColor = LedgerTokens.forestGreen,
-  });
+  const SolidFab({super.key, required this.onPressed, required this.icon, required this.label});
 
   final VoidCallback onPressed;
-  final Widget icon;
-  final Widget label;
-  final Color backgroundColor;
+  final IconData icon;
+  final String label;
 
   static const _radius = BorderRadius.all(Radius.circular(28));
+  static const _ink = LedgerTokens.ledgerInk;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      borderRadius: _radius,
-      boxShadow: [
-        BoxShadow(
-          color: LedgerTokens.ledgerInk.withValues(alpha: 0.22),
-          blurRadius: 14,
-          spreadRadius: -4,
-          offset: const Offset(0, 6),
+  Widget build(BuildContext context) => Tooltip(
+    message: label,
+    excludeFromSemantics: true,
+    child: Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: _radius,
+          boxShadow: [
+            BoxShadow(
+              color: _ink.withValues(alpha: 0.22),
+              blurRadius: 14,
+              spreadRadius: -4,
+              offset: const Offset(0, 6),
+            ),
+          ],
         ),
-      ],
-    ),
-    child: Material(
-      color: backgroundColor,
-      shape: const RoundedRectangleBorder(borderRadius: _radius),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onPressed,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 12, 22, 12),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: const BoxDecoration(color: LedgerTokens.mint, shape: BoxShape.circle),
-                  child: IconTheme(
-                    data: const IconThemeData(color: LedgerTokens.mintInk, size: 20),
-                    child: icon,
-                  ),
+        child: Material(
+          color: LedgerTokens.actionGold,
+          shape: const RoundedRectangleBorder(borderRadius: _radius),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56, minWidth: 120),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 22, 12),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(color: _ink.withValues(alpha: 0.12), shape: BoxShape.circle),
+                      child: Icon(icon, color: _ink, size: 20),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      context.l10n.add,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelLarge!.copyWith(color: _ink, fontSize: 16, fontWeight: FontWeight.w700),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: DefaultTextStyle(
-                    style: Theme.of(
-                      context,
-                    ).textTheme.labelLarge!.copyWith(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
-                    child: label,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),

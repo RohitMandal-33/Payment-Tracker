@@ -64,8 +64,8 @@ class ExpenseCategoriesScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l.expenseCategoriesTitle)),
       floatingActionButton: SolidFab(
         onPressed: () => _edit(context, ref),
-        icon: const Icon(Icons.add),
-        label: Text(l.addCategory),
+        icon: Icons.category_outlined,
+        label: l.addCategory,
       ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),

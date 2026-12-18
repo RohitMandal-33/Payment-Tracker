@@ -84,8 +84,8 @@ class SaleDetailScreen extends ConsumerWidget {
           ? SolidFab(
               key: const ValueKey('sale-record-payment'),
               onPressed: () => context.push<void>('/incoming/new?customerId=${d.customer.id}&saleId=$saleId'),
-              icon: const Icon(Icons.payments_outlined),
-              label: Text(l.recordPaymentOrCheque),
+              icon: Icons.arrow_downward_rounded,
+              label: l.recordPaymentOrCheque,
             )
           : null,
       body: ListView(
