@@ -128,7 +128,7 @@ class _PinPadState extends State<PinPad> {
           key: ValueKey('pin-$d'),
           customBorder: const CircleBorder(),
           onTap: widget.enabled ? () => _add(d) : null,
-          child: Center(child: Text(d, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600))),
+          child: Center(child: Text(d, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600))),
         ),
       ),
     ),

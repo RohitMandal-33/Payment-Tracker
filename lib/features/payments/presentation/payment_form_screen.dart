@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/ledger_tokens.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/clock.dart';
 import '../../../core/utils/date_ranges.dart';
@@ -355,7 +356,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
                     )
                   : const Icon(Icons.check_circle_outline, size: 26),
-              label: Text(_editing ? l.saveChanges : l.savePayment, style: const TextStyle(fontSize: 19)),
+              label: Text(_editing ? l.saveChanges : l.savePayment),
             ),
           ],
         ),
@@ -378,12 +379,12 @@ class _PersonSelector extends StatelessWidget {
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: AppRadius.controlAll,
         side: BorderSide(color: error ? AppColors.danger : AppColors.fieldBorder, width: error ? 2 : 1),
       ),
       child: InkWell(
         key: const ValueKey('choose-person'),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: AppRadius.controlAll,
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),

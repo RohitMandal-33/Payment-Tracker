@@ -21,10 +21,11 @@ import '../../reports/domain/report_models.dart';
 import '../../reports/presentation/report_providers.dart';
 import '../../sales/domain/ledger.dart';
 
-/// Side margin of the Home screen.
-const double _margin = 20;
+/// Side margin, the same as on every other screen.
+const double _margin = 16;
 
-/// आज: today's account in ledger form, the main actions, and recent entries.
+/// आज: where the money stands first, then the main actions, then the detail
+/// of the day and recent entries.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -61,7 +62,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
     final l = context.l10n;
     final theme = Theme.of(context);
     final report = ref.watch(periodReportProvider(DateRange.day(_today)));
-    final ledger = ref.watch(ledgerProvider).value;
+    final sales = ref.watch(ledgerProvider);
+    final ledger = sales.value;
     final recentPayments = ref.watch(recentPaymentsProvider);
     final recentExpenses = ref.watch(recentExpensesProvider);
 
@@ -76,20 +78,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
               alerts: _AttentionRow(ledger: ledger, day: _today),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(_margin, 24, _margin, 0),
+              padding: const EdgeInsets.fromLTRB(_margin, 16, _margin, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // The everyday actions come first, where the thumb finds them.
-                  const _QuickActions(),
-                  const SizedBox(height: 28),
                   report.when(
-                    loading: () => const SizedBox(height: 240, child: Center(child: CircularProgressIndicator())),
+                    loading: () => const SizedBox(height: 200, child: Center(child: CircularProgressIndicator())),
                     error: (e, _) =>
                         ErrorView(e, onRetry: () => ref.invalidate(periodReportProvider(DateRange.day(_today)))),
-                    data: (r) => _TodayLedgerCard(report: r, ledger: ledger, day: _today),
+                    // Without the sales records the net would be wrong, so wait.
+                    data: (r) => ledger != null
+                        ? _MoneyCard(report: r, ledger: ledger, day: _today)
+                        : sales.hasError
+                        ? ErrorView(sales.error!, onRetry: () => ref.invalidate(ledgerProvider))
+                        : const SizedBox(height: 200, child: Center(child: CircularProgressIndicator())),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 16),
+                  const _QuickActions(),
+                  if (report.value case final r? when ledger != null)
+                    _TodayDetail(report: r, ledger: ledger, day: _today),
                   SectionHeader(
                     l.recentPayments,
                     trailing: TextButton(onPressed: () => context.go('/history?tab=payments'), child: Text(l.seeAll)),
@@ -102,7 +109,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
               error: (e, _) => const SizedBox.shrink(),
               data: (rows) => rows.isEmpty
                   ? Padding(
-                      padding: const EdgeInsets.fromLTRB(_margin + 4, 4, _margin, 8),
+                      padding: const EdgeInsets.fromLTRB(_margin, 4, _margin, 8),
                       child: Text(l.noPaymentsToday, style: theme.textTheme.bodyMedium),
                     )
                   : Padding(
@@ -153,15 +160,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
 
 /// A solid darker-teal inset on the header: settings and the alerts.
 class _Inset extends StatelessWidget {
-  const _Inset({required this.child, this.radius = 22});
+  const _Inset({required this.child});
 
   final Widget child;
-  final double radius;
 
   @override
   Widget build(BuildContext context) => Material(
     color: LedgerTokens.tealDeep,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(radius))),
+    shape: const RoundedRectangleBorder(borderRadius: AppRadius.pillAll),
     clipBehavior: Clip.antiAlias,
     child: child,
   );
@@ -180,10 +186,9 @@ class _HomeHeader extends StatelessWidget {
     final l = context.l10n;
     final f = context.fmt;
     final theme = Theme.of(context);
-    final english = Localizations.localeOf(context).languageCode == 'en';
     const cream = LedgerTokens.ledgerCream;
     return ClipRRect(
-      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+      borderRadius: const BorderRadius.vertical(bottom: AppRadius.card),
       child: ColoredBox(
         color: LedgerTokens.forestGreen,
         child: Stack(
@@ -191,7 +196,7 @@ class _HomeHeader extends StatelessWidget {
             SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(_margin, 12, 16, 22),
+                padding: const EdgeInsets.fromLTRB(_margin, 12, _margin, 18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -202,17 +207,7 @@ class _HomeHeader extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                l.appShortTitle,
-                                style: english
-                                    ? const TextStyle(
-                                        fontFamily: AppFonts.display,
-                                        fontSize: 28,
-                                        height: 36 / 28,
-                                        color: cream,
-                                      )
-                                    : theme.textTheme.displaySmall?.copyWith(color: cream),
-                              ),
+                              Text(l.appShortTitle, style: theme.textTheme.headlineSmall?.copyWith(color: cream)),
                               const SizedBox(height: 4),
                               Text(
                                 f.fullDate(today),
@@ -229,7 +224,6 @@ class _HomeHeader extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         _Inset(
-                          radius: 24,
                           child: SizedBox.square(
                             dimension: 48,
                             child: IconButton(
@@ -255,261 +249,220 @@ class _HomeHeader extends StatelessWidget {
   }
 }
 
-/// आजको हिसाब: one hero figure (the net of confirmed money), then soft
-/// tiles for what came in, what went out and the value of goods sold.
-/// Sales value is not money; only confirmed money enters the net.
-class _TodayLedgerCard extends StatelessWidget {
-  const _TodayLedgerCard({required this.report, required this.ledger, required this.day});
+/// Today's net as one large figure, with money in, money out and what
+/// customers still owe under it. Only confirmed money enters the net. The eye
+/// hides every amount in the app.
+class _MoneyCard extends ConsumerWidget {
+  const _MoneyCard({required this.report, required this.ledger, required this.day});
 
   final PeriodReport report;
-  final LedgerSnapshot? ledger;
+  final LedgerSnapshot ledger;
   final DateTime day;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final f = context.fmt;
     final theme = Theme.of(context);
-    final style = LedgerStyle.of(context);
-    final s = ledger?.incomingSummary(DateRange.day(day));
-    final incoming = s?.confirmedIncoming ?? 0;
+    final s = ledger.incomingSummary(DateRange.day(day));
+    final incoming = s.confirmedIncoming;
     final outgoing = report.outgoing;
     final net = incoming - outgoing;
-    final owingCustomers = ledger == null ? 0 : ledger!.customerSummaries().where((c) => c.outstanding > 0).length;
-    final pendingCount = ledger?.upcomingCheques().length ?? 0;
+    final owing = ledger.customerSummaries().where((c) => c.outstanding > 0).length;
 
     return Container(
       key: const ValueKey('incoming-card'),
-      decoration: softSurface(context, radius: 24),
-      padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
+      decoration: softSurface(context),
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Expanded(child: Text(l.todaysAccount, style: theme.textTheme.titleLarge)),
-              _ScopeTag(l.today),
+              Expanded(child: Text(l.netToday, style: theme.textTheme.bodyMedium)),
+              IconButton(
+                key: const ValueKey('toggle-amounts'),
+                tooltip: f.hideAmounts ? l.showAmounts : l.hideAmounts,
+                icon: Icon(f.hideAmounts ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 22),
+                color: AppColors.seed,
+                onPressed: () => ref.read(settingsRepositoryProvider).setHideAmounts(!f.hideAmounts),
+              ),
             ],
           ),
-          const SizedBox(height: 16),
-          Text(l.netInMinusOut, style: theme.textTheme.bodyMedium?.copyWith(color: style.secondaryText)),
-          const SizedBox(height: 2),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: AmountText(
               net.abs(),
               key: const ValueKey('home-net-cash'),
               direction: net >= 0 ? MoneyDirection.incoming : MoneyDirection.outgoing,
-              signed: net != 0,
+              signed: true,
+              // The colour would give away the sign of a hidden amount.
+              color: f.hideAmounts ? AppColors.text : null,
               style: AppText.amountHero,
               textAlign: TextAlign.start,
               maxWidthFraction: 0.8,
             ),
           ),
-          const SizedBox(height: 16),
-          _MoneyTile(
-            key: const ValueKey('home-confirmed-incoming'),
-            wash: AppColors.inWash,
-            accent: AppColors.inMarker,
-            icon: Icons.arrow_downward_rounded,
-            label: l.moneyCameIn,
-            amount: AmountText(incoming, direction: MoneyDirection.incoming, signed: true),
-            onTap: () => context.go('/history?tab=received'),
-          ),
-          const SizedBox(height: 8),
-          _MoneyTile(
-            key: const ValueKey('today-total'),
-            wash: AppColors.outWash,
-            accent: AppColors.outMarker,
-            icon: Icons.arrow_upward_rounded,
-            label: l.moneyWentOut,
-            amount: AmountText(outgoing, direction: MoneyDirection.outgoing, signed: true),
-            onTap: () => context.go('/history?tab=payments'),
-            details: [
-              _SubLine(
-                key: const ValueKey('today-payments'),
-                label: l.personPayments,
-                value: f.money(report.payments.total),
-                onTap: () => context.go('/history?tab=payments'),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _MoneyTile(
+                      key: const ValueKey('home-confirmed-incoming'),
+                      wash: AppColors.inWash,
+                      label: l.moneyCameIn,
+                      paisa: incoming,
+                      direction: MoneyDirection.incoming,
+                      onTap: () => context.go('/history?tab=received'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _MoneyTile(
+                      key: const ValueKey('today-total'),
+                      wash: AppColors.outWash,
+                      label: l.moneyWentOut,
+                      paisa: outgoing,
+                      direction: MoneyDirection.outgoing,
+                      onTap: () => context.go('/history?tab=payments'),
+                    ),
+                  ),
+                ],
               ),
-              _SubLine(
-                key: const ValueKey('today-expenses'),
-                label: l.businessExpenses,
-                value: f.money(report.expenses.total),
-                onTap: () => context.go('/history?tab=expenses'),
-              ),
-            ],
+            ),
           ),
-          const SizedBox(height: 8),
-          _MoneyTile(
-            key: const ValueKey('home-sales-recorded'),
-            wash: AppColors.valueWash,
-            accent: AppColors.valueMarker,
-            iconColor: LedgerTokens.ledgerInk,
-            icon: Icons.point_of_sale_rounded,
-            label: l.salesValueLabel,
-            note: l.salesValueNote,
-            amount: AmountText(s?.salesRecorded ?? 0, direction: MoneyDirection.value),
-            onTap: () => context.go('/history?tab=sales'),
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: _PlainLine(
+              key: const ValueKey('home-outstanding'),
+              icon: Icons.account_balance_wallet_outlined,
+              label: f.digits(l.customersOweCount(owing)),
+              amount: AmountText(s.outstanding, color: s.outstanding > 0 ? AppColors.outInk : null),
+              onTap: () => context.go('/sales'),
+            ),
           ),
-          const SizedBox(height: 22),
-          Row(
-            children: [
-              Expanded(child: Text(l.stillToCome, style: theme.textTheme.titleSmall)),
-              _ScopeTag(l.soFar),
-            ],
-          ),
-          const SizedBox(height: 6),
-          _PlainLine(
-            key: const ValueKey('home-outstanding'),
-            dot: AppColors.outMarker,
-            label: f.digits(l.customersOweCount(owingCustomers)),
-            amount: AmountText(s?.outstanding ?? 0, color: AppColors.outInk),
-            onTap: () => context.go('/sales'),
-          ),
-          _PlainLine(
-            key: const ValueKey('home-pending-cheques'),
-            dot: AppColors.valueMarker,
-            label: f.digits(l.pendingChequesCount(pendingCount)),
-            amount: AmountText(s?.pendingCheques ?? 0, direction: MoneyDirection.value),
-            onTap: () => context.go('/sales'),
-          ),
-          const SizedBox(height: 10),
-          Text(l.netCashNote, style: theme.textTheme.bodySmall),
         ],
       ),
     );
   }
 }
 
-/// A small rounded tag naming the period a block covers.
-class _ScopeTag extends StatelessWidget {
-  const _ScopeTag(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: const BoxDecoration(
-      color: LedgerTokens.neutralWash,
-      borderRadius: BorderRadius.all(Radius.circular(20)),
-    ),
-    child: Text(text, style: Theme.of(context).textTheme.labelMedium),
-  );
-}
-
-/// One figure as a soft tinted tile: a round icon, a label and the amount.
-/// Tapping opens the entries behind the figure.
+/// Money in or out as a small tinted tile. Tapping opens the entries.
 class _MoneyTile extends StatelessWidget {
   const _MoneyTile({
     super.key,
     required this.wash,
-    required this.accent,
-    required this.icon,
     required this.label,
-    required this.amount,
-    this.iconColor = Colors.white,
-    this.note,
-    this.details = const [],
-    this.onTap,
+    required this.paisa,
+    required this.direction,
+    required this.onTap,
   });
 
   final Color wash;
-  final Color accent;
-  final IconData icon;
-  final Color iconColor;
   final String label;
-  final String? note;
-  final Widget amount;
-  final List<Widget> details;
-  final VoidCallback? onTap;
+  final int paisa;
+  final MoneyDirection direction;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    const r = BorderRadius.all(Radius.circular(16));
-    return Material(
-      color: wash.withValues(alpha: 0.7),
-      borderRadius: r,
-      child: InkWell(
-        borderRadius: r,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
-                    child: Icon(icon, size: 19, color: iconColor),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [Text(label, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600))],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  amount,
-                ],
-              ),
-              if (note != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(note!, style: theme.textTheme.bodySmall),
-                ),
-              if (details.isNotEmpty) ...[
-                Padding(
-                  padding: const EdgeInsets.only(top: 10, bottom: 4),
-                  child: Divider(height: 1, color: accent.withValues(alpha: 0.25)),
-                ),
-                ...details,
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// An indented line under "Went out": person payments and expenses.
-class _SubLine extends StatelessWidget {
-  const _SubLine({super.key, required this.label, required this.value, this.onTap});
-
-  final String label;
-  final String value;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return InkWell(
+  Widget build(BuildContext context) => Material(
+    color: wash,
+    borderRadius: AppRadius.controlAll,
+    child: InkWell(
+      borderRadius: AppRadius.controlAll,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
-            Text(value, style: AppText.amountRow.copyWith(fontSize: 15, color: AppColors.text)),
+            Text(label, style: Theme.of(context).textTheme.labelMedium),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: AmountText(paisa, direction: direction, signed: true, textAlign: TextAlign.start),
+            ),
           ],
         ),
       ),
+    ),
+  );
+}
+
+/// What the day's figures are made of, and what is not money yet: the value
+/// of goods sold and cheques still waiting.
+class _TodayDetail extends StatelessWidget {
+  const _TodayDetail({required this.report, required this.ledger, required this.day});
+
+  final PeriodReport report;
+  final LedgerSnapshot ledger;
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final f = context.fmt;
+    final s = ledger.incomingSummary(DateRange.day(day));
+    final pendingCount = ledger.upcomingCheques().length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(l.todayDetail),
+        Container(
+          decoration: softSurface(context),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _PlainLine(
+                key: const ValueKey('today-payments'),
+                icon: Icons.groups_outlined,
+                label: l.personPayments,
+                amount: AmountText(report.payments.total),
+                onTap: () => context.go('/history?tab=payments'),
+              ),
+              _PlainLine(
+                key: const ValueKey('today-expenses'),
+                icon: Icons.receipt_long_outlined,
+                label: l.businessExpenses,
+                amount: AmountText(report.expenses.total),
+                onTap: () => context.go('/history?tab=expenses'),
+              ),
+              _PlainLine(
+                key: const ValueKey('home-sales-recorded'),
+                icon: Icons.point_of_sale_outlined,
+                label: l.salesValueLabel,
+                amount: AmountText(s.salesRecorded),
+                onTap: () => context.go('/history?tab=sales'),
+              ),
+              _PlainLine(
+                key: const ValueKey('home-pending-cheques'),
+                icon: Icons.hourglass_top_rounded,
+                label: f.digits(l.pendingChequesCount(pendingCount)),
+                amount: AmountText(s.pendingCheques),
+                onTap: () => context.go('/sales'),
+              ),
+              const SizedBox(height: 4),
+              Text(l.netCashNote, style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 4),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
 
-/// A quiet line in "Still to come": a coloured dot, a label and the amount.
+/// A quiet line: an icon, a label and the amount.
 class _PlainLine extends StatelessWidget {
-  const _PlainLine({super.key, required this.dot, required this.label, required this.amount, this.onTap});
+  const _PlainLine({super.key, required this.icon, required this.label, required this.amount, this.onTap});
 
-  final Color dot;
+  final IconData icon;
   final String label;
   final Widget amount;
   final VoidCallback? onTap;
@@ -517,17 +470,13 @@ class _PlainLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
-    borderRadius: const BorderRadius.all(Radius.circular(10)),
+    borderRadius: AppRadius.controlAll,
     child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 12),
+          Icon(icon, size: 20, color: LedgerStyle.of(context).secondaryText),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
           ),
@@ -539,30 +488,27 @@ class _PlainLine extends StatelessWidget {
   );
 }
 
-/// The four everyday entries as large solid buttons. Each colour says how
-/// its money reads in the ledger: gold sales value, teal money in,
-/// terracotta money paid out, slate business costs.
+/// The four everyday entries as compact white tiles, two by two. The icon's
+/// colour tells them apart: gold sale, green money in, red money out, slate
+/// business cost.
 class _QuickActions extends StatelessWidget {
   const _QuickActions();
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    Widget pair(Widget a, Widget b) => IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(child: a),
-          const SizedBox(width: 12),
-          Expanded(child: b),
-        ],
-      ),
+    Widget pair(Widget a, Widget b) => Row(
+      children: [
+        Expanded(child: a),
+        const SizedBox(width: 10),
+        Expanded(child: b),
+      ],
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.only(bottom: 12, left: 4),
+          padding: const EdgeInsets.only(bottom: 8),
           child: Text(
             l.quickActionsTitle,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -574,8 +520,8 @@ class _QuickActions extends StatelessWidget {
             icon: Icons.point_of_sale_rounded,
             label: l.quickSale,
             hint: l.quickSaleHint,
-            background: LedgerTokens.actionGold,
-            foreground: LedgerTokens.ledgerInk,
+            color: LedgerTokens.actionGold,
+            iconColor: LedgerTokens.ledgerInk,
             route: '/sale/new',
           ),
           _ActionButton(
@@ -583,20 +529,18 @@ class _QuickActions extends StatelessWidget {
             icon: Icons.arrow_downward_rounded,
             label: l.quickReceive,
             hint: l.quickReceiveHint,
-            background: LedgerTokens.forestGreen,
-            foreground: Colors.white,
+            color: AppColors.inMarker,
             route: '/incoming/new',
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         pair(
           _ActionButton(
             keyName: 'add-payment',
             icon: Icons.arrow_upward_rounded,
             label: l.quickPersonPayment,
             hint: l.quickPersonPaymentHint,
-            background: LedgerTokens.actionTerracotta,
-            foreground: Colors.white,
+            color: AppColors.outInk,
             route: '/payment/new',
           ),
           _ActionButton(
@@ -604,8 +548,7 @@ class _QuickActions extends StatelessWidget {
             icon: Icons.receipt_long_rounded,
             label: l.quickExpense,
             hint: l.quickExpenseHint,
-            background: LedgerTokens.actionSlate,
-            foreground: Colors.white,
+            color: LedgerTokens.actionSlate,
             route: '/expense/new',
           ),
         ),
@@ -614,84 +557,68 @@ class _QuickActions extends StatelessWidget {
   }
 }
 
-/// A solid button: one flat fill, a round icon, a bold name and a hint.
+/// A white tile: a solid round icon and a short name. The longer [hint] is
+/// read out by TalkBack and shown on a long press.
 class _ActionButton extends StatelessWidget {
   const _ActionButton({
     required this.keyName,
     required this.icon,
     required this.label,
     required this.hint,
-    required this.background,
-    required this.foreground,
+    required this.color,
     required this.route,
+    this.iconColor = Colors.white,
   });
 
   final String keyName;
   final IconData icon;
   final String label;
   final String hint;
-  final Color background;
-  final Color foreground;
+  final Color color;
+  final Color iconColor;
   final String route;
 
-  static const _radius = BorderRadius.all(Radius.circular(22));
-
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final light = background == LedgerTokens.paperWhite;
-    return Semantics(
+  Widget build(BuildContext context) => Tooltip(
+    message: hint,
+    excludeFromSemantics: true,
+    child: Semantics(
       button: true,
       label: '$label. $hint',
       excludeSemantics: true,
       child: DecoratedBox(
-        decoration: BoxDecoration(borderRadius: _radius, boxShadow: softShadow),
+        decoration: softSurface(context),
         child: Material(
-          color: background,
-          shape: RoundedRectangleBorder(
-            borderRadius: _radius,
-            side: light ? const BorderSide(color: LedgerTokens.paperLines) : BorderSide.none,
-          ),
-          clipBehavior: Clip.antiAlias,
+          type: MaterialType.transparency,
           child: InkWell(
             key: ValueKey(keyName),
+            borderRadius: AppRadius.cardAll,
             onTap: () => context.push<void>(route),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 112),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: light ? LedgerTokens.softCream : foreground.withValues(alpha: 0.14),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(icon, color: foreground, size: 20),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: color,
+                    child: Icon(icon, color: iconColor, size: 22),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(label, style: Theme.of(context).textTheme.titleMedium),
                     ),
-                    const SizedBox(height: 12),
-                    Text(
-                      label,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: foreground,
-                        fontWeight: FontWeight.w700,
-                        height: 1.25,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(hint, style: theme.textTheme.bodySmall?.copyWith(color: foreground, height: 1.35)),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// What needs the owner's attention (backup, cheques due) as a solid
@@ -775,7 +702,6 @@ class _AttentionRow extends ConsumerWidget {
               child: _Inset(child: chips.single),
             )
           : _Inset(
-              radius: 18,
               child: IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -840,13 +766,15 @@ class _AttentionChip extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.labelLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      label,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
               ],

@@ -15,6 +15,7 @@ import 'package:business_payment_register/features/sales/domain/sales_models.dar
 import 'package:business_payment_register/shared/models/enums.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,6 +46,7 @@ class _Harness extends ConsumerWidget {
       builder: (context, child) => FormatPrefs(
         numerals: settings?.numeralSystem ?? NumeralSystem.international,
         calendar: settings?.calendarSystem ?? CalendarSystem.bs,
+        hideAmounts: settings?.hideAmounts ?? false,
         child: child ?? const SizedBox.shrink(),
       ),
     );
@@ -538,5 +540,113 @@ void main() {
     final theme = tester.widget<MaterialApp>(find.byType(MaterialApp)).theme!;
     expect(theme.extension<LedgerStyle>()!.sun, isTrue);
     expect(theme.scaffoldBackgroundColor, LedgerStyle.sunMode.page);
+  });
+
+  testWidgets('the eye on Home hides every amount but never the one being typed', (tester) async {
+    await pumpApp(tester);
+    await db(
+      tester,
+      () => r.payments.addPayment(
+        PaymentInput(
+          personId: ramId,
+          amount: 150000,
+          type: PaymentType.normal,
+          purpose: 'Daily wages',
+          date: DateTime.now(),
+        ),
+      ),
+    );
+    await settle(tester);
+    expect(find.textContaining('1,500'), findsWidgets);
+
+    await tester.tap(find.byKey(const ValueKey('toggle-amounts')));
+    await settle(tester);
+    expect(find.textContaining('1,500'), findsNothing);
+    // No sign either: it would tell whether the day made or lost money.
+    expect(
+      find.descendant(of: find.byKey(const ValueKey('home-net-cash')), matching: find.text('Rs.\u00a0••••')),
+      findsOneWidget,
+    );
+    expect((await db(tester, () => r.db.select(r.db.appSettings).getSingle())).hideAmounts, isTrue);
+
+    await tester.tap(find.byKey(const ValueKey('add-expense')));
+    await settle(tester);
+    await tester.enterText(find.byType(TextFormField).first, '2500');
+    await settle(tester);
+    expect(find.textContaining('••••'), findsNothing);
+  });
+
+  testWidgets('a customer who owes can be called, messaged and paid from one card', (tester) async {
+    await pumpApp(tester);
+    final ids = await db(tester, () async {
+      final customer = await r.customers.addCustomer(
+        const CustomerInput(name: 'Sharma Traders', phone: '980-0000001, 041-520000'),
+      );
+      final sale = await r.sales.addSale(
+        SaleInput(
+          customerId: customer,
+          date: DateTime.now(),
+          lines: const [
+            SaleLineInput(
+              productId: DefaultProducts.paddyId,
+              quantityMilli: 1000000,
+              unit: 'KG',
+              ratePerUnit: 3500,
+            ),
+          ],
+        ),
+      );
+      await r.sales.addIncomingPayment(
+        IncomingPaymentInput(
+          customerId: customer,
+          method: IncomingMethod.cash,
+          amount: 1000000,
+          date: DateTime.now(),
+          allocations: [AllocationInput(saleId: sale, amount: 1000000)],
+        ),
+      );
+      return (customer: customer, sale: sale);
+    });
+    final router = ProviderScope.containerOf(tester.element(find.byType(_Harness))).read(routerProvider);
+    router.go('/customer/${ids.customer}');
+    await settle(tester);
+    final card = find.byKey(const ValueKey('collect-card'));
+    expect(find.descendant(of: card, matching: find.text('Rs.\u00a025,000')), findsOneWidget);
+    expect(find.byKey(const ValueKey('customer-record-payment')), findsOneWidget);
+
+    final calls = <MethodCall>[];
+    const channel = MethodChannel('business_payment_register/settings');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      return true;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+    await tester.tap(find.byKey(const ValueKey('collect-call')));
+    await tester.tap(find.byKey(const ValueKey('collect-message')));
+    await settle(tester);
+    expect(calls.map((c) => c.method), ['dial', 'message']);
+    expect((calls.first.arguments as Map)['number'], '9800000001');
+    expect((calls.last.arguments as Map)['body'], contains('25,000'));
+
+    // The sale shows how far it has been paid.
+    router.go('/sale/${ids.sale}');
+    await settle(tester);
+    expect(find.byKey(const ValueKey('paid-progress')), findsOneWidget);
+    expect(find.text('Rs.\u00a010,000'), findsWidgets);
+    expect(find.text('Rs.\u00a025,000'), findsOneWidget);
+    expect(find.byKey(const ValueKey('share-receipt')), findsOneWidget);
+
+    // Reports count the money in as well as out, and the chart answers a touch.
+    router.go('/reports');
+    await settle(tester);
+    expect(
+      find.descendant(of: find.byKey(const ValueKey('report-net')), matching: find.text('+\u00a0Rs.\u00a010,000')),
+      findsOneWidget,
+    );
+    final plot = find.byKey(const ValueKey('trend-plot'));
+    await tester.tapAt(tester.getTopRight(plot) + const Offset(-6, 40));
+    await tester.pump();
+    expect(find.text('−\u00a0Rs.\u00a00'), findsNothing);
+    expect(find.text('+\u00a0Rs.\u00a010,000'), findsNWidgets(3));
   });
 }

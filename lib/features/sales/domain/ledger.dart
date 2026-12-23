@@ -404,6 +404,16 @@ class LedgerSnapshot {
     return total;
   }
 
+  /// Confirmed money received on each day of [range] that had any.
+  Map<DateTime, int> confirmedIncomingByDay(DateRange range) {
+    final out = <DateTime, int>{};
+    for (final p in payments) {
+      if (p.state != PaymentState.confirmed || !range.contains(p.receivedOn)) continue;
+      out.update(dateOnly(p.receivedOn), (v) => v + p.amount, ifAbsent: () => p.amount);
+    }
+    return out;
+  }
+
   IncomingSummary incomingSummary(DateRange? range) {
     var recorded = 0;
     var count = 0;

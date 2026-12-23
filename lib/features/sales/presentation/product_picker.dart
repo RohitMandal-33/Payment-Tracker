@@ -50,7 +50,10 @@ class ProductPicker extends ConsumerWidget {
               loading: () => const Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()),
               error: (e, _) => ErrorView(e),
               data: (list) {
-                final active = [for (final p in list) if (!p.isArchived) p];
+                final active = [
+                  for (final p in list)
+                    if (!p.isArchived) p,
+                ];
                 return ListView(
                   shrinkWrap: true,
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),

@@ -1,7 +1,7 @@
 import 'package:flutter/painting.dart';
 
 /// Colour tokens: a light grey page, white cards, mint, teal and deep teal,
-/// with gold and terracotta kept for value and money going out.
+/// gold for "Add", green for money in and red for money out or overdue.
 ///
 /// Base palette colours are for marker bars, chips, icons and illustration.
 /// Text and figures use the text-safe inks, which measure at least 4.5:1 on
@@ -17,7 +17,11 @@ abstract final class LedgerTokens {
   static const mutedInk = Color(0xFF7A7F7C);
   static const forestGreen = Color(0xFF1F6E5E);
   static const harvestGold = Color(0xFFD5A43B);
-  static const terracotta = Color(0xFFB65F45);
+
+  // Money direction. The green and red stay apart for colour-blind readers
+  // too, and amounts always carry a sign as well.
+  static const moneyIn = Color(0xFF14692F);
+  static const moneyOut = Color(0xFFE2604F);
 
   // The app palette: light grey page, mint, teal and deep teal.
   static const mint = Color(0xFF72CE97);
@@ -27,17 +31,15 @@ abstract final class LedgerTokens {
   /// Text on mint and teal fills (7.6:1 on mint, 4.5:1 on teal).
   static const mintInk = Color(0xFF0F2E27);
 
-  // Home action fills, matched to how each entry's money reads in the
-  // ledger: gold for sales value, terracotta for money paid out, slate for
-  // business costs. White text passes 4.5:1 on terracotta and slate.
+  /// Gold belongs to "Add" and to sales; slate marks business costs. Both
+  /// are fills for small icons and buttons, not text colours.
   static const actionGold = Color(0xFFE0B04A);
-  static const actionTerracotta = Color(0xFF9E4A33);
   static const actionSlate = Color(0xFF4F6190);
 
   // Text-safe inks.
   static const greenInk = Color(0xFF185A4D);
   static const goldInk = Color(0xFF654902);
-  static const terracottaInk = Color(0xFF85351F);
+  static const moneyOutInk = Color(0xFFB3261E);
   static const secondaryInk = Color(0xFF5A5F5C);
 
   /// Borders of inputs and controls (3.5:1 on white; controls need 3:1).
@@ -47,6 +49,22 @@ abstract final class LedgerTokens {
   // Status chip washes.
   static const goldWash = Color(0xFFEAD6AC);
   static const greenWash = Color(0xFFD9F1E3);
-  static const terracottaWash = Color(0xFFE7CFBF);
+  static const moneyOutWash = Color(0xFFF9DEDC);
   static const neutralWash = Color(0xFFE1E3E2);
+}
+
+/// The app's three corner styles.
+abstract final class AppRadius {
+  /// Inputs, buttons, tiles and other controls.
+  static const control = Radius.circular(14);
+
+  /// Cards, sheets, dialogs and the green header.
+  static const card = Radius.circular(20);
+
+  /// Chips, filter pills, the Add button and progress bars.
+  static const pill = Radius.circular(999);
+
+  static const controlAll = BorderRadius.all(control);
+  static const cardAll = BorderRadius.all(card);
+  static const pillAll = BorderRadius.all(pill);
 }

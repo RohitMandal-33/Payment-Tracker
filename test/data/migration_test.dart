@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:business_payment_register/core/database/app_database.dart';
 import 'package:business_payment_register/core/format/numerals.dart';
+import 'package:business_payment_register/features/sales/data/reminders_repository.dart';
+import 'package:business_payment_register/shared/models/enums.dart';
 import 'package:drift/drift.dart' show DatabaseConnection, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -100,11 +102,41 @@ void main() {
     final changed = await db.select(db.appSettings).getSingle();
     expect((changed.numeralSystem, changed.calendarSystem, changed.sunMode), (NumeralSystem.nepali, CalendarSystem.ad, true));
   });
+
+  test('a version 4 database upgrades to 5 and can hide amounts and hold reminders', () async {
+    final dir = Directory.systemTemp.createTempSync('db_upgrade_v5_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/app.sqlite');
+
+    var db = AppDatabase(DatabaseConnection(NativeDatabase(file), closeStreamsSynchronously: true));
+    await db.customStatement('SELECT 1');
+    await db.close();
+
+    final v4 = raw.sqlite3.open(file.path);
+    v4.execute('UPDATE app_settings SET sun_mode = 1, onboarding_done = 1 WHERE id = 1');
+    v4.execute('ALTER TABLE app_settings DROP COLUMN hide_amounts');
+    v4.execute('DROP TABLE reminders');
+    v4.execute('PRAGMA user_version = 4');
+    v4.close();
+
+    db = AppDatabase(DatabaseConnection(NativeDatabase(file), closeStreamsSynchronously: true));
+    addTearDown(db.close);
+    final s = await db.select(db.appSettings).getSingle();
+    expect((s.sunMode, s.onboardingDone, s.hideAmounts), (true, true, false));
+
+    final reminders = RemindersRepository(db);
+    await reminders.set('c1', ReminderKind.customer, DateTime(2026, 7, 1, 15));
+    await reminders.set('c1', ReminderKind.customer, DateTime(2026, 7, 4));
+    expect((await reminders.getAll()).single.remindOn, DateTime(2026, 7, 4));
+    await reminders.clear('c1');
+    expect(await reminders.getAll(), isEmpty);
+  });
 }
 
-/// Removes the columns schema 4 added to app_settings.
+/// Removes what schemas 4 and 5 added.
 void _dropDisplaySettings(raw.Database db) {
-  for (final c in ['numeral_system', 'calendar_system', 'sun_mode']) {
+  for (final c in ['numeral_system', 'calendar_system', 'sun_mode', 'hide_amounts']) {
     db.execute('ALTER TABLE app_settings DROP COLUMN $c');
   }
+  db.execute('DROP TABLE reminders');
 }

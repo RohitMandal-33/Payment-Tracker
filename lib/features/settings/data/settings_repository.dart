@@ -37,6 +37,8 @@ class SettingsRepository {
 
   Future<void> setSunMode(bool value) => update(AppSettingsCompanion(sunMode: Value(value)));
 
+  Future<void> setHideAmounts(bool value) => update(AppSettingsCompanion(hideAmounts: Value(value)));
+
   Future<void> completeOnboarding() =>
       update(const AppSettingsCompanion(onboardingDone: Value(true)));
 }

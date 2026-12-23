@@ -306,6 +306,22 @@ class AuditLogs extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// A reminder the owner set on a customer who owes money or on a cheque.
+/// It is an alarm on this phone, so it is not part of backups or the cloud.
+@DataClassName('Reminder')
+class Reminders extends Table {
+  /// The customer's or the cheque's ID.
+  TextColumn get recordId => text()();
+  TextColumn get kind => textEnum<ReminderKind>()();
+
+  /// The day to be reminded on.
+  IntColumn get remindOn => integer().map(const EpochMsConverter())();
+  IntColumn get createdAt => integer().map(const EpochMsConverter())();
+
+  @override
+  Set<Column<Object>> get primaryKey => {recordId};
+}
+
 /// Single-row table (id = 1) with the owner's preferences.
 @DataClassName('AppSettingsData')
 class AppSettings extends Table {
@@ -331,6 +347,9 @@ class AppSettings extends Table {
 
   /// High-contrast "sun mode" for outdoor use.
   BoolColumn get sunMode => boolean().withDefault(const Constant(false))();
+
+  /// Dots instead of amounts, for when someone else can see the screen.
+  BoolColumn get hideAmounts => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

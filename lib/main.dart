@@ -55,8 +55,6 @@ Future<void> main() async {
 void registerFontLicenses() {
   LicenseRegistry.addLicense(() async* {
     final noto = await rootBundle.loadString('assets/licenses/OFL-Noto.txt');
-    yield LicenseEntryWithLineBreaks(const ['Noto Sans', 'Noto Serif Devanagari'], noto);
-    final rozha = await rootBundle.loadString('assets/licenses/OFL-RozhaOne.txt');
-    yield LicenseEntryWithLineBreaks(const ['Rozha One'], rozha);
+    yield LicenseEntryWithLineBreaks(const ['Noto Sans'], noto);
   });
 }

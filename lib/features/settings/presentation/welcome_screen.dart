@@ -61,7 +61,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               child: SafeArea(
                 bottom: false,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 22),
+                  padding: const EdgeInsets.fromLTRB(16, 28, 16, 22),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -76,7 +76,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -138,7 +138,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    l.displayPreview('${f.money(12500000)}  ·  ${f.fullDate(DateTime.now())}'),
+                    l.displayPreview('${f.revealed.money(12500000)}  ·  ${f.fullDate(DateTime.now())}'),
                     style: theme.textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 24),
@@ -210,12 +210,12 @@ class _ChoiceCard extends StatelessWidget {
         child: Material(
           color: selected ? AppColors.seed : AppColors.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: AppRadius.controlAll,
             side: BorderSide(color: selected ? AppColors.seed : AppColors.fieldBorder, width: selected ? 2 : 1),
           ),
           child: InkWell(
             key: ValueKey(keyName),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: AppRadius.controlAll,
             onTap: onTap,
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: large ? 72 : 60),
@@ -232,7 +232,7 @@ class _ChoiceCard extends StatelessWidget {
                         style: TextStyle(
                           fontFamily: AppFonts.sans,
                           locale: AppFonts.nepali,
-                          fontSize: large ? 22 : 16,
+                          fontSize: large ? 20 : 15,
                           height: 1.35,
                           fontWeight: FontWeight.w700,
                           color: color,

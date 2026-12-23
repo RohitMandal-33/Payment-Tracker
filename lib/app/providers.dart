@@ -14,6 +14,7 @@ import '../core/notifications/reminder_service.dart';
 import '../core/security/biometric_service.dart';
 import '../core/security/pin_service.dart';
 import '../core/utils/clock.dart';
+import '../core/utils/contact_launcher.dart';
 import '../features/expenses/data/expense_categories_repository.dart';
 import '../features/expenses/data/expenses_repository.dart';
 import '../features/payments/data/payments_repository.dart';
@@ -21,6 +22,7 @@ import '../features/people/data/people_repository.dart';
 import '../features/reports/data/reports_repository.dart';
 import '../features/sales/data/customers_repository.dart';
 import '../features/sales/data/products_repository.dart';
+import '../features/sales/data/reminders_repository.dart';
 import '../features/sales/data/sales_repository.dart';
 import '../features/sales/domain/ledger.dart';
 import '../features/settings/data/settings_repository.dart';
@@ -41,6 +43,8 @@ final clockProvider = Provider<Clock>((ref) => const Clock());
 final pinServiceProvider = Provider<PinService>((ref) => PinService(const SecureSecretStore()));
 
 final biometricServiceProvider = Provider<BiometricService>((ref) => BiometricService());
+
+final contactLauncherProvider = Provider<ContactLauncher>((ref) => const ContactLauncher());
 
 final exportServiceProvider = Provider<ExportService>((ref) => const ExportService());
 
@@ -72,6 +76,15 @@ final productsRepositoryProvider = Provider(
 
 final salesRepositoryProvider = Provider(
   (ref) => SalesRepository(ref.watch(databaseProvider), clock: ref.watch(clockProvider)),
+);
+
+final remindersRepositoryProvider = Provider(
+  (ref) => RemindersRepository(ref.watch(databaseProvider), clock: ref.watch(clockProvider)),
+);
+
+/// Reminders by customer or cheque ID.
+final remindersProvider = StreamProvider<Map<String, Reminder>>(
+  (ref) => ref.watch(remindersRepositoryProvider).watchAll(),
 );
 
 /// The whole sales ledger, refreshed whenever anything in it changes.

@@ -162,7 +162,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
         padding: const EdgeInsets.only(bottom: 100),
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
             child: _Overview(person: person, totals: PaymentTotals.from(allTime.value ?? const [])),
           ),
           if (person.isArchived)
@@ -207,10 +207,10 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                     child: Text(
                       l.filteredTotal(f.money(totals.total)),
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(color: AppColors.seed),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(color: AppColors.outInk),
                     ),
                   ),
                   ...groupLedgerRows(children),
@@ -266,10 +266,10 @@ class _Overview extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: StatTile(label: l.totalPaid, value: f.money(totals.total), color: AppColors.seed),
+                  child: StatTile(label: l.totalPaid, value: f.money(totals.total), color: AppColors.outInk),
                 ),
                 Expanded(
-                  child: StatTile(label: l.transactions, value: '${totals.count}'),
+                  child: StatTile(label: l.transactions, value: f.digits('${totals.count}')),
                 ),
               ],
             ),

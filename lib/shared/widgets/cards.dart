@@ -86,8 +86,7 @@ class TypePill extends StatelessWidget {
   }
 }
 
-/// One payment to a person: a ruled row with a terracotta marker and a
-/// "−" amount, because it is money going out.
+/// One payment to a person, with a red "−" amount: money going out.
 class PaymentCard extends StatelessWidget {
   const PaymentCard({super.key, required this.row, required this.onTap, this.showPerson = true, this.showDate = false});
 
@@ -105,7 +104,6 @@ class PaymentCard extends StatelessWidget {
     final p = row.payment;
     final when = showDate ? f.dateTime(p.paymentDate) : f.time(p.paymentDate);
     return LedgerRow(
-      marker: MoneyDirection.outgoing.marker,
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,7 +139,7 @@ class PaymentCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    AmountText(p.amount, direction: MoneyDirection.outgoing, signed: true, showIcon: true),
+                    AmountText(p.amount, direction: MoneyDirection.outgoing, signed: true),
                   ],
                 ),
                 if (p.hasGoods)
@@ -190,7 +188,7 @@ class PaymentCard extends StatelessWidget {
   }
 }
 
-/// One business expense: money going out, so terracotta and "−".
+/// One business expense, with a red "−" amount: money going out.
 class ExpenseCard extends StatelessWidget {
   const ExpenseCard({super.key, required this.row, required this.onTap, this.showDate = false});
 
@@ -204,7 +202,6 @@ class ExpenseCard extends StatelessWidget {
     final theme = Theme.of(context);
     final e = row.expense;
     return LedgerRow(
-      marker: MoneyDirection.outgoing.marker,
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,7 +234,7 @@ class ExpenseCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    AmountText(e.amount, direction: MoneyDirection.outgoing, signed: true, showIcon: true),
+                    AmountText(e.amount, direction: MoneyDirection.outgoing, signed: true),
                   ],
                 ),
                 if (e.vendorName != null)
@@ -279,15 +276,8 @@ class PersonCard extends StatelessWidget {
               children: [
                 Text(person.name, style: theme.textTheme.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 4),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    CategoryPill(person.category),
-                    if (person.isArchived) StatusChip.neutral(l.archived, icon: Icons.inventory_2_outlined),
-                  ],
-                ),
+                // Archived people have their own list, titled as such.
+                CategoryPill(person.category),
                 const SizedBox(height: 4),
                 if (stats.paymentCount == 0)
                   Text(l.neverPaid, style: theme.textTheme.bodySmall)
@@ -298,7 +288,7 @@ class PersonCard extends StatelessWidget {
                       children: [
                         TextSpan(
                           text: f.signedMoney(stats.totalPaid, incoming: false),
-                          style: AppText.amountRow.copyWith(fontSize: 14, color: AppColors.outInk),
+                          style: AppText.amountRow.copyWith(fontSize: 15, color: AppColors.outInk),
                         ),
                       ],
                     ),
@@ -418,7 +408,7 @@ class PaymentTypeSelector extends StatelessWidget {
           child: Material(
             color: selected ? LedgerTokens.forestGreen : LedgerTokens.paperWhite,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: AppRadius.controlAll,
               side: BorderSide(
                 color: selected ? LedgerTokens.forestGreen : LedgerTokens.fieldBorder,
                 width: selected ? 2 : 1,
@@ -426,7 +416,7 @@ class PaymentTypeSelector extends StatelessWidget {
             ),
             child: InkWell(
               key: ValueKey('type-${type.name}'),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: AppRadius.controlAll,
               onTap: () => onChanged(type),
               child: SizedBox(
                 height: 56,
@@ -537,7 +527,7 @@ class DateGroupHeader extends StatelessWidget {
     final theme = Theme.of(context);
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 18, 16, 2),
-      padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
           Expanded(child: Text(f.relativeDay(day), style: theme.textTheme.titleSmall)),

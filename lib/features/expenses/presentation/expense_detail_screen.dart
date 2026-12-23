@@ -76,7 +76,6 @@ class ExpenseDetailScreen extends ConsumerWidget {
                     e.amount,
                     direction: MoneyDirection.outgoing,
                     signed: true,
-                    showIcon: true,
                     style: AppText.amountHero,
                     textAlign: TextAlign.center,
                     maxWidthFraction: 0.85,

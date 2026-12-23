@@ -27,6 +27,7 @@ part 'app_database.g.dart';
     PaymentAllocations,
     Cheques,
     AuditLogs,
+    Reminders,
     AppSettings,
     SyncMetadata,
   ],
@@ -39,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
       AppDatabase(driftDatabase(name: 'business_register'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -75,6 +76,11 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(appSettings, appSettings.numeralSystem);
         await m.addColumn(appSettings, appSettings.calendarSystem);
         await m.addColumn(appSettings, appSettings.sunMode);
+      }
+      if (from < 5) {
+        // Hidden amounts, and reminders on customers and cheques.
+        await m.addColumn(appSettings, appSettings.hideAmounts);
+        await m.createTable(reminders);
       }
     },
     beforeOpen: (details) async {

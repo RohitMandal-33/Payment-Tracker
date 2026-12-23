@@ -50,44 +50,55 @@ Future<DateRange?> pickCustomRange(BuildContext context, {DateRange? initial}) a
   return DateRange.days(picked.start, picked.end);
 }
 
-/// One line of filter pills. On a narrow screen the line scrolls sideways
-/// rather than wrapping. [onClear], when given, adds a small round button
+/// One line of filter pills. While nothing is chosen the pills shrink a little
+/// if they must, so none is cut off at the edge; once a filter is chosen the
+/// line scrolls sideways instead. [onClear], when given, adds a small round button
 /// that clears every filter.
 class FilterBar extends StatelessWidget {
-  const FilterBar({super.key, required this.children, this.onClear});
+  const FilterBar({super.key, required this.children, this.onClear, this.fit = false});
 
   final List<Widget> children;
   final VoidCallback? onClear;
 
+  /// Shrink the pills to the width of the screen. For short, unchosen labels.
+  final bool fit;
+
   @override
   Widget build(BuildContext context) => Align(
     alignment: AlignmentDirectional.centerStart,
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: SizedBox(
-        // A fixed line height, so nothing shifts when a filter is chosen.
-        height: _pillHeight,
-        child: Row(
-          children: [
-            for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(width: 6), children[i]],
-            if (onClear != null) ...[
-              const SizedBox(width: 4),
-              IconButton(
-                key: const ValueKey('clear-filters'),
-                tooltip: context.l10n.clearFilters,
-                onPressed: onClear,
-                style: IconButton.styleFrom(
-                  minimumSize: const Size(_pillHeight, _pillHeight),
-                  fixedSize: const Size(_pillHeight, _pillHeight),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                icon: const Icon(Icons.filter_alt_off_outlined, size: 20),
-              ),
-            ],
-          ],
-        ),
-      ),
+    child: fit
+        ? Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: _line(context)),
+          )
+        : SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: _line(context),
+          ),
+  );
+
+  Widget _line(BuildContext context) => SizedBox(
+    // A fixed line height, so nothing shifts when a filter is chosen.
+    height: _pillHeight,
+    child: Row(
+      children: [
+        for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(width: 6), children[i]],
+        if (onClear != null) ...[
+          const SizedBox(width: 4),
+          IconButton(
+            key: const ValueKey('clear-filters'),
+            tooltip: context.l10n.clearFilters,
+            onPressed: onClear,
+            style: IconButton.styleFrom(
+              minimumSize: const Size(_pillHeight, _pillHeight),
+              fixedSize: const Size(_pillHeight, _pillHeight),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            icon: const Icon(Icons.filter_alt_off_outlined, size: 20),
+          ),
+        ],
+      ],
     ),
   );
 }

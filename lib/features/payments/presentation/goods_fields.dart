@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/ledger_tokens.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/amount_input_formatter.dart';
 import '../../../core/utils/formatters.dart';
@@ -132,12 +133,12 @@ class GoodsFields extends ConsumerWidget {
         Material(
           color: AppColors.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: AppRadius.controlAll,
             side: const BorderSide(color: AppColors.fieldBorder),
           ),
           child: InkWell(
             key: const ValueKey('goods-product'),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: AppRadius.controlAll,
             onTap: () => _pickProduct(context, ref),
             child: Padding(
               padding: const EdgeInsets.all(14),

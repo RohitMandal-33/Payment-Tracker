@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/localization/l10n.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/ledger_tokens.dart';
 import 'sales_widgets.dart';
 
 /// Lets the owner choose a unit from big buttons, or type a custom one.
@@ -60,7 +61,7 @@ class _UnitSheetState extends State<_UnitSheet> {
               for (final u in widget.units)
                 ChoiceChip(
                   key: ValueKey('unit-$u'),
-                  label: Text(unitLabel(u, l), style: const TextStyle(fontSize: 17)),
+                  label: Text(unitLabel(u, l)),
                   selected: u.toLowerCase() == widget.current.toLowerCase(),
                   onSelected: (_) => Navigator.of(context).pop(u),
                 ),
@@ -105,7 +106,7 @@ class UnitSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: AppRadius.controlAll,
       onTap: onTap,
       child: InputDecorator(
         decoration: InputDecoration(labelText: l.unit, suffixIcon: const Icon(Icons.arrow_drop_down)),

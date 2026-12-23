@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/ledger_tokens.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/amount_input_formatter.dart';
 import '../../../core/utils/date_ranges.dart';
@@ -21,6 +22,7 @@ import '../domain/ledger.dart';
 import '../domain/sales_models.dart';
 import 'audit_trail.dart';
 import 'bank_field.dart';
+import 'collect_widgets.dart';
 import 'sales_widgets.dart';
 
 /// One received payment. For a cheque this is the place to deposit it,
@@ -65,7 +67,7 @@ class IncomingDetailScreen extends ConsumerWidget {
     final l = context.l10n;
     final result = await showDialog<({DateTime date, int amount, String? remarks})>(
       context: context,
-      builder: (_) => _ConfirmDialog(details: d),
+      builder: (_) => FormatPrefs.revealed(child: _ConfirmDialog(details: d)),
     );
     if (result == null || !context.mounted) return;
     await _run(
@@ -127,7 +129,7 @@ class IncomingDetailScreen extends ConsumerWidget {
     final l = context.l10n;
     final input = await showDialog<ChequeInput>(
       context: context,
-      builder: (_) => _EditChequeDialog(cheque: c),
+      builder: (_) => FormatPrefs.revealed(child: _EditChequeDialog(cheque: c)),
     );
     if (input == null || !context.mounted) return;
     await _run(context, () => ref.read(salesRepositoryProvider).updateCheque(c.id, input), l.chequeUpdated);
@@ -141,7 +143,9 @@ class IncomingDetailScreen extends ConsumerWidget {
       useSafeArea: true,
       builder: (_) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-        child: _AllocationSheet(record: r, ledger: ledger),
+        child: FormatPrefs.revealed(
+          child: _AllocationSheet(record: r, ledger: ledger),
+        ),
       ),
     );
     if (result == null || !context.mounted) return;
@@ -191,7 +195,7 @@ class IncomingDetailScreen extends ConsumerWidget {
           IconButton(
             key: const ValueKey('delete-incoming'),
             tooltip: l.delete,
-            icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+            icon: const Icon(Icons.delete_outline),
             onPressed: () => _delete(context, ref, record),
           ),
         ],
@@ -298,7 +302,7 @@ class IncomingDetailScreen extends ConsumerWidget {
                           builder: (_) => Dialog(child: InteractiveViewer(child: Image.file(File(c.imagePath!)))),
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: AppRadius.controlAll,
                           child: Image.file(File(c.imagePath!), height: 120, fit: BoxFit.cover),
                         ),
                       ),
@@ -352,6 +356,10 @@ class IncomingDetailScreen extends ConsumerWidget {
                 done: l.chequeReopened,
               ),
             ),
+            if (state == PaymentState.pending) ...[
+              const SizedBox(height: 12),
+              ChequeReminderCard(chequeId: c.id, chequeDate: c.chequeDate),
+            ],
           ],
           SectionHeader(
             l.thisPaymentSettles,
@@ -432,7 +440,7 @@ class _ChequeActions extends StatelessWidget {
             style: big,
             onPressed: onConfirm,
             icon: const Icon(Icons.verified_outlined, size: 26),
-            label: Text(l.confirmPayment, style: const TextStyle(fontSize: 19)),
+            label: Text(l.confirmPayment),
           ),
         if (status == ChequeStatus.received) ...[
           const SizedBox(height: 10),

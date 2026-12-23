@@ -6,10 +6,13 @@ import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/exports/export_builders.dart';
+import '../../../core/exports/export_service.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/ledger.dart';
 import '../../../shared/widgets/dialogs.dart';
+import '../../../shared/widgets/export_menu.dart';
 import '../domain/sales_models.dart';
 import 'audit_trail.dart';
 import 'customer_detail_screen.dart';
@@ -75,7 +78,7 @@ class SaleDetailScreen extends ConsumerWidget {
           IconButton(
             key: const ValueKey('delete-sale'),
             tooltip: l.deleteSale,
-            icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+            icon: const Icon(Icons.delete_outline),
             onPressed: () => _delete(context, ref, d),
           ),
         ],
@@ -149,7 +152,19 @@ class SaleDetailScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          MoneyBreakdown(total: m.total, paid: m.confirmed, pending: m.pending, outstanding: m.outstanding),
+          PaidProgress(money: m),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const ValueKey('share-receipt'),
+            onPressed: () => runExport(
+              context,
+              ref,
+              build: () async => ExportBuilders(l).saleReceipt(d, payments),
+              format: ExportFormat.pdf,
+            ),
+            icon: const Icon(Icons.ios_share),
+            label: Text(l.shareReceipt),
+          ),
           SectionHeader(l.paymentsForThisSale),
           if (payments.isEmpty)
             Padding(

@@ -17,18 +17,32 @@ class FormatPrefs extends InheritedWidget {
     super.key,
     required this.numerals,
     required this.calendar,
+    this.hideAmounts = false,
     required super.child,
   });
 
   final NumeralSystem numerals;
   final CalendarSystem calendar;
 
+  /// Show dots instead of amounts.
+  final bool hideAmounts;
+
+  /// Shows amounts in [child] whatever the setting: for forms, where the
+  /// owner must see what they are typing.
+  static Widget revealed({required Widget child}) => Builder(
+    builder: (context) {
+      final prefs = maybeOf(context);
+      if (prefs == null || !prefs.hideAmounts) return child;
+      return FormatPrefs(numerals: prefs.numerals, calendar: prefs.calendar, child: child);
+    },
+  );
+
   static FormatPrefs? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FormatPrefs>();
 
   @override
   bool updateShouldNotify(FormatPrefs oldWidget) =>
-      oldWidget.numerals != numerals || oldWidget.calendar != calendar;
+      oldWidget.numerals != numerals || oldWidget.calendar != calendar || oldWidget.hideAmounts != hideAmounts;
 }
 
 /// Formatting in the owner's chosen language, digits and calendar.
@@ -41,6 +55,7 @@ class Fmt {
     this.l, {
     this.numerals = NumeralSystem.international,
     this.calendar = CalendarSystem.bs,
+    this.hideAmounts = false,
   });
 
   /// Language code: `en` or `ne`.
@@ -48,6 +63,14 @@ class Fmt {
   final AppLocalizations l;
   final NumeralSystem numerals;
   final CalendarSystem calendar;
+
+  /// Write dots instead of amounts.
+  final bool hideAmounts;
+
+  /// The same choices with amounts shown, for text the owner sends out.
+  Fmt get revealed => hideAmounts ? Fmt(locale, l, numerals: numerals, calendar: calendar) : this;
+
+  static const _dots = '••••';
 
   bool get _ne => locale == 'ne';
 
@@ -63,16 +86,19 @@ class Fmt {
   static const nbsp = '\u00A0';
 
   String money(int paisa) {
+    if (hideAmounts) return '${l.currencySymbol}$nbsp$_dots';
     final text = '${l.currencySymbol}$nbsp${digits(Money.formatAmount(paisa.abs()))}';
     return paisa < 0 ? '−$text' : text;
   }
 
   /// "+ Rs. 5,000" for money in, "− Rs. 5,000" for money out.
-  String signedMoney(int paisa, {required bool incoming}) =>
-      '${incoming ? '+' : '−'}$nbsp${money(paisa.abs())}';
+  /// Zero has no direction, so it has no sign.
+  String signedMoney(int paisa, {required bool incoming}) => hideAmounts || paisa == 0
+      ? money(paisa)
+      : '${incoming ? '+' : '−'}$nbsp${money(paisa.abs())}';
 
   /// The amount without a currency prefix: "1,25,000".
-  String amount(int paisa) => digits(Money.formatAmount(paisa));
+  String amount(int paisa) => hideAmounts ? _dots : digits(Money.formatAmount(paisa));
 
   /// A whole number with lakh grouping: "1,250".
   String number(int value) => digits(Money.formatAmount(value * 100));
@@ -104,6 +130,12 @@ class Fmt {
     if (b != null) return digits('${b.day} ${_bsMonth(b)}');
     return digits(DateFormat('d MMM', locale).format(d));
   }
+
+  /// The day of the month alone: "29".
+  String dayNumber(DateTime d) => digits('${_bs(d)?.day ?? d.day}');
+
+  /// "Tue, 29 Mangsir 2083": a full date that fits one line.
+  String weekdayDateYear(DateTime d) => '${_weekday(d, short: true)}, ${date(d)}';
 
   /// "Tue, 29 Mangsir" or "मंगल, २९ मंसिर".
   String weekdayDate(DateTime d) => '${_weekday(d, short: true)}, ${shortDate(d)}';
@@ -179,6 +211,7 @@ extension FmtContext on BuildContext {
       AppLocalizations.of(this),
       numerals: prefs?.numerals ?? NumeralSystem.international,
       calendar: prefs?.calendar ?? CalendarSystem.bs,
+      hideAmounts: prefs?.hideAmounts ?? false,
     );
   }
 }

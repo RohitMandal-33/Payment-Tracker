@@ -33,6 +33,17 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                         result.success(null)
                     }
+                    // Opens the dialler or a drafted message. The owner presses
+                    // call or send there, so no permission is needed.
+                    "dial" -> result.success(
+                        open(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", call.argument<String>("number")!!, null))),
+                    )
+                    "message" -> result.success(
+                        open(
+                            Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", call.argument<String>("number")!!, null))
+                                .putExtra("sms_body", call.argument<String>("body") ?: ""),
+                        ),
+                    )
                     else -> result.notImplemented()
                 }
             }
@@ -114,6 +125,13 @@ class MainActivity : FlutterFragmentActivity() {
         val keepNames = (existing.map { it.name } + fileName).distinct().sortedDescending().take(keep).toSet()
         existing.filter { it.name !in keepNames }.forEach { contentResolver.delete(it.uri, null, null) }
         return true
+    }
+
+    private fun open(intent: Intent): Boolean = try {
+        startActivity(intent)
+        true
+    } catch (e: ActivityNotFoundException) {
+        false
     }
 
     // Once Android stops showing the permission prompt, notifications can

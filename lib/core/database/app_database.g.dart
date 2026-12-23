@@ -8180,6 +8180,329 @@ class AuditLogsCompanion extends UpdateCompanion<AuditLog> {
   }
 }
 
+class $RemindersTable extends Reminders
+    with TableInfo<$RemindersTable, Reminder> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RemindersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _recordIdMeta = const VerificationMeta(
+    'recordId',
+  );
+  @override
+  late final GeneratedColumn<String> recordId = GeneratedColumn<String>(
+    'record_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<ReminderKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<ReminderKind>($RemindersTable.$converterkind);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> remindOn =
+      GeneratedColumn<int>(
+        'remind_on',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($RemindersTable.$converterremindOn);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> createdAt =
+      GeneratedColumn<int>(
+        'created_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($RemindersTable.$convertercreatedAt);
+  @override
+  List<GeneratedColumn> get $columns => [recordId, kind, remindOn, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reminders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Reminder> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('record_id')) {
+      context.handle(
+        _recordIdMeta,
+        recordId.isAcceptableOrUnknown(data['record_id']!, _recordIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_recordIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {recordId};
+  @override
+  Reminder map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Reminder(
+      recordId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}record_id'],
+      )!,
+      kind: $RemindersTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      remindOn: $RemindersTable.$converterremindOn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}remind_on'],
+        )!,
+      ),
+      createdAt: $RemindersTable.$convertercreatedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}created_at'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $RemindersTable createAlias(String alias) {
+    return $RemindersTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<ReminderKind, String, String> $converterkind =
+      const EnumNameConverter<ReminderKind>(ReminderKind.values);
+  static TypeConverter<DateTime, int> $converterremindOn =
+      const EpochMsConverter();
+  static TypeConverter<DateTime, int> $convertercreatedAt =
+      const EpochMsConverter();
+}
+
+class Reminder extends DataClass implements Insertable<Reminder> {
+  /// The customer's or the cheque's ID.
+  final String recordId;
+  final ReminderKind kind;
+
+  /// The day to be reminded on.
+  final DateTime remindOn;
+  final DateTime createdAt;
+  const Reminder({
+    required this.recordId,
+    required this.kind,
+    required this.remindOn,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['record_id'] = Variable<String>(recordId);
+    {
+      map['kind'] = Variable<String>(
+        $RemindersTable.$converterkind.toSql(kind),
+      );
+    }
+    {
+      map['remind_on'] = Variable<int>(
+        $RemindersTable.$converterremindOn.toSql(remindOn),
+      );
+    }
+    {
+      map['created_at'] = Variable<int>(
+        $RemindersTable.$convertercreatedAt.toSql(createdAt),
+      );
+    }
+    return map;
+  }
+
+  RemindersCompanion toCompanion(bool nullToAbsent) {
+    return RemindersCompanion(
+      recordId: Value(recordId),
+      kind: Value(kind),
+      remindOn: Value(remindOn),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory Reminder.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Reminder(
+      recordId: serializer.fromJson<String>(json['recordId']),
+      kind: $RemindersTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
+      remindOn: serializer.fromJson<DateTime>(json['remindOn']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'recordId': serializer.toJson<String>(recordId),
+      'kind': serializer.toJson<String>(
+        $RemindersTable.$converterkind.toJson(kind),
+      ),
+      'remindOn': serializer.toJson<DateTime>(remindOn),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  Reminder copyWith({
+    String? recordId,
+    ReminderKind? kind,
+    DateTime? remindOn,
+    DateTime? createdAt,
+  }) => Reminder(
+    recordId: recordId ?? this.recordId,
+    kind: kind ?? this.kind,
+    remindOn: remindOn ?? this.remindOn,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  Reminder copyWithCompanion(RemindersCompanion data) {
+    return Reminder(
+      recordId: data.recordId.present ? data.recordId.value : this.recordId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      remindOn: data.remindOn.present ? data.remindOn.value : this.remindOn,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Reminder(')
+          ..write('recordId: $recordId, ')
+          ..write('kind: $kind, ')
+          ..write('remindOn: $remindOn, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(recordId, kind, remindOn, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Reminder &&
+          other.recordId == this.recordId &&
+          other.kind == this.kind &&
+          other.remindOn == this.remindOn &&
+          other.createdAt == this.createdAt);
+}
+
+class RemindersCompanion extends UpdateCompanion<Reminder> {
+  final Value<String> recordId;
+  final Value<ReminderKind> kind;
+  final Value<DateTime> remindOn;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const RemindersCompanion({
+    this.recordId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.remindOn = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RemindersCompanion.insert({
+    required String recordId,
+    required ReminderKind kind,
+    required DateTime remindOn,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : recordId = Value(recordId),
+       kind = Value(kind),
+       remindOn = Value(remindOn),
+       createdAt = Value(createdAt);
+  static Insertable<Reminder> custom({
+    Expression<String>? recordId,
+    Expression<String>? kind,
+    Expression<int>? remindOn,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (recordId != null) 'record_id': recordId,
+      if (kind != null) 'kind': kind,
+      if (remindOn != null) 'remind_on': remindOn,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RemindersCompanion copyWith({
+    Value<String>? recordId,
+    Value<ReminderKind>? kind,
+    Value<DateTime>? remindOn,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return RemindersCompanion(
+      recordId: recordId ?? this.recordId,
+      kind: kind ?? this.kind,
+      remindOn: remindOn ?? this.remindOn,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (recordId.present) {
+      map['record_id'] = Variable<String>(recordId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $RemindersTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (remindOn.present) {
+      map['remind_on'] = Variable<int>(
+        $RemindersTable.$converterremindOn.toSql(remindOn.value),
+      );
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(
+        $RemindersTable.$convertercreatedAt.toSql(createdAt.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RemindersCompanion(')
+          ..write('recordId: $recordId, ')
+          ..write('kind: $kind, ')
+          ..write('remindOn: $remindOn, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AppSettingsTable extends AppSettings
     with TableInfo<$AppSettingsTable, AppSettingsData> {
   @override
@@ -8342,6 +8665,21 @@ class $AppSettingsTable extends AppSettings
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _hideAmountsMeta = const VerificationMeta(
+    'hideAmounts',
+  );
+  @override
+  late final GeneratedColumn<bool> hideAmounts = GeneratedColumn<bool>(
+    'hide_amounts',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hide_amounts" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -8356,6 +8694,7 @@ class $AppSettingsTable extends AppSettings
     numeralSystem,
     calendarSystem,
     sunMode,
+    hideAmounts,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -8444,6 +8783,15 @@ class $AppSettingsTable extends AppSettings
         sunMode.isAcceptableOrUnknown(data['sun_mode']!, _sunModeMeta),
       );
     }
+    if (data.containsKey('hide_amounts')) {
+      context.handle(
+        _hideAmountsMeta,
+        hideAmounts.isAcceptableOrUnknown(
+          data['hide_amounts']!,
+          _hideAmountsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -8505,6 +8853,10 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.bool,
         data['${effectivePrefix}sun_mode'],
       )!,
+      hideAmounts: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hide_amounts'],
+      )!,
     );
   }
 
@@ -8545,6 +8897,9 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
 
   /// High-contrast "sun mode" for outdoor use.
   final bool sunMode;
+
+  /// Dots instead of amounts, for when someone else can see the screen.
+  final bool hideAmounts;
   const AppSettingsData({
     required this.id,
     required this.reminderEnabled,
@@ -8558,6 +8913,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     required this.numeralSystem,
     required this.calendarSystem,
     required this.sunMode,
+    required this.hideAmounts,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -8582,6 +8938,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
       );
     }
     map['sun_mode'] = Variable<bool>(sunMode);
+    map['hide_amounts'] = Variable<bool>(hideAmounts);
     return map;
   }
 
@@ -8599,6 +8956,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
       numeralSystem: Value(numeralSystem),
       calendarSystem: Value(calendarSystem),
       sunMode: Value(sunMode),
+      hideAmounts: Value(hideAmounts),
     );
   }
 
@@ -8624,6 +8982,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
         serializer.fromJson<String>(json['calendarSystem']),
       ),
       sunMode: serializer.fromJson<bool>(json['sunMode']),
+      hideAmounts: serializer.fromJson<bool>(json['hideAmounts']),
     );
   }
   @override
@@ -8646,6 +9005,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
         $AppSettingsTable.$convertercalendarSystem.toJson(calendarSystem),
       ),
       'sunMode': serializer.toJson<bool>(sunMode),
+      'hideAmounts': serializer.toJson<bool>(hideAmounts),
     };
   }
 
@@ -8662,6 +9022,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     NumeralSystem? numeralSystem,
     CalendarSystem? calendarSystem,
     bool? sunMode,
+    bool? hideAmounts,
   }) => AppSettingsData(
     id: id ?? this.id,
     reminderEnabled: reminderEnabled ?? this.reminderEnabled,
@@ -8675,6 +9036,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     numeralSystem: numeralSystem ?? this.numeralSystem,
     calendarSystem: calendarSystem ?? this.calendarSystem,
     sunMode: sunMode ?? this.sunMode,
+    hideAmounts: hideAmounts ?? this.hideAmounts,
   );
   AppSettingsData copyWithCompanion(AppSettingsCompanion data) {
     return AppSettingsData(
@@ -8708,6 +9070,9 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
           ? data.calendarSystem.value
           : this.calendarSystem,
       sunMode: data.sunMode.present ? data.sunMode.value : this.sunMode,
+      hideAmounts: data.hideAmounts.present
+          ? data.hideAmounts.value
+          : this.hideAmounts,
     );
   }
 
@@ -8725,7 +9090,8 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
           ..write('onboardingDone: $onboardingDone, ')
           ..write('numeralSystem: $numeralSystem, ')
           ..write('calendarSystem: $calendarSystem, ')
-          ..write('sunMode: $sunMode')
+          ..write('sunMode: $sunMode, ')
+          ..write('hideAmounts: $hideAmounts')
           ..write(')'))
         .toString();
   }
@@ -8744,6 +9110,7 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
     numeralSystem,
     calendarSystem,
     sunMode,
+    hideAmounts,
   );
   @override
   bool operator ==(Object other) =>
@@ -8760,7 +9127,8 @@ class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
           other.onboardingDone == this.onboardingDone &&
           other.numeralSystem == this.numeralSystem &&
           other.calendarSystem == this.calendarSystem &&
-          other.sunMode == this.sunMode);
+          other.sunMode == this.sunMode &&
+          other.hideAmounts == this.hideAmounts);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
@@ -8776,6 +9144,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
   final Value<NumeralSystem> numeralSystem;
   final Value<CalendarSystem> calendarSystem;
   final Value<bool> sunMode;
+  final Value<bool> hideAmounts;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.reminderEnabled = const Value.absent(),
@@ -8789,6 +9158,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     this.numeralSystem = const Value.absent(),
     this.calendarSystem = const Value.absent(),
     this.sunMode = const Value.absent(),
+    this.hideAmounts = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -8803,6 +9173,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     this.numeralSystem = const Value.absent(),
     this.calendarSystem = const Value.absent(),
     this.sunMode = const Value.absent(),
+    this.hideAmounts = const Value.absent(),
   });
   static Insertable<AppSettingsData> custom({
     Expression<int>? id,
@@ -8817,6 +9188,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     Expression<String>? numeralSystem,
     Expression<String>? calendarSystem,
     Expression<bool>? sunMode,
+    Expression<bool>? hideAmounts,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -8831,6 +9203,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
       if (numeralSystem != null) 'numeral_system': numeralSystem,
       if (calendarSystem != null) 'calendar_system': calendarSystem,
       if (sunMode != null) 'sun_mode': sunMode,
+      if (hideAmounts != null) 'hide_amounts': hideAmounts,
     });
   }
 
@@ -8847,6 +9220,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     Value<NumeralSystem>? numeralSystem,
     Value<CalendarSystem>? calendarSystem,
     Value<bool>? sunMode,
+    Value<bool>? hideAmounts,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -8861,6 +9235,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
       numeralSystem: numeralSystem ?? this.numeralSystem,
       calendarSystem: calendarSystem ?? this.calendarSystem,
       sunMode: sunMode ?? this.sunMode,
+      hideAmounts: hideAmounts ?? this.hideAmounts,
     );
   }
 
@@ -8907,6 +9282,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
     if (sunMode.present) {
       map['sun_mode'] = Variable<bool>(sunMode.value);
     }
+    if (hideAmounts.present) {
+      map['hide_amounts'] = Variable<bool>(hideAmounts.value);
+    }
     return map;
   }
 
@@ -8924,7 +9302,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
           ..write('onboardingDone: $onboardingDone, ')
           ..write('numeralSystem: $numeralSystem, ')
           ..write('calendarSystem: $calendarSystem, ')
-          ..write('sunMode: $sunMode')
+          ..write('sunMode: $sunMode, ')
+          ..write('hideAmounts: $hideAmounts')
           ..write(')'))
         .toString();
   }
@@ -9461,6 +9840,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $PaymentAllocationsTable(this);
   late final $ChequesTable cheques = $ChequesTable(this);
   late final $AuditLogsTable auditLogs = $AuditLogsTable(this);
+  late final $RemindersTable reminders = $RemindersTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final $SyncMetadataTable syncMetadata = $SyncMetadataTable(this);
   late final Index idxPeopleCategory = Index(
@@ -9624,6 +10004,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     paymentAllocations,
     cheques,
     auditLogs,
+    reminders,
     appSettings,
     syncMetadata,
     idxPeopleCategory,
@@ -15521,6 +15902,193 @@ typedef $$AuditLogsTableProcessedTableManager =
       AuditLog,
       PrefetchHooks Function()
     >;
+typedef $$RemindersTableCreateCompanionBuilder =
+    RemindersCompanion Function({
+      required String recordId,
+      required ReminderKind kind,
+      required DateTime remindOn,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$RemindersTableUpdateCompanionBuilder =
+    RemindersCompanion Function({
+      Value<String> recordId,
+      Value<ReminderKind> kind,
+      Value<DateTime> remindOn,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$RemindersTableFilterComposer
+    extends Composer<_$AppDatabase, $RemindersTable> {
+  $$RemindersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get recordId => $composableBuilder(
+    column: $table.recordId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ReminderKind, ReminderKind, String> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get remindOn =>
+      $composableBuilder(
+        column: $table.remindOn,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get createdAt =>
+      $composableBuilder(
+        column: $table.createdAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+}
+
+class $$RemindersTableOrderingComposer
+    extends Composer<_$AppDatabase, $RemindersTable> {
+  $$RemindersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get recordId => $composableBuilder(
+    column: $table.recordId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get remindOn => $composableBuilder(
+    column: $table.remindOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RemindersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RemindersTable> {
+  $$RemindersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get recordId =>
+      $composableBuilder(column: $table.recordId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<ReminderKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, int> get remindOn =>
+      $composableBuilder(column: $table.remindOn, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$RemindersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RemindersTable,
+          Reminder,
+          $$RemindersTableFilterComposer,
+          $$RemindersTableOrderingComposer,
+          $$RemindersTableAnnotationComposer,
+          $$RemindersTableCreateCompanionBuilder,
+          $$RemindersTableUpdateCompanionBuilder,
+          (Reminder, BaseReferences<_$AppDatabase, $RemindersTable, Reminder>),
+          Reminder,
+          PrefetchHooks Function()
+        > {
+  $$RemindersTableTableManager(_$AppDatabase db, $RemindersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RemindersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RemindersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RemindersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> recordId = const Value.absent(),
+                Value<ReminderKind> kind = const Value.absent(),
+                Value<DateTime> remindOn = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RemindersCompanion(
+                recordId: recordId,
+                kind: kind,
+                remindOn: remindOn,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String recordId,
+                required ReminderKind kind,
+                required DateTime remindOn,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => RemindersCompanion.insert(
+                recordId: recordId,
+                kind: kind,
+                remindOn: remindOn,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RemindersTable, Reminder>(table),
+                  BaseReferences<_$AppDatabase, $RemindersTable, Reminder>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RemindersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RemindersTable,
+      Reminder,
+      $$RemindersTableFilterComposer,
+      $$RemindersTableOrderingComposer,
+      $$RemindersTableAnnotationComposer,
+      $$RemindersTableCreateCompanionBuilder,
+      $$RemindersTableUpdateCompanionBuilder,
+      (Reminder, BaseReferences<_$AppDatabase, $RemindersTable, Reminder>),
+      Reminder,
+      PrefetchHooks Function()
+    >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
       Value<int> id,
@@ -15535,6 +16103,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<NumeralSystem> numeralSystem,
       Value<CalendarSystem> calendarSystem,
       Value<bool> sunMode,
+      Value<bool> hideAmounts,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -15550,6 +16119,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<NumeralSystem> numeralSystem,
       Value<CalendarSystem> calendarSystem,
       Value<bool> sunMode,
+      Value<bool> hideAmounts,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -15622,6 +16192,11 @@ class $$AppSettingsTableFilterComposer
     column: $table.sunMode,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<bool> get hideAmounts => $composableBuilder(
+    column: $table.hideAmounts,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$AppSettingsTableOrderingComposer
@@ -15692,6 +16267,11 @@ class $$AppSettingsTableOrderingComposer
     column: $table.sunMode,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get hideAmounts => $composableBuilder(
+    column: $table.hideAmounts,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -15758,6 +16338,11 @@ class $$AppSettingsTableAnnotationComposer
 
   GeneratedColumn<bool> get sunMode =>
       $composableBuilder(column: $table.sunMode, builder: (column) => column);
+
+  GeneratedColumn<bool> get hideAmounts => $composableBuilder(
+    column: $table.hideAmounts,
+    builder: (column) => column,
+  );
 }
 
 class $$AppSettingsTableTableManager
@@ -15803,6 +16388,7 @@ class $$AppSettingsTableTableManager
                 Value<NumeralSystem> numeralSystem = const Value.absent(),
                 Value<CalendarSystem> calendarSystem = const Value.absent(),
                 Value<bool> sunMode = const Value.absent(),
+                Value<bool> hideAmounts = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 reminderEnabled: reminderEnabled,
@@ -15816,6 +16402,7 @@ class $$AppSettingsTableTableManager
                 numeralSystem: numeralSystem,
                 calendarSystem: calendarSystem,
                 sunMode: sunMode,
+                hideAmounts: hideAmounts,
               ),
           createCompanionCallback:
               ({
@@ -15831,6 +16418,7 @@ class $$AppSettingsTableTableManager
                 Value<NumeralSystem> numeralSystem = const Value.absent(),
                 Value<CalendarSystem> calendarSystem = const Value.absent(),
                 Value<bool> sunMode = const Value.absent(),
+                Value<bool> hideAmounts = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 reminderEnabled: reminderEnabled,
@@ -15844,6 +16432,7 @@ class $$AppSettingsTableTableManager
                 numeralSystem: numeralSystem,
                 calendarSystem: calendarSystem,
                 sunMode: sunMode,
+                hideAmounts: hideAmounts,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -16164,6 +16753,8 @@ class $AppDatabaseManager {
       $$ChequesTableTableManager(_db, _db.cheques);
   $$AuditLogsTableTableManager get auditLogs =>
       $$AuditLogsTableTableManager(_db, _db.auditLogs);
+  $$RemindersTableTableManager get reminders =>
+      $$RemindersTableTableManager(_db, _db.reminders);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
   $$SyncMetadataTableTableManager get syncMetadata =>

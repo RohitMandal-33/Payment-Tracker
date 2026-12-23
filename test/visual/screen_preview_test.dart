@@ -60,6 +60,7 @@ class _Harness extends ConsumerWidget {
         child: FormatPrefs(
           numerals: settings?.numeralSystem ?? NumeralSystem.international,
           calendar: settings?.calendarSystem ?? CalendarSystem.bs,
+          hideAmounts: settings?.hideAmounts ?? false,
           child: child ?? const SizedBox.shrink(),
         ),
       ),
@@ -288,6 +289,9 @@ void main() {
     await shot(tester, '$tag-07-history-received');
     await go(tester, c, '/reports');
     await shot(tester, '$tag-08-reports');
+    await tester.tap(find.text(tester.widget<MaterialApp>(find.byType(MaterialApp)).locale!.languageCode == 'ne' ? 'साप्ताहिक' : 'Weekly'));
+    await settle(tester);
+    await shot(tester, '$tag-08b-reports-week');
     await go(tester, c, '/payment/${ids['payment']}');
     await shot(tester, '$tag-09-payment-detail');
     await go(tester, c, '/incoming/${ids['incoming']}');
@@ -320,6 +324,12 @@ void main() {
     await shot(tester, 'ne-02-home-full');
     await go(tester, c, '/sales');
     await shot(tester, 'ne-03-sales');
+    await go(tester, c, '/reports');
+    await shot(tester, 'ne-08-reports');
+    await go(tester, c, '/customer/${ids['customer']}');
+    await shot(tester, 'ne-11-customer');
+    await go(tester, c, '/sale/${ids['sale']}');
+    await shot(tester, 'ne-12-sale-detail');
     await go(tester, c, '/history?tab=payments');
     await shot(tester, 'ne-06-history-payments');
     await go(tester, c, '/payment/${ids['payment']}');
@@ -336,7 +346,9 @@ void main() {
     await pumpApp(tester);
     await settings(tester, const AppSettingsCompanion(preferredLanguage: Value('ne'), sunMode: Value(true)));
     await shot(tester, 'sun-01-home-fold');
-    await settings(tester, const AppSettingsCompanion(sunMode: Value(false), onboardingDone: Value(false)));
+    await settings(tester, const AppSettingsCompanion(sunMode: Value(false), hideAmounts: Value(true)));
+    await shot(tester, 'hidden-01-home-fold');
+    await settings(tester, const AppSettingsCompanion(hideAmounts: Value(false), onboardingDone: Value(false)));
     size(tester, 360, 1100);
     await settle(tester);
     await shot(tester, 'welcome-ne');

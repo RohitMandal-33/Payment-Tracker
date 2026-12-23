@@ -81,10 +81,20 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> with SingleTicker
           labelStyle: Theme.of(context).textTheme.titleSmall,
           labelPadding: const EdgeInsets.symmetric(horizontal: 4),
           tabs: [
-            Tab(text: l.tabPayments),
-            Tab(text: l.tabExpenses),
-            Tab(key: const ValueKey('history-tab-sales'), text: l.tabSales),
-            Tab(key: const ValueKey('history-tab-received'), text: l.tabReceived),
+            Tab(
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(l.tabPayments)),
+            ),
+            Tab(
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(l.tabExpenses)),
+            ),
+            Tab(
+              key: const ValueKey('history-tab-sales'),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(l.tabSales)),
+            ),
+            Tab(
+              key: const ValueKey('history-tab-received'),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(l.tabReceived)),
+            ),
           ],
         ),
       ),
@@ -185,6 +195,7 @@ class _PaymentsTabState extends ConsumerState<_PaymentsTab> with AutomaticKeepAl
         ),
         FilterBar(
           onClear: _hasFilters ? _clear : null,
+          fit: !_hasFilters,
           children: [
             DateFilterPill(
               value: _date,
@@ -240,7 +251,7 @@ class _PaymentsTabState extends ConsumerState<_PaymentsTab> with AutomaticKeepAl
                 row: (r) => PaymentCard(row: r, onTap: () => context.push<void>('/payment/${r.payment.id}')),
                 leading: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 8, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 10, 8, 0),
                     child: Row(
                       children: [
                         Expanded(
@@ -346,6 +357,7 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> with AutomaticKeepAl
         ),
         FilterBar(
           onClear: _hasFilters ? _clear : null,
+          fit: !_hasFilters,
           children: [
             DateFilterPill(
               value: _date,
@@ -393,7 +405,7 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> with AutomaticKeepAl
                 row: (r) => ExpenseCard(row: r, onTap: () => context.push<void>('/expense/${r.expense.id}')),
                 leading: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 8, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 10, 8, 0),
                     child: Row(
                       children: [
                         Expanded(
@@ -475,6 +487,7 @@ class _CustomerFilters extends ConsumerWidget {
         ),
         FilterBar(
           onClear: _hasFilters ? onClear : null,
+          fit: !_hasFilters,
           children: [
             DateFilterPill(
               value: date,
@@ -592,7 +605,7 @@ class _SalesTabState extends ConsumerState<_SalesTab> with AutomaticKeepAliveCli
                 row: (d) => SaleCard(sale: d, onTap: () => context.push<void>('/sale/${d.sale.id}')),
                 leading: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 8, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 10, 8, 0),
                     child: Row(
                       children: [
                         Expanded(
@@ -698,7 +711,7 @@ class _ReceivedTabState extends ConsumerState<_ReceivedTab> with AutomaticKeepAl
                 ),
                 leading: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 8, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 10, 8, 0),
                     child: Row(
                       children: [
                         Expanded(
@@ -717,7 +730,7 @@ class _ReceivedTabState extends ConsumerState<_ReceivedTab> with AutomaticKeepAl
                   ),
                   if (anyPending)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
+                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
                       child: Text(
                         '${l.countedAsReceived}: ${f.money(counted)}\n${l.pendingNotMoneyNote}',
                         key: const ValueKey('history-received-counted'),

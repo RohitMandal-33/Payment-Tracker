@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/ledger_tokens.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/models/enums.dart';
@@ -25,18 +26,10 @@ String chequeStatusLabel(ChequeStatus s, AppLocalizations l) => switch (s) {
 
 /// Text ink for a cheque in this status (amounts and labels).
 Color chequeStatusColor(ChequeStatus s) => switch (s) {
-  ChequeStatus.received || ChequeStatus.deposited => AppColors.valueInk,
+  ChequeStatus.received || ChequeStatus.deposited => AppColors.text,
   ChequeStatus.cleared => AppColors.inInk,
   ChequeStatus.bounced => AppColors.outInk,
   ChequeStatus.cancelled => AppColors.textMuted,
-};
-
-/// Marker-bar colour for a cheque row.
-Color chequeStatusMarker(ChequeStatus s) => switch (s) {
-  ChequeStatus.received || ChequeStatus.deposited => AppColors.valueMarker,
-  ChequeStatus.cleared => AppColors.inMarker,
-  ChequeStatus.bounced => AppColors.outMarker,
-  ChequeStatus.cancelled => AppColors.border,
 };
 
 Color chequeStatusBg(ChequeStatus s) => switch (s) {
@@ -95,7 +88,7 @@ String lineText(SaleItem i, Fmt f, AppLocalizations l) =>
 // ---- small pieces ----
 
 /// Pending = gold wash, deposited = gold outline, cleared = green wash,
-/// bounced = terracotta wash, cancelled = neutral and struck through.
+/// bounced = red wash, cancelled = neutral and struck through.
 class ChequeStatusPill extends StatelessWidget {
   const ChequeStatusPill(this.status, {super.key});
   final ChequeStatus status;
@@ -130,7 +123,7 @@ class PaymentStatePill extends StatelessWidget {
   }
 }
 
-/// Total / paid / waiting cheques / still owed, for a sale or a customer.
+/// Total / paid / waiting cheques / still owed, for a customer.
 class MoneyBreakdown extends StatelessWidget {
   const MoneyBreakdown({
     super.key,
@@ -140,6 +133,7 @@ class MoneyBreakdown extends StatelessWidget {
     required this.outstanding,
     this.credit = 0,
     this.totalLabel,
+    this.showOutstanding = true,
   });
 
   final int total;
@@ -148,6 +142,9 @@ class MoneyBreakdown extends StatelessWidget {
   final int outstanding;
   final int credit;
   final String? totalLabel;
+
+  /// Off when the amount owed already leads the screen.
+  final bool showOutstanding;
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +158,7 @@ class MoneyBreakdown extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: StatTile(label: totalLabel ?? l.saleTotal, value: f.money(total), color: AppColors.valueInk),
+                  child: StatTile(label: totalLabel ?? l.saleTotal, value: f.money(total), color: AppColors.text),
                 ),
                 Expanded(
                   child: StatTile(
@@ -180,18 +177,19 @@ class MoneyBreakdown extends StatelessWidget {
                   child: StatTile(
                     label: l.pendingCheques,
                     value: f.money(pending),
-                    color: AppColors.valueInk,
+                    color: AppColors.text,
                     icon: Icons.hourglass_top_rounded,
                   ),
                 ),
-                Expanded(
-                  child: StatTile(
-                    label: l.stillOwed,
-                    value: f.money(outstanding),
-                    color: outstanding > 0 ? AppColors.outInk : AppColors.inInk,
-                    icon: outstanding > 0 ? Icons.priority_high_rounded : Icons.check_rounded,
+                if (showOutstanding)
+                  Expanded(
+                    child: StatTile(
+                      label: l.stillOwed,
+                      value: f.money(outstanding),
+                      color: outstanding > 0 ? AppColors.outInk : AppColors.inInk,
+                      icon: outstanding > 0 ? Icons.priority_high_rounded : Icons.check_rounded,
+                    ),
                   ),
-                ),
               ],
             ),
             if (credit > 0) ...[
@@ -212,7 +210,100 @@ class MoneyBreakdown extends StatelessWidget {
   }
 }
 
-/// A sale: its value is not money yet, so a gold marker and Gold Ink.
+/// How much of a sale is paid: a bar that fills up, with what is paid and
+/// what is still owed under it. Waiting cheques show as a paler part.
+class PaidProgress extends StatelessWidget {
+  const PaidProgress({super.key, required this.money});
+
+  final SaleMoney money;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final f = context.fmt;
+    final m = money;
+    final owed = m.outstanding > 0;
+    final paid = m.confirmed.clamp(0, m.total);
+    final waiting = m.pending.clamp(0, m.total - paid);
+    final rest = m.total - paid - waiting;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: StatTile(label: l.paidSoFar, value: f.money(m.confirmed), color: AppColors.inInk),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: StatTile(
+                    label: l.stillOwed,
+                    value: f.money(m.outstanding),
+                    color: owed ? AppColors.outInk : AppColors.inInk,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ExcludeSemantics(
+              child: ClipRRect(
+                key: const ValueKey('paid-progress'),
+                borderRadius: AppRadius.pillAll,
+                child: SizedBox(
+                  height: 10,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (paid > 0)
+                        Expanded(
+                          flex: paid,
+                          child: const ColoredBox(color: AppColors.inMarker),
+                        ),
+                      if (waiting > 0)
+                        Expanded(
+                          flex: waiting,
+                          child: const ColoredBox(color: AppColors.valueMarker),
+                        ),
+                      if (rest > 0 || m.total == 0)
+                        Expanded(
+                          flex: rest == 0 ? 1 : rest,
+                          child: const ColoredBox(color: AppColors.neutralWash),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (m.pending > 0) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  const Icon(Icons.hourglass_top_rounded, size: 16, color: AppColors.valueInk),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      l.chequeWaitingAmount(f.money(m.pending)),
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(l.pendingNotMoneyNote, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A sale: who bought, what, for how much, and one tag saying whether it is
+/// paid. Its value is not money yet, so the amount is plain ink.
 class SaleCard extends StatelessWidget {
   const SaleCard({super.key, required this.sale, required this.onTap, this.showCustomer = true});
 
@@ -228,41 +319,50 @@ class SaleCard extends StatelessWidget {
     final m = sale.money;
     final paidUp = m.outstanding <= 0;
     return LedgerRow(
-      marker: MoneyDirection.value.marker,
       onTap: onTap,
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  showCustomer ? sale.customer.name : f.date(sale.sale.saleDate),
-                  style: theme.textTheme.titleMedium,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+          if (showCustomer) ...[InitialAvatar(name: sale.customer.name, size: 40), const SizedBox(width: 12)],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        showCustomer ? sale.customer.name : f.date(sale.sale.saleDate),
+                        style: theme.textTheme.titleMedium,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    AmountText(sale.sale.totalAmount, direction: MoneyDirection.value),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              AmountText(sale.sale.totalAmount, direction: MoneyDirection.value),
-            ],
-          ),
-          if (showCustomer) Text(f.date(sale.sale.saleDate), style: theme.textTheme.bodySmall),
-          const SizedBox(height: 4),
-          for (final i in sale.items)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 2),
-              child: Text('${i.productNameSnapshot} · ${lineText(i, f, l)}', style: theme.textTheme.bodyMedium),
+                for (final i in sale.items)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Text('${i.productNameSnapshot} · ${lineText(i, f, l)}', style: theme.textTheme.bodyMedium),
+                  ),
+                if (showCustomer || m.pending > 0)
+                  Text(
+                    [
+                      if (showCustomer) f.date(sale.sale.saleDate),
+                      if (m.pending > 0) l.chequeWaitingAmount(f.money(m.pending)),
+                    ].join(' · '),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                const SizedBox(height: 6),
+                if (paidUp)
+                  StatusChip.confirmed(l.fullyPaid)
+                else
+                  StatusChip.owed(l.owedAmount(f.money(m.outstanding))),
+              ],
             ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              if (paidUp) StatusChip.confirmed(l.fullyPaid) else StatusChip.owed(l.owedAmount(f.money(m.outstanding))),
-              if (m.pending > 0) StatusChip.pending(l.chequeWaitingAmount(f.money(m.pending))),
-            ],
           ),
         ],
       ),
@@ -286,7 +386,6 @@ class CustomerCard extends StatelessWidget {
     final c = summary.customer;
     final owes = summary.outstanding > 0;
     return LedgerRow(
-      marker: owes ? MoneyDirection.outgoing.marker : null,
       onTap: onTap,
       child: Row(
         children: [
@@ -301,17 +400,11 @@ class CustomerCard extends StatelessWidget {
                   [f.digits(l.salesCount(summary.saleCount)), if (c.phone != null) c.phone!].join(' · '),
                   style: theme.textTheme.bodySmall,
                 ),
-                if (c.isArchived || summary.pendingCheques > 0) ...[
+                if (summary.pendingCheques > 0)
+                  Text(l.chequeWaitingAmount(f.money(summary.pendingCheques)), style: theme.textTheme.bodySmall),
+                if (c.isArchived) ...[
                   const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: [
-                      if (c.isArchived) StatusChip.neutral(l.archived, icon: Icons.inventory_2_outlined),
-                      if (summary.pendingCheques > 0)
-                        StatusChip.pending(l.chequeWaitingAmount(f.money(summary.pendingCheques))),
-                    ],
-                  ),
+                  StatusChip.neutral(l.archived, icon: Icons.inventory_2_outlined),
                 ],
               ],
             ),
@@ -323,7 +416,12 @@ class CustomerCard extends StatelessWidget {
               if (owes) ...[
                 Text(l.stillOwed, style: theme.textTheme.bodySmall),
                 AmountText(summary.outstanding, color: AppColors.outInk, maxWidthFraction: 0.4),
-              ] else if (summary.credit > 0)
+              ] else if (c.isArchived)
+                Text(
+                  summary.credit > 0 ? l.creditAmount(f.money(summary.credit)) : l.settledShort,
+                  style: theme.textTheme.bodySmall,
+                )
+              else if (summary.credit > 0)
                 StatusChip.confirmed(l.creditAmount(f.money(summary.credit)), icon: Icons.savings_outlined)
               else
                 StatusChip.confirmed(l.settledShort),
@@ -335,7 +433,7 @@ class CustomerCard extends StatelessWidget {
   }
 }
 
-/// A cheque: gold while waiting, green once cleared, terracotta if bounced.
+/// A cheque, with one tag: its status, or that its date has come.
 class ChequeCard extends StatelessWidget {
   const ChequeCard({super.key, required this.details, required this.onTap});
 
@@ -352,48 +450,60 @@ class ChequeCard extends StatelessWidget {
     final today = DateTime.now();
     final due = waiting && !c.chequeDate.isAfter(DateTime(today.year, today.month, today.day, 23, 59, 59));
     return LedgerRow(
-      marker: chequeStatusMarker(c.status),
       onTap: onTap,
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  details.customer.name,
-                  style: theme.textTheme.titleMedium,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+          InitialAvatar(name: details.customer.name, size: 40),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        details.customer.name,
+                        style: theme.textTheme.titleMedium,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    AmountText(
+                      c.chequeAmount,
+                      color: chequeStatusColor(c.status),
+                      struck: c.status == ChequeStatus.cancelled,
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              AmountText(
-                c.chequeAmount,
-                color: chequeStatusColor(c.status),
-                struck: c.status == ChequeStatus.cancelled,
-              ),
-            ],
-          ),
-          Text(
-            hasChequeNumber(c.chequeNumber) ? '${c.bankName} · ${l.chequeNo(f.digits(c.chequeNumber))}' : c.bankName,
-            style: theme.textTheme.bodyMedium,
-          ),
-          Text(
-            '${l.chequeDateLabel}: ${f.date(c.chequeDate)}  ·  ${l.receivedOn}: ${f.date(c.receivedDate)}',
-            style: theme.textTheme.bodySmall,
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              ChequeStatusPill(c.status),
-              if (due) StatusChip.attention(l.dateReached, icon: Icons.event_available_rounded),
-              if (c.status == ChequeStatus.cleared && c.clearanceDate != null)
-                StatusChip.confirmed(l.clearedOn(f.date(c.clearanceDate!)), icon: Icons.event_rounded),
-            ],
+                Text(
+                  hasChequeNumber(c.chequeNumber)
+                      ? '${c.bankName} · ${l.chequeNo(f.digits(c.chequeNumber))}'
+                      : c.bankName,
+                  style: theme.textTheme.bodyMedium,
+                ),
+                Text(
+                  [
+                    '${l.chequeDateLabel}: ${f.date(c.chequeDate)}',
+                    if (c.status == ChequeStatus.cleared && c.clearanceDate != null)
+                      l.clearedOn(f.date(c.clearanceDate!))
+                    else
+                      '${l.receivedOn}: ${f.date(c.receivedDate)}',
+                    // The tag says the date has come, so the status is here.
+                    if (due) chequeStatusLabel(c.status, l),
+                  ].join(' · '),
+                  style: theme.textTheme.bodySmall,
+                ),
+                const SizedBox(height: 6),
+                if (due)
+                  StatusChip.attention(l.dateReached, icon: Icons.event_available_rounded)
+                else
+                  ChequeStatusPill(c.status),
+              ],
+            ),
           ),
         ],
       ),
@@ -539,12 +649,12 @@ class CustomerSelector extends StatelessWidget {
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: AppRadius.controlAll,
         side: BorderSide(color: error ? AppColors.danger : AppColors.fieldBorder, width: error ? 2 : 1),
       ),
       child: InkWell(
         key: const ValueKey('choose-customer'),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: AppRadius.controlAll,
         onTap: locked ? null : onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),

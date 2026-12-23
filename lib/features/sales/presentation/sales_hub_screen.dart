@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/ledger_tokens.dart';
 import '../../../core/exports/export_builders.dart';
 import '../../../core/utils/date_ranges.dart';
 import '../../../core/utils/formatters.dart';
@@ -45,9 +46,18 @@ class SalesHubScreen extends ConsumerWidget {
           ],
           bottom: TabBar(
             tabs: [
-              Tab(key: const ValueKey('tab-sales'), text: l.tabSales),
-              Tab(key: const ValueKey('tab-customers'), text: l.tabCustomers),
-              Tab(key: const ValueKey('tab-cheques'), text: l.tabCheques),
+              Tab(
+                key: const ValueKey('tab-sales'),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(l.tabSales)),
+              ),
+              Tab(
+                key: const ValueKey('tab-customers'),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(l.tabCustomers)),
+              ),
+              Tab(
+                key: const ValueKey('tab-cheques'),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(l.tabCheques)),
+              ),
             ],
           ),
         ),
@@ -114,7 +124,7 @@ class _SalesTabState extends ConsumerState<_SalesTab> {
                     ),
                     DatePresetChips(value: _date, onChanged: (v) => setState(() => _date = v)),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                       child: Row(
                         children: [
                           Expanded(
@@ -320,25 +330,36 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
                     ),
                     if (upcoming.isNotEmpty) ...[
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                         child: Text(l.upcomingChequeDates, style: theme.textTheme.titleMedium),
                       ),
-                      for (final d in upcoming)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                          child: Card(
-                            child: ListTile(
-                              dense: true,
-                              leading: const Icon(Icons.event, color: AppColors.warning),
-                              title: Text('${d.customer.name} · ${f.money(d.cheque.chequeAmount)}'),
-                              subtitle: Text(
-                                '${f.date(d.cheque.chequeDate)} · ${d.cheque.bankName}${hasChequeNumber(d.cheque.chequeNumber) ? ' ${d.cheque.chequeNumber}' : ''}',
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                        child: LedgerGroup(
+                          margin: EdgeInsets.zero,
+                          children: [
+                            for (final d in upcoming)
+                              LedgerRow(
+                                onTap: () => context.push<void>('/incoming/${d.record.payment.id}'),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(f.date(d.cheque.chequeDate), style: theme.textTheme.titleSmall),
+                                          Text(d.customer.name, style: theme.textTheme.bodySmall),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    AmountText(d.cheque.chequeAmount),
+                                  ],
+                                ),
                               ),
-                              trailing: ChequeStatusPill(d.cheque.status),
-                              onTap: () => context.push<void>('/incoming/${d.record.payment.id}'),
-                            ),
-                          ),
+                          ],
                         ),
+                      ),
                     ],
                     const SizedBox(height: 12),
                     Padding(
@@ -352,6 +373,7 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
                     ),
                     const SizedBox(height: 8),
                     FilterBar(
+                      fit: _status == null && _customerId == null && _bank == null && _date.preset == DatePreset.all,
                       children: [
                         DropdownPill<ChequeStatus>(
                           key: const ValueKey('cheque-status-filter'),
@@ -385,7 +407,7 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
                       ],
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
+                      padding: const EdgeInsets.fromLTRB(16, 14, 8, 0),
                       child: Row(
                         children: [
                           Expanded(
@@ -447,7 +469,7 @@ class _ChequeSummary extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: AppRadius.controlAll,
           border: Border.all(color: AppColors.border),
         ),
         child: StatTile(label: label, value: f.money(amount), color: color),
@@ -456,11 +478,11 @@ class _ChequeSummary extends StatelessWidget {
     // Received and "customers still owe" always show; the other totals
     // only when they have something in them, so the list starts higher.
     final tiles = <Widget>[
-      tile(l.chequesReceivedTotal, totals.received, AppColors.textMuted, key: const ValueKey('cheque-received')),
+      tile(l.chequesReceivedTotal, totals.received, AppColors.text, key: const ValueKey('cheque-received')),
       if (totals.pending > 0)
-        tile(l.chequesPendingTotal, totals.pending, AppColors.valueInk, key: const ValueKey('cheque-pending')),
+        tile(l.chequesPendingTotal, totals.pending, AppColors.text, key: const ValueKey('cheque-pending')),
       if (totals.deposited > 0)
-        tile(l.chequesDepositedTotal, totals.deposited, AppColors.valueInk, key: const ValueKey('cheque-deposited')),
+        tile(l.chequesDepositedTotal, totals.deposited, AppColors.text, key: const ValueKey('cheque-deposited')),
       if (totals.cleared > 0)
         tile(l.chequesClearedTotal, totals.cleared, AppColors.inInk, key: const ValueKey('cheque-cleared')),
       if (totals.bounced > 0)

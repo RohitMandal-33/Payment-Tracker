@@ -43,10 +43,7 @@ class AmountField extends StatelessWidget {
           padding: const EdgeInsets.only(left: 16, right: 8),
           child: Center(
             widthFactor: 1,
-            child: Text(
-              l.currencySymbol,
-              style: AppText.amountTile.copyWith(color: AppColors.text),
-            ),
+            child: Text(l.currencySymbol, style: AppText.amountTile.copyWith(color: AppColors.text)),
           ),
         ),
       ),

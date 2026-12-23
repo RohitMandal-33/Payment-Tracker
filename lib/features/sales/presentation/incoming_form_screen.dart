@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/ledger_tokens.dart';
 import '../../../core/utils/amount_input_formatter.dart';
 import '../../../core/utils/clock.dart';
 import '../../../core/utils/date_ranges.dart';
@@ -351,7 +352,7 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
                   ChoiceChip(
                     key: ValueKey('method-${m.name}'),
                     avatar: Icon(methodIcon(m), size: 18),
-                    label: Text(methodLabel(m, l), style: const TextStyle(fontSize: 16)),
+                    label: Text(methodLabel(m, l)),
                     selected: _method == m,
                     onSelected: (_) => setState(() => _method = m),
                   ),
@@ -429,7 +430,7 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: AppRadius.pillAll,
                               child: Image.file(
                                 File(_photoPath!),
                                 width: 40,
@@ -593,7 +594,7 @@ class _IncomingFormScreenState extends ConsumerState<IncomingFormScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
                     )
                   : const Icon(Icons.check_circle_outline, size: 26),
-              label: Text(isCheque ? l.saveCheque : l.saveIncomingPayment, style: const TextStyle(fontSize: 19)),
+              label: Text(isCheque ? l.saveCheque : l.saveIncomingPayment),
             ),
           ],
         ),

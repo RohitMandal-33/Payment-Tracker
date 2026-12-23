@@ -111,6 +111,7 @@ void main() {
       expect(fmt('en').money(-50000), '−Rs.\u00a0500');
       expect(fmt('en').signedMoney(500000, incoming: true), '+\u00a0Rs.\u00a05,000');
       expect(fmt('en').signedMoney(500000, incoming: false), '−\u00a0Rs.\u00a05,000');
+      expect(fmt('en').signedMoney(0, incoming: false), 'Rs.\u00a00');
     });
 
     test('Bikram Sambat dates first, AD second', () {

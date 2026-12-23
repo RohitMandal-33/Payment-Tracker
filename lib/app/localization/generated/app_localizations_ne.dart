@@ -15,7 +15,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get appShortTitle => 'भुक्तानी रजिस्टर';
 
   @override
-  String get navHome => 'गृह';
+  String get navHome => 'होम';
 
   @override
   String get navPeople => 'व्यक्ति';
@@ -615,7 +615,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get highestPaymentDays => 'सबैभन्दा धेरै भुक्तानी भएका दिन';
 
   @override
-  String get noDataForPeriod => 'यो अवधिमा कुनै भुक्तानी वा खर्च छैन।';
+  String get noDataForPeriod => 'यो अवधिमा केही लेखिएको छैन।';
 
   @override
   String get personReport => 'एक व्यक्तिको रिपोर्ट';
@@ -1188,7 +1188,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get add => 'थप्नुहोस्';
 
   @override
-  String get archived => 'अभिलेखित';
+  String get archived => 'संग्रहित';
 
   @override
   String get status => 'स्थिति';
@@ -1222,7 +1222,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get productsHelp =>
-      'तपाईंले बेच्ने उत्पादनहरू। नयाँ बिक्रीबाट लुकाउन उत्पादनलाई अभिलेखमा राख्नुहोस्; पुराना बिक्रीमा यो रहन्छ।';
+      'तपाईंले बेच्ने उत्पादनहरू। नयाँ बिक्रीबाट लुकाउन उत्पादन संग्रह गर्नुहोस्; पुराना बिक्रीमा यो रहन्छ।';
 
   @override
   String get addProduct => 'उत्पादन थप्नुहोस्';
@@ -1235,12 +1235,12 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String productSaved(String name) {
-    return '$name सुरक्षित भयो';
+    return '$name सेभ भयो';
   }
 
   @override
   String productArchived(String name) {
-    return '$name अभिलेखमा राखियो';
+    return '$name संग्रहित भयो';
   }
 
   @override
@@ -1249,7 +1249,7 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String get archiveProduct => 'उत्पादन अभिलेखमा राख्नुहोस्';
+  String get archiveProduct => 'उत्पादन संग्रह गर्नुहोस्';
 
   @override
   String get unarchiveProduct => 'फेरि सक्रिय बनाउनुहोस्';
@@ -1330,11 +1330,11 @@ class AppLocalizationsNe extends AppLocalizations {
   String get contactPerson => 'सम्पर्क व्यक्ति';
 
   @override
-  String get saveCustomer => 'ग्राहक सुरक्षित गर्नुहोस्';
+  String get saveCustomer => 'ग्राहक सेभ गर्नुहोस्';
 
   @override
   String customerSaved(String name) {
-    return '$name सुरक्षित भयो';
+    return '$name सेभ भयो';
   }
 
   @override
@@ -1374,7 +1374,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String customerArchived(String name) {
-    return '$name अभिलेखमा राखियो';
+    return '$name संग्रहित भयो';
   }
 
   @override
@@ -1384,37 +1384,37 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String customerDeleted(String name) {
-    return '$name हटाइयो';
+    return '$name मेटाइयो';
   }
 
   @override
   String get customerArchivedBanner =>
-      'यो ग्राहक अभिलेखमा छ। नयाँ बिक्री थप्न मिल्दैन तर सबै रेकर्ड सुरक्षित छन्।';
+      'यो ग्राहक संग्रहित छ। नयाँ बिक्री थप्न मिल्दैन तर सबै रेकर्ड सुरक्षित छन्।';
 
   @override
-  String get archiveCustomer => 'ग्राहक अभिलेखमा राख्नुहोस्';
+  String get archiveCustomer => 'ग्राहक संग्रह गर्नुहोस्';
 
   @override
   String get unarchiveCustomer => 'सक्रिय बनाउनुहोस्';
 
   @override
-  String get deleteCustomer => 'ग्राहक हटाउनुहोस्';
+  String get deleteCustomer => 'ग्राहक मेटाउनुहोस्';
 
   @override
   String deleteCustomerTitle(String name) {
-    return '$name हटाउने?';
+    return '$name मेटाउने?';
   }
 
   @override
   String get deleteCustomerMessage =>
-      'यो ग्राहकको कुनै बिक्री वा भुक्तानी छैन। हटाएपछि \"हटाइएका रेकर्ड\" बाट फर्काउन सकिन्छ।';
+      'यो ग्राहकको कुनै बिक्री वा भुक्तानी छैन। मेटाएपछि \"मेटाइएका रेकर्ड\" बाट फर्काउन सकिन्छ।';
 
   @override
-  String get cannotDeleteCustomerTitle => 'यो ग्राहक हटाउन मिल्दैन';
+  String get cannotDeleteCustomerTitle => 'यो ग्राहक मेटाउन मिल्दैन';
 
   @override
   String cannotDeleteCustomerMessage(String name) {
-    return '$name को बिक्री वा भुक्तानी छन्, त्यसैले हटाउन मिल्दैन। बरु अभिलेखमा राख्नुहोस्: सूचीबाट हट्छन् तर सबै रेकर्ड सुरक्षित रहन्छ।';
+    return '$name को बिक्री वा भुक्तानी छन्, त्यसैले मेटाउन मिल्दैन। बरु संग्रह गर्नुहोस्: सूचीबाट हट्छन् तर सबै रेकर्ड सुरक्षित रहन्छ।';
   }
 
   @override
@@ -1474,22 +1474,22 @@ class AppLocalizationsNe extends AppLocalizations {
   String get invalidQuantityError => 'परिमाण लेख्नुहोस्।';
 
   @override
-  String get saveSale => 'बिक्री सुरक्षित गर्नुहोस्';
+  String get saveSale => 'बिक्री सेभ गर्नुहोस्';
 
   @override
   String saleSaved(String total) {
-    return '$total को बिक्री सुरक्षित भयो';
+    return '$total को बिक्री सेभ भयो';
   }
 
   @override
   String get saleUpdated => 'बिक्री अद्यावधिक भयो';
 
   @override
-  String get saleSavedTitle => 'बिक्री सुरक्षित भयो';
+  String get saleSavedTitle => 'बिक्री सेभ भयो';
 
   @override
   String recordPaymentNowQuestion(String total) {
-    return '$total को बिक्री सुरक्षित भयो। अहिले यसको भुक्तानी वा चेक दर्ता गर्ने?';
+    return '$total को बिक्री सेभ भयो। अहिले यसको भुक्तानी वा चेक दर्ता गर्ने?';
   }
 
   @override
@@ -1508,18 +1508,18 @@ class AppLocalizationsNe extends AppLocalizations {
       'यो बिक्रीमा भुक्तानी दर्ता भएकाले ग्राहक परिवर्तन गर्न मिल्दैन।';
 
   @override
-  String get deleteSale => 'बिक्री हटाउनुहोस्';
+  String get deleteSale => 'बिक्री मेटाउनुहोस्';
 
   @override
-  String get deleteSaleTitle => 'यो बिक्री हटाउने?';
+  String get deleteSaleTitle => 'यो बिक्री मेटाउने?';
 
   @override
   String deleteSaleMessage(String name, String amount) {
-    return '$name लाई गरिएको $amount को बिक्री हटाउने? \"हटाइएका रेकर्ड\" बाट फर्काउन सकिन्छ।';
+    return '$name लाई गरिएको $amount को बिक्री मेटाउने? \"मेटाइएका रेकर्ड\" बाट फर्काउन सकिन्छ।';
   }
 
   @override
-  String get saleDeleted => 'बिक्री हटाइयो';
+  String get saleDeleted => 'बिक्री मेटाइयो';
 
   @override
   String get searchSales => 'ग्राहक, उत्पादन वा टिप्पणी खोज्नुहोस्';
@@ -1607,10 +1607,10 @@ class AppLocalizationsNe extends AppLocalizations {
   String get paymentDate => 'भुक्तानी मिति';
 
   @override
-  String get saveIncomingPayment => 'भुक्तानी सुरक्षित गर्नुहोस्';
+  String get saveIncomingPayment => 'भुक्तानी सेभ गर्नुहोस्';
 
   @override
-  String get saveCheque => 'चेक सुरक्षित गर्नुहोस्';
+  String get saveCheque => 'चेक सेभ गर्नुहोस्';
 
   @override
   String incomingSaved(String amount, String name) {
@@ -1619,7 +1619,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String chequeSaved(String amount, String name) {
-    return '$name को $amount को चेक सुरक्षित भयो। क्लियर नभएसम्म पैसाको रूपमा गनिँदैन।';
+    return '$name को $amount को चेक सेभ भयो। क्लियर नभएसम्म पैसाको रूपमा गनिँदैन।';
   }
 
   @override
@@ -1691,7 +1691,7 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String get deleteIncomingTitle => 'यो भुक्तानी हटाउने?';
+  String get deleteIncomingTitle => 'यो भुक्तानी मेटाउने?';
 
   @override
   String deleteIncomingMessage(String amount) {
@@ -1699,7 +1699,7 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String get incomingDeleted => 'भुक्तानी हटाइयो';
+  String get incomingDeleted => 'भुक्तानी मेटाइयो';
 
   @override
   String get stateConfirmed => 'प्राप्त भयो';
@@ -2023,7 +2023,7 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String get auditSaleDeleted => 'बिक्री हटाइयो';
+  String get auditSaleDeleted => 'बिक्री मेटाइयो';
 
   @override
   String get auditRestored => 'फर्काइयो';
@@ -2034,7 +2034,7 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String get auditPaymentDeleted => 'भुक्तानी हटाइयो';
+  String get auditPaymentDeleted => 'भुक्तानी मेटाइयो';
 
   @override
   String get auditAllocationChanged =>
@@ -2061,11 +2061,11 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get errCustomerArchived =>
-      'यो ग्राहक अभिलेखमा छ। बिक्री थप्न सक्रिय बनाउनुहोस्।';
+      'यो ग्राहक संग्रहित छ। बिक्री थप्न सक्रिय बनाउनुहोस्।';
 
   @override
   String get errCustomerHasRecords =>
-      'यो ग्राहकको बिक्री वा भुक्तानी छन्, त्यसैले अभिलेखमा मात्र राख्न मिल्छ।';
+      'यो ग्राहकको बिक्री वा भुक्तानी छन्, त्यसैले संग्रह मात्र गर्न मिल्छ।';
 
   @override
   String get errProductNotFound => 'यो उत्पादन भेटिएन।';
@@ -2204,11 +2204,11 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get goodsSoldHelp =>
-      'ग्राहकले के किन्यो। सुरक्षित गर्दा यो परिमाणसहित बिक्रीको रूपमा दर्ता हुन्छ, र यो भुक्तानी पहिले यसैमा लाग्छ।';
+      'ग्राहकले के किन्यो। सेभ गर्दा यो परिमाणसहित बिक्रीको रूपमा दर्ता हुन्छ, र यो भुक्तानी पहिले यसैमा लाग्छ।';
 
   @override
   String get noOpenSalesEnterGoods =>
-      'यो ग्राहकको तिर्न बाँकी बिक्री छैन। ग्राहकले किनेको सामान लेख्नुहोस्, ताकि परिमाण यो भुक्तानीसँगै सुरक्षित होस्।';
+      'यो ग्राहकको तिर्न बाँकी बिक्री छैन। ग्राहकले किनेको सामान लेख्नुहोस्, ताकि परिमाण यो भुक्तानीसँगै सेभ होस्।';
 
   @override
   String get addGoodsSold => 'यो भुक्तानीसँग बेचिएको सामान थप्नुहोस्';
@@ -2306,7 +2306,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get moneyWentOut => 'गयो';
 
   @override
-  String get netInMinusOut => 'नेट (आयो − गयो)';
+  String get netInMinusOut => 'खुद रकम (आयो − गयो)';
 
   @override
   String get stillToCome => 'आउन बाँकी';
@@ -2332,16 +2332,16 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String get quickSale => 'बिक्री लेख्नुहोस्';
+  String get quickSale => 'बिक्री';
 
   @override
-  String get quickReceive => 'पैसा प्राप्त';
+  String get quickReceive => 'पैसा आयो';
 
   @override
-  String get quickExpense => 'खर्च लेख्नुहोस्';
+  String get quickExpense => 'खर्च';
 
   @override
-  String get quickPersonPayment => 'व्यक्तिलाई भुक्तानी';
+  String get quickPersonPayment => 'भुक्तानी';
 
   @override
   String displayPreview(String sample) {
@@ -2418,4 +2418,117 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get autoBackupFileNone => 'अहिलेसम्म सेभ भएको छैन';
+
+  @override
+  String get hideAmounts => 'रकम लुकाउनुहोस्';
+
+  @override
+  String get showAmounts => 'रकम देखाउनुहोस्';
+
+  @override
+  String get hideAmountsHelp =>
+      'रकमको सट्टा थोप्ला देखिन्छ। लेख्ने फारम र पठाइने फाइलमा भने रकम देखिन्छ।';
+
+  @override
+  String get netToday => 'आजको खुद रकम';
+
+  @override
+  String get todayDetail => 'आजको विवरण';
+
+  @override
+  String get collectTitle => 'उठाउन बाँकी';
+
+  @override
+  String get callAction => 'फोन';
+
+  @override
+  String get messageAction => 'सन्देश';
+
+  @override
+  String get statementAction => 'हिसाब';
+
+  @override
+  String get remindAction => 'सम्झाउनु';
+
+  @override
+  String get receivePayment => 'भुक्तानी लिनुहोस्';
+
+  @override
+  String reminderFor(String date) {
+    return 'सम्झना: $date, बिहान ९ बजे';
+  }
+
+  @override
+  String get reminderRemove => 'सम्झना हटाउनुहोस्';
+
+  @override
+  String reminderSaved(String date) {
+    return '$date का लागि सम्झना राखियो';
+  }
+
+  @override
+  String get reminderRemoved => 'सम्झना हटाइयो';
+
+  @override
+  String get reminderPickDate => 'कुन दिन सम्झाउने?';
+
+  @override
+  String get chequeRemindHelp => 'यो चेक बैंक लैजान सूचना पाउनुहोस्';
+
+  @override
+  String phoneNeeded(String name) {
+    return 'पहिले $name को फोन नम्बर थप्नुहोस्।';
+  }
+
+  @override
+  String get noAppForThat => 'यो फोनमा त्यो खोल्ने एप छैन।';
+
+  @override
+  String dueMessage(String name, String amount) {
+    return 'नमस्ते $name, हामीलाई $amount तिर्न बाँकी छ। कृपया मिलाएर भुक्तानी गरिदिनुहोला। धन्यवाद।';
+  }
+
+  @override
+  String dueNotifyCustomer(String name) {
+    return '$name बाट पैसा उठाउनुहोस्';
+  }
+
+  @override
+  String dueNotifyCustomerBody(String amount) {
+    return '$amount लिन बाँकी छ।';
+  }
+
+  @override
+  String dueNotifyCheque(String name) {
+    return '$name को चेक';
+  }
+
+  @override
+  String dueNotifyChequeBody(String amount, String bank) {
+    return '$amount, $bank। बैंकमा बुझाउन मिल्छ कि हेर्नुहोस्।';
+  }
+
+  @override
+  String get dueNotifyHiddenBody => 'विवरण हेर्न थिच्नुहोस्।';
+
+  @override
+  String get dueChannelName => 'भुक्तानी र चेकको सम्झना';
+
+  @override
+  String get dueChannelDescription => 'ग्राहक र चेकमा तपाईंले राखेका सम्झना';
+
+  @override
+  String get paidSoFar => 'हालसम्म तिरेको';
+
+  @override
+  String get shareReceipt => 'रसिद पठाउनुहोस्';
+
+  @override
+  String get saleReceipt => 'बिक्री रसिद';
+
+  @override
+  String get trendHint => 'रकम हेर्न दिनमा थिच्नुहोस्';
+
+  @override
+  String get netLabel => 'खुद';
 }

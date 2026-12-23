@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/utils/formatters.dart';
 import '../features/dashboard/presentation/home_screen.dart';
 import '../features/expenses/presentation/expense_categories_screen.dart';
 import '../features/expenses/presentation/expense_detail_screen.dart';
@@ -85,28 +86,28 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/people/:id/edit', builder: (_, s) => PersonFormScreen(personId: s.pathParameters['id'])),
       GoRoute(
         path: '/payment/new',
-        builder: (_, s) => PaymentFormScreen(initialPersonId: s.uri.queryParameters['personId']),
+        builder: (_, s) => FormatPrefs.revealed(child: PaymentFormScreen(initialPersonId: s.uri.queryParameters['personId'])),
       ),
       GoRoute(path: '/payment/:id', builder: (_, s) => PaymentDetailScreen(paymentId: s.pathParameters['id']!)),
-      GoRoute(path: '/payment/:id/edit', builder: (_, s) => PaymentFormScreen(paymentId: s.pathParameters['id'])),
-      GoRoute(path: '/expense/new', builder: (_, _) => const ExpenseFormScreen()),
+      GoRoute(path: '/payment/:id/edit', builder: (_, s) => FormatPrefs.revealed(child: PaymentFormScreen(paymentId: s.pathParameters['id']))),
+      GoRoute(path: '/expense/new', builder: (_, _) => FormatPrefs.revealed(child: const ExpenseFormScreen())),
       GoRoute(path: '/expense/:id', builder: (_, s) => ExpenseDetailScreen(expenseId: s.pathParameters['id']!)),
-      GoRoute(path: '/expense/:id/edit', builder: (_, s) => ExpenseFormScreen(expenseId: s.pathParameters['id'])),
+      GoRoute(path: '/expense/:id/edit', builder: (_, s) => FormatPrefs.revealed(child: ExpenseFormScreen(expenseId: s.pathParameters['id']))),
       GoRoute(
         path: '/sale/new',
-        builder: (_, s) => SaleFormScreen(initialCustomerId: s.uri.queryParameters['customerId']),
+        builder: (_, s) => FormatPrefs.revealed(child: SaleFormScreen(initialCustomerId: s.uri.queryParameters['customerId'])),
       ),
       GoRoute(path: '/sale/:id', builder: (_, s) => SaleDetailScreen(saleId: s.pathParameters['id']!)),
-      GoRoute(path: '/sale/:id/edit', builder: (_, s) => SaleFormScreen(saleId: s.pathParameters['id'])),
+      GoRoute(path: '/sale/:id/edit', builder: (_, s) => FormatPrefs.revealed(child: SaleFormScreen(saleId: s.pathParameters['id']))),
       GoRoute(path: '/customer/new', builder: (_, _) => const CustomerFormScreen()),
       GoRoute(path: '/customer/:id', builder: (_, s) => CustomerDetailScreen(customerId: s.pathParameters['id']!)),
       GoRoute(path: '/customer/:id/edit', builder: (_, s) => CustomerFormScreen(customerId: s.pathParameters['id'])),
       GoRoute(
         path: '/incoming/new',
-        builder: (_, s) => IncomingFormScreen(
+        builder: (_, s) => FormatPrefs.revealed(child: IncomingFormScreen(
           initialCustomerId: s.uri.queryParameters['customerId'],
           initialSaleId: s.uri.queryParameters['saleId'],
-        ),
+        )),
       ),
       GoRoute(path: '/incoming/:id', builder: (_, s) => IncomingDetailScreen(paymentId: s.pathParameters['id']!)),
       GoRoute(path: '/sales-report', builder: (_, _) => const SalesReportScreen()),

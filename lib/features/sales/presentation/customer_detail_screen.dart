@@ -13,6 +13,7 @@ import '../../../shared/widgets/ledger.dart';
 import '../../../shared/widgets/dialogs.dart';
 import '../../../shared/widgets/export_menu.dart';
 import '../domain/sales_models.dart';
+import 'collect_widgets.dart';
 import 'sales_widgets.dart';
 
 /// A customer's profile and complete ledger: sales, payments, cheques, balance.
@@ -146,6 +147,7 @@ class CustomerDetailScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
+          if (summary.outstanding > 0) ...[CollectCard(summary: summary), const SizedBox(height: 12)],
           MoneyBreakdown(
             total: summary.totalSales,
             paid: summary.confirmed,
@@ -153,6 +155,7 @@ class CustomerDetailScreen extends ConsumerWidget {
             outstanding: summary.outstanding,
             credit: summary.credit,
             totalLabel: l.totalSales,
+            showOutstanding: summary.outstanding <= 0,
           ),
           if (!customer.isArchived) ...[
             const SizedBox(height: 12),
@@ -164,23 +167,18 @@ class CustomerDetailScreen extends ConsumerWidget {
               icon: const Icon(Icons.point_of_sale),
               label: Text(l.recordSale),
             ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              key: const ValueKey('customer-record-payment'),
-              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-              onPressed: () => context.push<void>('/incoming/new?customerId=$customerId'),
-              icon: const Icon(Icons.payments_outlined),
-              label: Text(l.recordIncomingPayment),
-            ),
-          ] else if (summary.outstanding > 0)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: OutlinedButton.icon(
+            // While money is owed, the card above has the receive button.
+            if (summary.outstanding <= 0) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                key: const ValueKey('customer-record-payment'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                 onPressed: () => context.push<void>('/incoming/new?customerId=$customerId'),
                 icon: const Icon(Icons.payments_outlined),
                 label: Text(l.recordIncomingPayment),
               ),
-            ),
+            ],
+          ],
           if (summary.products.isNotEmpty) ...[
             SectionHeader(l.productsBought),
             Card(
@@ -250,7 +248,7 @@ class _Line extends StatelessWidget {
 }
 
 /// One received payment in a list: "+" and green once the money is
-/// confirmed, gold while a cheque waits, struck through if not counted.
+/// confirmed, plain while a cheque waits, struck through if not counted.
 class IncomingPaymentTile extends StatelessWidget {
   const IncomingPaymentTile({
     super.key,
@@ -278,16 +276,18 @@ class IncomingPaymentTile extends StatelessWidget {
       PaymentState.voided => MoneyDirection.neutral,
     };
     return LedgerRow(
-      marker: direction.marker,
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 20,
-            backgroundColor: AppColors.softCream,
-            child: Icon(methodIcon(p.method), color: AppColors.text, size: 22),
-          ),
+          if (showCustomer && customerName != null)
+            InitialAvatar(name: customerName!, size: 40)
+          else
+            CircleAvatar(
+              radius: 20,
+              backgroundColor: AppColors.softCream,
+              child: Icon(methodIcon(p.method), color: AppColors.text, size: 22),
+            ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -311,7 +311,6 @@ class IncomingPaymentTile extends StatelessWidget {
                       record.amount,
                       direction: direction,
                       signed: direction == MoneyDirection.incoming,
-                      showIcon: direction == MoneyDirection.incoming,
                       struck: record.state == PaymentState.voided,
                     ),
                   ],
@@ -328,11 +327,7 @@ class IncomingPaymentTile extends StatelessWidget {
                   style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: [if (c != null) ChequeStatusPill(c.status) else PaymentStatePill(record.state)],
-                ),
+                if (c != null) ChequeStatusPill(c.status) else PaymentStatePill(record.state),
               ],
             ),
           ),

@@ -1193,7 +1193,7 @@ abstract class AppLocalizations {
   /// No description provided for @noDataForPeriod.
   ///
   /// In en, this message translates to:
-  /// **'No payments or expenses in this period.'**
+  /// **'Nothing recorded in this period.'**
   String get noDataForPeriod;
 
   /// No description provided for @personReport.
@@ -4120,25 +4120,25 @@ abstract class AppLocalizations {
   /// No description provided for @quickSale.
   ///
   /// In en, this message translates to:
-  /// **'Record sale'**
+  /// **'Sale'**
   String get quickSale;
 
   /// No description provided for @quickReceive.
   ///
   /// In en, this message translates to:
-  /// **'Money received'**
+  /// **'Money in'**
   String get quickReceive;
 
   /// No description provided for @quickExpense.
   ///
   /// In en, this message translates to:
-  /// **'Record expense'**
+  /// **'Expense'**
   String get quickExpense;
 
   /// No description provided for @quickPersonPayment.
   ///
   /// In en, this message translates to:
-  /// **'Pay a person'**
+  /// **'Pay person'**
   String get quickPersonPayment;
 
   /// No description provided for @displayPreview.
@@ -4254,6 +4254,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not saved yet'**
   String get autoBackupFileNone;
+
+  /// No description provided for @hideAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide amounts'**
+  String get hideAmounts;
+
+  /// No description provided for @showAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show amounts'**
+  String get showAmounts;
+
+  /// No description provided for @hideAmountsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows dots instead of amounts. Entry forms and files you share still show them.'**
+  String get hideAmountsHelp;
+
+  /// No description provided for @netToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Net today'**
+  String get netToday;
+
+  /// No description provided for @todayDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Today in detail'**
+  String get todayDetail;
+
+  /// No description provided for @collectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'To collect'**
+  String get collectTitle;
+
+  /// No description provided for @callAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get callAction;
+
+  /// No description provided for @messageAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get messageAction;
+
+  /// No description provided for @statementAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement'**
+  String get statementAction;
+
+  /// No description provided for @remindAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get remindAction;
+
+  /// No description provided for @receivePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive payment'**
+  String get receivePayment;
+
+  /// No description provided for @reminderFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: {date}, 9 AM'**
+  String reminderFor(String date);
+
+  /// No description provided for @reminderRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove reminder'**
+  String get reminderRemove;
+
+  /// No description provided for @reminderSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder set for {date}'**
+  String reminderSaved(String date);
+
+  /// No description provided for @reminderRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder removed'**
+  String get reminderRemoved;
+
+  /// No description provided for @reminderPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me on'**
+  String get reminderPickDate;
+
+  /// No description provided for @chequeRemindHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a notification to take this cheque to the bank'**
+  String get chequeRemindHelp;
+
+  /// No description provided for @phoneNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a phone number for {name} first.'**
+  String phoneNeeded(String name);
+
+  /// No description provided for @noAppForThat.
+  ///
+  /// In en, this message translates to:
+  /// **'No app on this phone can open that.'**
+  String get noAppForThat;
+
+  /// No description provided for @dueMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Namaste {name}, {amount} is still to be paid to us. Please pay when you can. Thank you.'**
+  String dueMessage(String name, String amount);
+
+  /// No description provided for @dueNotifyCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect from {name}'**
+  String dueNotifyCustomer(String name);
+
+  /// No description provided for @dueNotifyCustomerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is still owed.'**
+  String dueNotifyCustomerBody(String amount);
+
+  /// No description provided for @dueNotifyCheque.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque from {name}'**
+  String dueNotifyCheque(String name);
+
+  /// No description provided for @dueNotifyChequeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount}, {bank}. Check whether it can go to the bank.'**
+  String dueNotifyChequeBody(String amount, String bank);
+
+  /// No description provided for @dueNotifyHiddenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the details.'**
+  String get dueNotifyHiddenBody;
+
+  /// No description provided for @dueChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment and cheque reminders'**
+  String get dueChannelName;
+
+  /// No description provided for @dueChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders you set on customers and cheques'**
+  String get dueChannelDescription;
+
+  /// No description provided for @paidSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid so far'**
+  String get paidSoFar;
+
+  /// No description provided for @shareReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Share receipt'**
+  String get shareReceipt;
+
+  /// No description provided for @saleReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale receipt'**
+  String get saleReceipt;
+
+  /// No description provided for @trendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a day to see its amounts'**
+  String get trendHint;
+
+  /// No description provided for @netLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get netLabel;
 }
 
 class _AppLocalizationsDelegate

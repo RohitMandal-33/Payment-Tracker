@@ -19,26 +19,26 @@ final softShadow = [
 
 /// A soft white surface with rounded corners and a faint lifted shadow.
 /// In sun mode the shadow gives way to a ruled edge.
-BoxDecoration softSurface(BuildContext context, {double radius = 20}) {
+BoxDecoration softSurface(BuildContext context) {
   final style = LedgerStyle.of(context);
   return BoxDecoration(
     color: style.surface,
-    borderRadius: BorderRadius.all(Radius.circular(radius)),
+    borderRadius: AppRadius.cardAll,
     border: style.sun ? Border.all(color: style.rule) : null,
     boxShadow: style.sun ? null : softShadow,
   );
 }
 
-/// Which way money moved. Decides the marker colour, the ink of the amount,
-/// its sign and its icon, so meaning never rests on colour alone.
+/// Which way money moved. Decides the colour of the amount and its sign, so
+/// meaning never rests on colour alone.
 enum MoneyDirection {
-  /// Confirmed money in: cash, bank, cleared cheque. "+", ↓, green.
+  /// Confirmed money in: cash, bank, cleared cheque. "+", green.
   incoming,
 
-  /// Money out: person payments, expenses. "−", ↑, terracotta.
+  /// Money out: person payments, expenses. "−", red.
   outgoing,
 
-  /// Value that is not money yet: sales value, pending cheques. Gold, no sign.
+  /// Value that is not money yet: sales value, pending cheques. Plain ink, no sign.
   value,
 
   /// Cancelled, voided or plain figures.
@@ -46,24 +46,11 @@ enum MoneyDirection {
 }
 
 extension MoneyDirectionStyle on MoneyDirection {
-  Color get marker => switch (this) {
-    MoneyDirection.incoming => AppColors.inMarker,
-    MoneyDirection.outgoing => AppColors.outMarker,
-    MoneyDirection.value => AppColors.valueMarker,
-    MoneyDirection.neutral => AppColors.border,
-  };
-
   Color get ink => switch (this) {
     MoneyDirection.incoming => AppColors.inInk,
     MoneyDirection.outgoing => AppColors.outInk,
-    MoneyDirection.value => AppColors.valueInk,
+    MoneyDirection.value => AppColors.text,
     MoneyDirection.neutral => AppColors.text,
-  };
-
-  IconData? get icon => switch (this) {
-    MoneyDirection.incoming => Icons.arrow_downward_rounded,
-    MoneyDirection.outgoing => Icons.arrow_upward_rounded,
-    _ => null,
   };
 }
 
@@ -81,7 +68,6 @@ class AmountText extends StatelessWidget {
     this.textAlign = TextAlign.end,
     this.maxWidthFraction = 0.55,
     this.struck = false,
-    this.showIcon = false,
   });
 
   final int paisa;
@@ -102,9 +88,6 @@ class AmountText extends StatelessWidget {
 
   /// Voided records: struck through and excluded from totals.
   final bool struck;
-
-  /// Show ↓ / ↑ before the amount.
-  final bool showIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -128,91 +111,47 @@ class AmountText extends StatelessWidget {
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
     )..layout();
-    final iconSize = (resolved.fontSize ?? 17) * 0.95;
-    final iconWidth = showIcon && direction.icon != null ? iconSize + 2 : 0;
-    if (painter.width + iconWidth > maxWidth) {
+    if (painter.width > maxWidth) {
       resolved = resolved.copyWith(fontFamily: AppFonts.sansCondensed, fontWeight: FontWeight.w600);
     }
     painter.dispose();
 
-    final label = Text(text, style: resolved, textAlign: textAlign);
-    final icon = direction.icon;
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
-      child: !showIcon || icon == null
-          ? label
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: iconSize, color: ink),
-                const SizedBox(width: 2),
-                Flexible(child: label),
-              ],
-            ),
+      child: Text(text, style: resolved, textAlign: textAlign),
     );
   }
 }
 
-/// One row of a ruled ledger page: a marker bar on the leading edge in the
-/// direction's base colour and a rule underneath. Rows stack without gaps.
+/// One tappable row: on its own a small white card; inside a [LedgerGroup] a
+/// flat line, with the group drawing the card and the dividers.
 class LedgerRow extends StatelessWidget {
-  const LedgerRow({
-    super.key,
-    required this.child,
-    this.marker,
-    this.onTap,
-    this.padding = const EdgeInsets.fromLTRB(14, 14, 14, 14),
-  });
+  const LedgerRow({super.key, required this.child, this.onTap, this.padding = const EdgeInsets.all(14)});
 
   final Widget child;
-
-  /// Base colour of the marker bar; none for rows without a direction.
-  final Color? marker;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
     final style = LedgerStyle.of(context);
-    final marked = DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          left: BorderSide(color: marker ?? Colors.transparent, width: style.markerWidth),
-        ),
-      ),
+    final line = InkWell(
+      onTap: onTap,
       child: Padding(padding: padding, child: child),
     );
-    // Inside a statement group the row is a flat line; the group draws the
-    // card and the dividers.
-    if (_InGroup.of(context)) {
-      return Material(
-        color: style.surface,
-        child: InkWell(onTap: onTap, child: marked),
-      );
-    }
-    const r = BorderRadius.all(Radius.circular(16));
+    if (_InGroup.of(context)) return Material(color: style.surface, child: line);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: DecoratedBox(
-        decoration: BoxDecoration(borderRadius: r, boxShadow: style.sun ? null : softShadow),
+        decoration: BoxDecoration(borderRadius: AppRadius.cardAll, boxShadow: style.sun ? null : softShadow),
         child: Material(
           color: style.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: r,
+            borderRadius: AppRadius.cardAll,
             side: style.sun ? BorderSide(color: style.rule) : BorderSide.none,
           ),
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(
-                  left: BorderSide(color: marker ?? Colors.transparent, width: style.markerWidth + 1),
-                ),
-              ),
-              child: Padding(padding: padding, child: child),
-            ),
-          ),
+          child: line,
         ),
       ),
     );
@@ -225,8 +164,8 @@ enum ChipLook { wash, outline }
 /// A small labelled status: an icon and a word, never colour alone.
 ///
 /// Pending = gold wash, deposited = gold outline, cleared = green wash,
-/// bounced = terracotta wash, cancelled = neutral and struck through,
-/// partly paid = terracotta outline.
+/// bounced = red wash, cancelled = neutral and struck through,
+/// partly paid = red outline.
 class StatusChip extends StatelessWidget {
   const StatusChip({
     super.key,
@@ -294,7 +233,7 @@ class StatusChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: wash,
         border: outline == null ? null : Border.all(color: outline!),
-        borderRadius: const BorderRadius.all(Radius.circular(999)),
+        borderRadius: AppRadius.pillAll,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -357,11 +296,11 @@ class SliverLedgerGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     if (itemCount == 0) return const SliverToBoxAdapter(child: SizedBox.shrink());
     final style = LedgerStyle.of(context);
-    const corner = Radius.circular(18);
+    const corner = AppRadius.card;
     return SliverPadding(
       padding: margin,
       sliver: DecoratedSliver(
-        decoration: softSurface(context, radius: 18),
+        decoration: softSurface(context),
         sliver: SliverList.separated(
           itemCount: itemCount,
           separatorBuilder: (_, _) => Divider(height: 1, thickness: 1, color: style.rule),
@@ -397,11 +336,11 @@ class LedgerGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     if (children.isEmpty) return const SizedBox.shrink();
     final style = LedgerStyle.of(context);
-    const r = BorderRadius.all(Radius.circular(18));
+    const r = AppRadius.cardAll;
     return Padding(
       padding: margin,
       child: DecoratedBox(
-        decoration: softSurface(context, radius: 18),
+        decoration: softSurface(context),
         child: ClipRRect(
           borderRadius: r,
           child: _InGroup(

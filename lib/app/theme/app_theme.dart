@@ -12,18 +12,15 @@ abstract final class AppFonts {
   /// Width 75, SemiBold: long amounts condense before they wrap.
   static const sansCondensed = 'NotoSansCondensed';
 
-  /// Section and screen titles (Nepali shapes; contains Latin too).
-  static const serif = 'NotoSerifDevanagari';
-
-  /// The English wordmark and English titles of 28sp and more only.
-  static const display = 'RozhaOne';
-
   /// Nepali localized forms of झ ५ ८ ९ apply only with this locale. It is set
   /// on every style, because Nepali names also appear in the English UI.
   static const nepali = Locale('ne');
 }
 
-/// Amount styles from the type scale. Noto Sans figures are tabular, so
+/// Amount styles from the type scale, which has six sizes: 13 for captions,
+/// 15 for body text, 16 for row titles and buttons, 20 for titles, 24 for
+/// headlines and 32 for the one figure that matters most on a screen.
+/// Noto Sans figures are tabular, so
 /// columns of amounts line up in either numeral system.
 abstract final class AppText {
   static const _figures = [FontFeature.tabularFigures()];
@@ -42,10 +39,10 @@ abstract final class AppText {
   static final amountHero = _amount(32, 40);
 
   /// Summary rows.
-  static final amountTile = _amount(22, 30);
+  static final amountTile = _amount(20, 28);
 
   /// List rows.
-  static final amountRow = _amount(17, 26);
+  static final amountRow = _amount(16, 24);
 }
 
 /// The Mithila Harvest Ledger theme: ruled cream paper, ink text, Forest
@@ -73,10 +70,10 @@ class AppTheme {
       onTertiary: Colors.white,
       tertiaryContainer: LedgerTokens.goldWash,
       onTertiaryContainer: LedgerTokens.goldInk,
-      error: LedgerTokens.terracottaInk,
+      error: LedgerTokens.moneyOutInk,
       onError: Colors.white,
-      errorContainer: LedgerTokens.terracottaWash,
-      onErrorContainer: LedgerTokens.terracottaInk,
+      errorContainer: LedgerTokens.moneyOutWash,
+      onErrorContainer: LedgerTokens.moneyOutInk,
       surface: page,
       onSurface: ink,
       onSurfaceVariant: secondary,
@@ -111,39 +108,25 @@ class AppTheme {
       leadingDistribution: TextLeadingDistribution.even,
     );
 
-    TextStyle serif(double size, double lineHeight, FontWeight weight) => TextStyle(
-      fontFamily: AppFonts.serif,
-      fontFamilyFallback: const [AppFonts.sans],
-      fontSize: size,
-      height: lineHeight / size,
-      fontWeight: weight,
-      color: ink,
-      locale: AppFonts.nepali,
-      leadingDistribution: TextLeadingDistribution.even,
-    );
-
     final textTheme = TextTheme(
-      displayLarge: serif(40, 52, FontWeight.w800),
-      displayMedium: serif(34, 44, FontWeight.w800),
-      displaySmall: serif(28, 36, FontWeight.w800),
+      displayLarge: sans(32, 40, FontWeight.w700),
+      displayMedium: sans(32, 40, FontWeight.w700),
+      displaySmall: sans(24, 32, FontWeight.w700),
       headlineLarge: sans(32, 40, FontWeight.w600),
-      headlineMedium: sans(28, 36, FontWeight.w600),
-      headlineSmall: serif(24, 34, FontWeight.w700),
-      titleLarge: serif(20, 30, FontWeight.w700),
-      titleMedium: sans(17, 26, strong),
+      headlineMedium: sans(24, 32, FontWeight.w600),
+      headlineSmall: sans(24, 32, FontWeight.w700),
+      titleLarge: sans(20, 28, FontWeight.w700),
+      titleMedium: sans(16, 24, strong),
       titleSmall: sans(15, 23, strong),
       bodyLarge: sans(16, 24, body),
       bodyMedium: sans(15, 23, body),
-      bodySmall: sans(13.5, 21, body, color: secondary),
-      labelLarge: sans(15.5, 22, strong),
-      labelMedium: sans(14, 21, FontWeight.w500),
-      labelSmall: sans(12.5, 18, FontWeight.w500, color: secondary),
+      bodySmall: sans(13, 20, body, color: secondary),
+      labelLarge: sans(15, 22, strong),
+      labelMedium: sans(13, 20, FontWeight.w500),
+      labelSmall: sans(13, 18, FontWeight.w500, color: secondary),
     );
 
-    const radius8 = BorderRadius.all(Radius.circular(8));
-    // Soft, generous corners: 14 for controls, 20 for cards.
-    const radius14 = BorderRadius.all(Radius.circular(14));
-    const rounded = RoundedRectangleBorder(borderRadius: radius14);
+    const rounded = RoundedRectangleBorder(borderRadius: AppRadius.controlAll);
     const cream = LedgerTokens.ledgerCream;
     const fieldSide = BorderSide(color: LedgerTokens.fieldBorder);
 
@@ -169,12 +152,12 @@ class AppTheme {
         elevation: 0,
         centerTitle: false,
         toolbarHeight: 64,
-        titleSpacing: 20,
+        titleSpacing: 16,
         titleTextStyle: textTheme.titleLarge?.copyWith(color: cream),
         iconTheme: const IconThemeData(color: cream),
         actionsIconTheme: const IconThemeData(color: cream),
         systemOverlayStyle: SystemUiOverlayStyle.light,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(bottom: Radius.circular(24))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(bottom: AppRadius.card)),
       ),
       cardTheme: CardThemeData(
         color: LedgerTokens.paperWhite,
@@ -183,7 +166,7 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(20)),
+          borderRadius: AppRadius.cardAll,
           side: sun ? const BorderSide(color: LedgerTokens.paperLines) : BorderSide.none,
         ),
       ),
@@ -195,7 +178,7 @@ class AppTheme {
           disabledForegroundColor: LedgerTokens.secondaryInk,
           minimumSize: const Size(64, 56),
           shape: rounded,
-          textStyle: textTheme.labelLarge?.copyWith(fontSize: 16.5),
+          textStyle: textTheme.labelLarge?.copyWith(fontSize: 16),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -220,25 +203,25 @@ class AppTheme {
         filled: true,
         fillColor: LedgerTokens.paperWhite,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        border: const OutlineInputBorder(borderRadius: radius14, borderSide: fieldSide),
-        enabledBorder: const OutlineInputBorder(borderRadius: radius14, borderSide: fieldSide),
+        border: const OutlineInputBorder(borderRadius: AppRadius.controlAll, borderSide: fieldSide),
+        enabledBorder: const OutlineInputBorder(borderRadius: AppRadius.controlAll, borderSide: fieldSide),
         focusedBorder: const OutlineInputBorder(
-          borderRadius: radius14,
+          borderRadius: AppRadius.controlAll,
           borderSide: BorderSide(color: LedgerTokens.forestGreen, width: 2),
         ),
         errorBorder: const OutlineInputBorder(
-          borderRadius: radius14,
-          borderSide: BorderSide(color: LedgerTokens.terracottaInk, width: 1.5),
+          borderRadius: AppRadius.controlAll,
+          borderSide: BorderSide(color: LedgerTokens.moneyOutInk, width: 1.5),
         ),
         focusedErrorBorder: const OutlineInputBorder(
-          borderRadius: radius14,
-          borderSide: BorderSide(color: LedgerTokens.terracottaInk, width: 2),
+          borderRadius: AppRadius.controlAll,
+          borderSide: BorderSide(color: LedgerTokens.moneyOutInk, width: 2),
         ),
         labelStyle: textTheme.bodyLarge?.copyWith(color: secondary),
         floatingLabelStyle: textTheme.bodyMedium?.copyWith(color: LedgerTokens.greenInk, fontWeight: FontWeight.w600),
         helperStyle: textTheme.bodySmall,
         hintStyle: textTheme.bodyLarge?.copyWith(color: secondary),
-        errorStyle: textTheme.bodySmall?.copyWith(color: LedgerTokens.terracottaInk, fontWeight: FontWeight.w600),
+        errorStyle: textTheme.bodySmall?.copyWith(color: LedgerTokens.moneyOutInk, fontWeight: FontWeight.w600),
         prefixIconColor: secondary,
         suffixIconColor: secondary,
       ),
@@ -246,7 +229,7 @@ class AppTheme {
         labelStyle: textTheme.labelMedium?.copyWith(color: ink),
         secondaryLabelStyle: textTheme.labelMedium?.copyWith(color: LedgerTokens.greenInk),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.pillAll),
         side: fieldSide,
         backgroundColor: LedgerTokens.paperWhite,
         selectedColor: LedgerTokens.softCream,
@@ -259,7 +242,7 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         indicatorColor: LedgerTokens.softCream,
-        indicatorShape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+        indicatorShape: const RoundedRectangleBorder(borderRadius: AppRadius.pillAll),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) =>
@@ -279,7 +262,7 @@ class AppTheme {
         indicatorColor: LedgerTokens.mint,
         indicator: const UnderlineTabIndicator(
           borderSide: BorderSide(color: LedgerTokens.mint, width: 3),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(3)),
+          borderRadius: BorderRadius.vertical(top: AppRadius.pill),
         ),
         dividerColor: Colors.transparent,
         labelStyle: textTheme.labelLarge,
@@ -308,8 +291,8 @@ class AppTheme {
         focusElevation: 3,
         hoverElevation: 3,
         highlightElevation: 3,
-        extendedTextStyle: textTheme.labelLarge?.copyWith(fontSize: 16.5),
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(28))),
+        extendedTextStyle: textTheme.labelLarge?.copyWith(fontSize: 16),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.pillAll),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
@@ -353,13 +336,13 @@ class AppTheme {
         elevation: 3,
         modalElevation: 3,
         dragHandleColor: LedgerTokens.fieldBorder,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: AppRadius.card)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: LedgerTokens.paperWhite,
         surfaceTintColor: Colors.transparent,
         elevation: 3,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(24))),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.cardAll),
         titleTextStyle: textTheme.titleLarge,
         contentTextStyle: textTheme.bodyLarge,
       ),
@@ -368,13 +351,13 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 3,
         shape: const RoundedRectangleBorder(
-          borderRadius: radius14,
+          borderRadius: AppRadius.controlAll,
           side: BorderSide(color: LedgerTokens.paperLines),
         ),
         textStyle: textTheme.bodyLarge,
       ),
       tooltipTheme: TooltipThemeData(
-        decoration: const BoxDecoration(color: LedgerTokens.ledgerInk, borderRadius: radius8),
+        decoration: const BoxDecoration(color: LedgerTokens.ledgerInk, borderRadius: AppRadius.controlAll),
         textStyle: textTheme.bodySmall?.copyWith(color: LedgerTokens.ledgerCream),
       ),
       datePickerTheme: const DatePickerThemeData(

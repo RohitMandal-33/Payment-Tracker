@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/backup/sync_registry.dart';
+import '../core/notifications/reminder_content.dart';
 import '../core/utils/money.dart';
 import 'localization/generated/app_localizations.dart';
 import 'providers.dart';
@@ -36,7 +37,7 @@ class AppCoordinator {
     // controller skips the run when nothing is waiting, so its own writes
     // do not start another backup.
     final backedUp = [for (final spec in SyncRegistry(db).specs) spec.table];
-    _dbSub = db.tableUpdates(TableUpdateQuery.onAllTables([...backedUp, db.appSettings])).listen((_) {
+    _dbSub = db.tableUpdates(TableUpdateQuery.onAllTables([...backedUp, db.appSettings, db.reminders])).listen((_) {
       _changedSinceFileBackup = true;
       scheduleReminderRefresh();
       _ref.read(syncControllerProvider.notifier).requestAutoSync();
@@ -79,12 +80,18 @@ class AppCoordinator {
     try {
       final settings = await _ref.read(settingsRepositoryProvider).get();
       final l = lookupAppLocalizations(Locale(settings.preferredLanguage));
+      String money(int paisa) => Money.format(paisa, symbol: l.currencySymbol);
       await _ref.read(reminderServiceProvider).reschedule(
         settings: settings,
         loadDay: _ref.read(reportsRepositoryProvider).loadReport,
         l: l,
-        money: (paisa) => Money.format(paisa, symbol: l.currencySymbol),
+        money: settings.hideAmounts ? (_) => '${l.currencySymbol} ••••' : money,
       );
+      final due = await _ref.read(remindersRepositoryProvider).getAll();
+      final ledger = await _ref.read(salesRepositoryProvider).loadLedger();
+      await _ref
+          .read(reminderServiceProvider)
+          .rescheduleDue(buildDueReminders(due, ledger, l, settings.hideAmounts ? null : money), l);
     } catch (e) {
       debugPrint('Reminder refresh failed: $e');
     }

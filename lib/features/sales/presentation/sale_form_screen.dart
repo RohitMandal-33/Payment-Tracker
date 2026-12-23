@@ -342,7 +342,7 @@ class _SaleFormScreenState extends ConsumerState<SaleFormScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
                   )
                 : const Icon(Icons.check_circle_outline, size: 26),
-            label: Text(_editing ? l.saveChanges : l.saveSale, style: const TextStyle(fontSize: 19)),
+            label: Text(_editing ? l.saveChanges : l.saveSale),
           ),
         ],
       ),

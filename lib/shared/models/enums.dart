@@ -17,3 +17,6 @@ enum IncomingMethod { cheque, cash, bankTransfer, other }
 
 /// Life of a cheque. Only [cleared] cheques count as received money.
 enum ChequeStatus { received, deposited, cleared, bounced, cancelled }
+
+/// What a reminder is about.
+enum ReminderKind { customer, cheque }

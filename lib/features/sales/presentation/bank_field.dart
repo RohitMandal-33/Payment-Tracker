@@ -95,7 +95,11 @@ class _BankFieldState extends State<BankField> {
           decoration: InputDecoration(labelText: l.issuingBank),
           hint: Text(l.chooseBank),
           items: [
-            for (final b in NepalBanks.all) DropdownMenuItem(value: b, child: Text(b, overflow: TextOverflow.ellipsis)),
+            for (final b in NepalBanks.all)
+              DropdownMenuItem(
+                value: b,
+                child: Text(b, overflow: TextOverflow.ellipsis),
+              ),
             DropdownMenuItem(value: _other, child: Text(l.otherBank)),
           ],
           validator: (v) => v == null ? l.bankRequired : null,

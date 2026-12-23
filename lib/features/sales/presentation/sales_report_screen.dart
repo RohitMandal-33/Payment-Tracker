@@ -60,7 +60,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
     final ledger = ref.watch(ledgerProvider);
     final outgoing = ref.watch(periodReportProvider(range)).value;
     final title = switch (_period) {
-      ReportPeriod.day => f.fullDate(range.start),
+      ReportPeriod.day => f.weekdayDateYear(range.start),
       ReportPeriod.week => f.range(range),
       ReportPeriod.month => f.monthYear(range.start),
     };
@@ -104,7 +104,10 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
               Expanded(
                 child: TextButton(
                   onPressed: _pickAnchor,
-                  child: Text(title, textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(title, style: theme.textTheme.titleMedium),
+                  ),
                 ),
               ),
               IconButton.filledTonal(
@@ -178,7 +181,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                                 child: StatTile(
                                   label: l.pendingCheques,
                                   value: f.money(r.pendingOnSales),
-                                  color: AppColors.warning,
+                                  color: AppColors.text,
                                 ),
                               ),
                             ],
@@ -414,7 +417,7 @@ class _ProductReportScreenState extends ConsumerState<ProductReportScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                   child: Text(l.dateWiseSales, style: theme.textTheme.titleMedium),
                 ),
                 if (report.lines.isEmpty)

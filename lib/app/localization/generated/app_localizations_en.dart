@@ -620,7 +620,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get highestPaymentDays => 'Highest payment days';
 
   @override
-  String get noDataForPeriod => 'No payments or expenses in this period.';
+  String get noDataForPeriod => 'Nothing recorded in this period.';
 
   @override
   String get personReport => 'Report for one person';
@@ -2345,16 +2345,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get quickSale => 'Record sale';
+  String get quickSale => 'Sale';
 
   @override
-  String get quickReceive => 'Money received';
+  String get quickReceive => 'Money in';
 
   @override
-  String get quickExpense => 'Record expense';
+  String get quickExpense => 'Expense';
 
   @override
-  String get quickPersonPayment => 'Pay a person';
+  String get quickPersonPayment => 'Pay person';
 
   @override
   String displayPreview(String sample) {
@@ -2432,4 +2432,119 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoBackupFileNone => 'Not saved yet';
+
+  @override
+  String get hideAmounts => 'Hide amounts';
+
+  @override
+  String get showAmounts => 'Show amounts';
+
+  @override
+  String get hideAmountsHelp =>
+      'Shows dots instead of amounts. Entry forms and files you share still show them.';
+
+  @override
+  String get netToday => 'Net today';
+
+  @override
+  String get todayDetail => 'Today in detail';
+
+  @override
+  String get collectTitle => 'To collect';
+
+  @override
+  String get callAction => 'Call';
+
+  @override
+  String get messageAction => 'Message';
+
+  @override
+  String get statementAction => 'Statement';
+
+  @override
+  String get remindAction => 'Reminder';
+
+  @override
+  String get receivePayment => 'Receive payment';
+
+  @override
+  String reminderFor(String date) {
+    return 'Reminder: $date, 9 AM';
+  }
+
+  @override
+  String get reminderRemove => 'Remove reminder';
+
+  @override
+  String reminderSaved(String date) {
+    return 'Reminder set for $date';
+  }
+
+  @override
+  String get reminderRemoved => 'Reminder removed';
+
+  @override
+  String get reminderPickDate => 'Remind me on';
+
+  @override
+  String get chequeRemindHelp =>
+      'Get a notification to take this cheque to the bank';
+
+  @override
+  String phoneNeeded(String name) {
+    return 'Add a phone number for $name first.';
+  }
+
+  @override
+  String get noAppForThat => 'No app on this phone can open that.';
+
+  @override
+  String dueMessage(String name, String amount) {
+    return 'Namaste $name, $amount is still to be paid to us. Please pay when you can. Thank you.';
+  }
+
+  @override
+  String dueNotifyCustomer(String name) {
+    return 'Collect from $name';
+  }
+
+  @override
+  String dueNotifyCustomerBody(String amount) {
+    return '$amount is still owed.';
+  }
+
+  @override
+  String dueNotifyCheque(String name) {
+    return 'Cheque from $name';
+  }
+
+  @override
+  String dueNotifyChequeBody(String amount, String bank) {
+    return '$amount, $bank. Check whether it can go to the bank.';
+  }
+
+  @override
+  String get dueNotifyHiddenBody => 'Tap to see the details.';
+
+  @override
+  String get dueChannelName => 'Payment and cheque reminders';
+
+  @override
+  String get dueChannelDescription =>
+      'Reminders you set on customers and cheques';
+
+  @override
+  String get paidSoFar => 'Paid so far';
+
+  @override
+  String get shareReceipt => 'Share receipt';
+
+  @override
+  String get saleReceipt => 'Sale receipt';
+
+  @override
+  String get trendHint => 'Tap a day to see its amounts';
+
+  @override
+  String get netLabel => 'Net';
 }

@@ -57,7 +57,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
             child: TextField(
               controller: _search,
               onChanged: (_) => setState(() {}),

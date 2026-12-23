@@ -6,7 +6,7 @@ import 'ledger_tokens.dart';
 /// Semantic colours used by widgets, all drawn from [LedgerTokens].
 ///
 /// Money direction is never shown by colour alone: every amount that carries
-/// a meaning also has a sign (+ / −), an icon or marker, and a word.
+/// a meaning also has a sign (+ / −) and a word.
 class AppColors {
   AppColors._();
 
@@ -25,11 +25,11 @@ class AppColors {
   static const text = LedgerTokens.ledgerInk;
   static const textMuted = LedgerTokens.secondaryInk;
 
-  // ---- money direction: marker (bars, icons) and ink (text) ----
+  // ---- money direction: marker (icons, charts) and ink (text) ----
 
   /// Money confirmed in: cash, bank, cleared cheques.
-  static const inMarker = LedgerTokens.forestGreen;
-  static const inInk = LedgerTokens.greenInk;
+  static const inMarker = LedgerTokens.moneyIn;
+  static const inInk = LedgerTokens.moneyIn;
   static const inWash = LedgerTokens.greenWash;
 
   /// Value that is not money yet: sales value, pending cheques.
@@ -38,25 +38,25 @@ class AppColors {
   static const valueWash = LedgerTokens.goldWash;
 
   /// Money out (person payments, expenses) and things needing attention.
-  static const outMarker = LedgerTokens.terracotta;
-  static const outInk = LedgerTokens.terracottaInk;
-  static const outWash = LedgerTokens.terracottaWash;
+  static const outMarker = LedgerTokens.moneyOut;
+  static const outInk = LedgerTokens.moneyOutInk;
+  static const outWash = LedgerTokens.moneyOutWash;
 
   /// Neutral, cancelled or voided.
   static const neutralWash = LedgerTokens.neutralWash;
 
   // ---- older names, mapped onto the ledger palette ----
-  static const advance = LedgerTokens.goldInk;
+  static const advance = LedgerTokens.ledgerInk;
   static const advanceBg = LedgerTokens.goldWash;
   static const normal = LedgerTokens.ledgerInk;
   static const normalBg = LedgerTokens.neutralWash;
-  static const expense = LedgerTokens.terracottaInk;
-  static const expenseBg = LedgerTokens.terracottaWash;
-  static const danger = LedgerTokens.terracottaInk;
-  static const dangerBg = LedgerTokens.terracottaWash;
+  static const expense = LedgerTokens.moneyOutInk;
+  static const expenseBg = LedgerTokens.moneyOutWash;
+  static const danger = LedgerTokens.moneyOutInk;
+  static const dangerBg = LedgerTokens.moneyOutWash;
   static const warning = LedgerTokens.goldInk;
   static const warningBg = LedgerTokens.goldWash;
-  static const success = LedgerTokens.greenInk;
+  static const success = LedgerTokens.moneyIn;
   static const successBg = LedgerTokens.greenWash;
 
   /// Person categories differ by icon and label, not by colour.

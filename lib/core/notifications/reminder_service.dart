@@ -27,11 +27,17 @@ class ReminderService {
 
   final FlutterLocalNotificationsPlugin _plugin;
   final _taps = StreamController<DateTime>.broadcast();
+  final _opens = StreamController<String>.broadcast();
   bool _ready = false;
 
   static const daysAhead = 14;
   static const _payloadPrefix = 'daily-summary:';
   static const channelId = 'daily_summary';
+  static const _duePrefix = 'due:';
+  static const _dueChannelId = 'due_reminders';
+
+  /// The hour customer and cheque reminders are shown.
+  static const dueHour = 9;
 
   /// ID of the "show today's summary now" notification. Not a yyyymmdd
   /// value, so it never clashes with a scheduled day.
@@ -42,6 +48,12 @@ class ReminderService {
 
   /// The day of the notification that launched the app, if any.
   DateTime? launchDay;
+
+  /// Emits the screen to open when a customer or cheque reminder is tapped.
+  Stream<String> get opens => _opens.stream;
+
+  /// The screen for the reminder that launched the app, if any.
+  String? launchRoute;
 
   Future<void> initialize() async {
     try {
@@ -59,11 +71,14 @@ class ReminderService {
         onDidReceiveNotificationResponse: (response) {
           final day = _dayFromPayload(response.payload);
           if (day != null) _taps.add(day);
+          final route = _routeFromPayload(response.payload);
+          if (route != null) _opens.add(route);
         },
       );
       final launch = await _plugin.getNotificationAppLaunchDetails();
       if (launch?.didNotificationLaunchApp ?? false) {
         launchDay = _dayFromPayload(launch!.notificationResponse?.payload);
+        launchRoute = _routeFromPayload(launch.notificationResponse?.payload);
       }
       _ready = true;
     } catch (e) {
@@ -154,6 +169,57 @@ class ReminderService {
     }
   }
 
+  /// Replaces every scheduled customer and cheque reminder with [due].
+  /// Ones whose time has passed are skipped.
+  Future<void> rescheduleDue(List<DueReminder> due, AppLocalizations l) async {
+    if (!_ready) return;
+    for (final p in await _plugin.pendingNotificationRequests()) {
+      if (p.payload?.startsWith(_duePrefix) ?? false) await _plugin.cancel(id: p.id);
+    }
+    final canExact = await _android?.canScheduleExactNotifications() ?? false;
+    final now = tz.TZDateTime.now(tz.local);
+    for (final d in due) {
+      final fireAt = tz.TZDateTime(tz.local, d.day.year, d.day.month, d.day.day, dueHour);
+      if (!fireAt.isAfter(now)) continue;
+      try {
+        await _plugin.zonedSchedule(
+          id: idForRecord(d.recordId),
+          scheduledDate: fireAt,
+          notificationDetails: NotificationDetails(
+            android: AndroidNotificationDetails(
+              _dueChannelId,
+              l.dueChannelName,
+              channelDescription: l.dueChannelDescription,
+              importance: Importance.high,
+              priority: Priority.high,
+              styleInformation: BigTextStyleInformation(d.body, contentTitle: d.title),
+            ),
+          ),
+          androidScheduleMode: canExact
+              ? AndroidScheduleMode.exactAllowWhileIdle
+              : AndroidScheduleMode.inexactAllowWhileIdle,
+          title: d.title,
+          body: d.body,
+          payload: '$_duePrefix${d.route}',
+        );
+      } catch (e) {
+        debugPrint('Could not schedule a due reminder: $e');
+      }
+    }
+  }
+
+  /// A steady ID above every yyyymmdd day ID, so the two never clash.
+  static int idForRecord(String recordId) {
+    var hash = 0;
+    for (final unit in recordId.codeUnits) {
+      hash = (hash * 31 + unit) & 0x3fffffff;
+    }
+    return 100000000 + hash;
+  }
+
+  static String? _routeFromPayload(String? payload) =>
+      payload != null && payload.startsWith('$_duePrefix/') ? payload.substring(_duePrefix.length) : null;
+
   /// Shows a day's summary immediately (used by "Show today's summary now").
   Future<void> showNow(ReminderContent content, DateTime day, AppLocalizations l) async {
     if (!_ready) return;
@@ -186,5 +252,8 @@ class ReminderService {
     return DateTime(v ~/ 10000, (v ~/ 100) % 100, v % 100);
   }
 
-  void dispose() => _taps.close();
+  void dispose() {
+    _taps.close();
+    _opens.close();
+  }
 }

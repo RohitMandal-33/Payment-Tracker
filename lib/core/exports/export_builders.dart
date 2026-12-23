@@ -31,7 +31,10 @@ class ExportBuilders {
       ? _date.format(r.start)
       : '${_date.format(r.start)} – ${_date.format(r.lastDay)}';
 
-  ExportDocument periodReport(PeriodReport report, ReportPeriod period) {
+  /// [incomingByDay] is the confirmed money received on each day, which adds
+  /// money in and the net to the report.
+  ExportDocument periodReport(PeriodReport report, ReportPeriod period, {Map<DateTime, int>? incomingByDay}) {
+    final incoming = incomingByDay?.values.fold<int>(0, (a, v) => a + v);
     final title = switch (period) {
       ReportPeriod.day => l.periodDay,
       ReportPeriod.week => l.periodWeek,
@@ -68,12 +71,24 @@ class ExportBuilders {
       if (period != ReportPeriod.day)
         ExportTable(
           title: l.dailyBreakdown,
-          headers: [l.date, l.personPayments, l.businessExpenses, l.totalOutgoing],
+          headers: [l.date, if (incomingByDay != null) l.moneyCameIn, l.personPayments, l.businessExpenses, l.totalOutgoing],
           rows: [
             for (final d in report.days)
-              [TextCell(_date.format(d.day)), MoneyCell(d.payments), MoneyCell(d.expenses), MoneyCell(d.outgoing)],
+              [
+                TextCell(_date.format(d.day)),
+                if (incomingByDay != null) MoneyCell(incomingByDay[d.day] ?? 0),
+                MoneyCell(d.payments),
+                MoneyCell(d.expenses),
+                MoneyCell(d.outgoing),
+              ],
           ],
-          footer: [TextCell(l.all), MoneyCell(p.total), MoneyCell(report.expenses.total), MoneyCell(report.outgoing)],
+          footer: [
+            TextCell(l.all),
+            if (incoming != null) MoneyCell(incoming),
+            MoneyCell(p.total),
+            MoneyCell(report.expenses.total),
+            MoneyCell(report.outgoing),
+          ],
         ),
       if (period == ReportPeriod.month)
         ExportTable(
@@ -93,6 +108,10 @@ class ExportBuilders {
       fileBaseName: '${period.name}-report_${_fileDate.format(report.range.start)}',
       generatedAt: now,
       summary: [
+        if (incoming != null) ...[
+          (l.moneyCameIn, MoneyCell(incoming)),
+          (l.netLabel, MoneyCell(incoming - report.outgoing)),
+        ],
         (l.totalOutgoing, MoneyCell(report.outgoing)),
         (l.personPayments, MoneyCell(p.total)),
         (l.businessExpenses, MoneyCell(report.expenses.total)),
@@ -386,6 +405,54 @@ class ExportBuilders {
         ],
         footer: [TextCell(l.all), const TextCell(''), const TextCell(''), const TextCell(''), MoneyCell(r.totalAmount)],
       ),
+    ],
+  );
+
+  /// One sale on a page to send to its customer: the goods, the total, and
+  /// what has been paid. Only the part of each payment that went to this
+  /// sale is listed, so the customer's other dealings stay out of it.
+  ExportDocument saleReceipt(SaleWithDetails d, List<PaymentRecord> payments) => ExportDocument(
+    title: l.saleReceipt,
+    subtitle: [d.customer.name, _date.format(d.sale.saleDate), '${l.referenceNo} ${refCode(d.sale.id)}'].join(' · '),
+    fileBaseName: 'receipt_${refCode(d.sale.id)}_${_fileDate.format(d.sale.saleDate)}',
+    generatedAt: now,
+    summary: [
+      (l.grandTotal, MoneyCell(d.sale.totalAmount)),
+      (l.paidSoFar, MoneyCell(d.money.confirmed)),
+      if (d.money.pending > 0) (l.pendingCheques, MoneyCell(d.money.pending)),
+      (l.balanceDue, MoneyCell(d.money.outstanding)),
+    ],
+    tables: [
+      ExportTable(
+        title: l.productsSold,
+        headers: [l.product, l.quantity, l.rate, l.amount],
+        rows: [
+          for (final i in d.items)
+            [
+              TextCell(i.productNameSnapshot),
+              TextCell(_qtyText(i.quantityMilli, i.unit, l)),
+              MoneyCell(i.ratePerUnit),
+              MoneyCell(i.lineTotal),
+            ],
+        ],
+        footer: [TextCell(l.grandTotal), const TextCell(''), const TextCell(''), MoneyCell(d.sale.totalAmount)],
+      ),
+      if (payments.isNotEmpty)
+        ExportTable(
+          title: l.paymentsForThisSale,
+          headers: [l.date, l.method, l.status, l.amount],
+          rows: [
+            for (final p in payments)
+              [
+                TextCell(_date.format(p.payment.paymentDate)),
+                TextCell([methodLabel(p.payment.method, l), if (p.cheque != null) p.cheque!.bankName].join(' · ')),
+                TextCell(p.cheque == null ? l.stateConfirmed : chequeStatusLabel(p.cheque!.status, l)),
+                MoneyCell(
+                  p.allocations.where((a) => a.saleId == d.sale.id).fold(0, (sum, a) => sum + a.allocatedAmount),
+                ),
+              ],
+          ],
+        ),
     ],
   );
 

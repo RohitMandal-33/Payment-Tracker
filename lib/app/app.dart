@@ -23,6 +23,7 @@ class App extends ConsumerStatefulWidget {
 
 class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
   StreamSubscription<DateTime>? _taps;
+  StreamSubscription<String>? _opens;
 
   @override
   void initState() {
@@ -38,6 +39,9 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
       final reminders = ref.read(reminderServiceProvider);
       final router = ref.read(routerProvider);
       _taps = reminders.taps.listen((day) => router.go('/reports?day=${_key(day)}'));
+      _opens = reminders.opens.listen(router.push<void>);
+      final open = reminders.launchRoute;
+      if (open != null) unawaited(router.push<void>(open));
       final launch = reminders.launchDay;
       if (launch != null) router.go('/reports?day=${_key(launch)}');
     });
@@ -49,6 +53,7 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_taps?.cancel());
+    unawaited(_opens?.cancel());
     super.dispose();
   }
 
@@ -81,6 +86,7 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
         ref.watch(settingsProvider.select((s) => s.value?.numeralSystem)) ?? NumeralSystem.international;
     final calendar = ref.watch(settingsProvider.select((s) => s.value?.calendarSystem)) ?? CalendarSystem.bs;
     final sun = ref.watch(settingsProvider.select((s) => s.value?.sunMode)) ?? false;
+    final hide = ref.watch(settingsProvider.select((s) => s.value?.hideAmounts)) ?? false;
     final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
@@ -99,6 +105,7 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
       builder: (context, child) => FormatPrefs(
         numerals: numerals,
         calendar: calendar,
+        hideAmounts: hide,
         child: AppLockGate(
           lockScreen: const LockScreen(),
           child: child ?? const SizedBox.shrink(),

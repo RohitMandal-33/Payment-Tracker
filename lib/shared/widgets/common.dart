@@ -43,17 +43,13 @@ class SectionHeader extends StatelessWidget {
   final String title;
   final Widget? trailing;
 
-  /// Section titles use Noto Serif Devanagari, as in the ledger's headings.
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
+    padding: const EdgeInsets.fromLTRB(0, 20, 0, 8),
     child: Row(
       children: [
         Expanded(
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 18.5, height: 28 / 18.5),
-          ),
+          child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
         ),
         ?trailing,
       ],
@@ -88,7 +84,7 @@ class Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-    decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
+    decoration: BoxDecoration(color: background, borderRadius: AppRadius.pillAll),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -127,9 +123,9 @@ class InfoBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: background,
-    borderRadius: BorderRadius.circular(14),
+    borderRadius: AppRadius.controlAll,
     child: InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: AppRadius.controlAll,
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -228,7 +224,7 @@ class SolidFab extends StatelessWidget {
   final IconData icon;
   final String label;
 
-  static const _radius = BorderRadius.all(Radius.circular(28));
+  static const _radius = AppRadius.pillAll;
   static const _ink = LedgerTokens.ledgerInk;
 
   @override
@@ -284,6 +280,43 @@ class SolidFab extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    ),
+  );
+}
+
+/// A small round icon button with its name beneath, for a short row of
+/// actions such as Call, Message and Statement.
+class RoundAction extends StatelessWidget {
+  const RoundAction({super.key, required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: AppRadius.controlAll,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CircleAvatar(
+            radius: 22,
+            backgroundColor: AppColors.softCream,
+            child: Icon(icon, size: 22, color: AppColors.primaryDark),
+          ),
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.text)),
+            ),
+          ),
+        ],
       ),
     ),
   );
