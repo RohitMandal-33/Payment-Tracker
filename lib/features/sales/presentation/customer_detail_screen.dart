@@ -156,28 +156,21 @@ class CustomerDetailScreen extends ConsumerWidget {
           ),
           if (!customer.isArchived) ...[
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    key: const ValueKey('customer-record-sale'),
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                    onPressed: () => context.push<void>('/sale/new?customerId=$customerId'),
-                    icon: const Icon(Icons.point_of_sale),
-                    label: Text(l.recordSale),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    key: const ValueKey('customer-record-payment'),
-                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                    onPressed: () => context.push<void>('/incoming/new?customerId=$customerId'),
-                    icon: const Icon(Icons.payments_outlined),
-                    label: Text(l.recordIncomingPayment),
-                  ),
-                ),
-              ],
+            // Stacked, so each label fits on one line in English and Nepali.
+            FilledButton.icon(
+              key: const ValueKey('customer-record-sale'),
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+              onPressed: () => context.push<void>('/sale/new?customerId=$customerId'),
+              icon: const Icon(Icons.point_of_sale),
+              label: Text(l.recordSale),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              key: const ValueKey('customer-record-payment'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+              onPressed: () => context.push<void>('/incoming/new?customerId=$customerId'),
+              icon: const Icon(Icons.payments_outlined),
+              label: Text(l.recordIncomingPayment),
             ),
           ] else if (summary.outstanding > 0)
             Padding(
@@ -300,11 +293,28 @@ class IncomingPaymentTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  showCustomer && customerName != null ? customerName! : methodLabel(p.method, l),
-                  style: theme.textTheme.titleMedium,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                // The amount shares the title line, so the details and the
+                // status below have the full width on narrow phones.
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        showCustomer && customerName != null ? customerName! : methodLabel(p.method, l),
+                        style: theme.textTheme.titleMedium,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    AmountText(
+                      record.amount,
+                      direction: direction,
+                      signed: direction == MoneyDirection.incoming,
+                      showIcon: direction == MoneyDirection.incoming,
+                      struck: record.state == PaymentState.voided,
+                    ),
+                  ],
                 ),
                 Text(
                   [
@@ -325,14 +335,6 @@ class IncomingPaymentTile extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-          const SizedBox(width: 8),
-          AmountText(
-            record.amount,
-            direction: direction,
-            signed: direction == MoneyDirection.incoming,
-            showIcon: direction == MoneyDirection.incoming,
-            struck: record.state == PaymentState.voided,
           ),
         ],
       ),

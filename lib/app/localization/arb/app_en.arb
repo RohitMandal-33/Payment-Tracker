@@ -523,7 +523,7 @@
   "saleDeleted": "Sale deleted",
   "searchSales": "Search customer, product or remarks",
   "noSalesYet": "No sales yet",
-  "noSalesYetHelp": "Tap \"Record Product Sale\" to add the first one.",
+  "noSalesYetHelp": "Tap \"Add\" to record the first sale.",
   "noSalesInPeriod": "No sales in this period.",
   "salesCount": "{count, plural, =0{No sales} =1{1 sale} other{{count} sales}}",
   "@salesCount": {"placeholders": {"count": {"type": "int"}}},
@@ -680,7 +680,7 @@
   "changeHistory": "History of changes",
   "auditSaleCreated": "Sale recorded: {total}",
   "@auditSaleCreated": {"placeholders": {"total": {"type": "String"}}},
-  "auditSaleUpdated": "Sale changed: {before} → {after}",
+  "auditSaleUpdated": "Sale changed from {before} to {after}",
   "@auditSaleUpdated": {"placeholders": {"before": {"type": "String"}, "after": {"type": "String"}}},
   "auditSaleDeleted": "Sale deleted",
   "auditRestored": "Restored",
@@ -688,7 +688,7 @@
   "@auditPaymentCreated": {"placeholders": {"amount": {"type": "String"}}},
   "auditPaymentDeleted": "Payment deleted",
   "auditAllocationChanged": "Changed which sales this payment settles",
-  "auditChequeStatus": "Status changed: {from} → {to}",
+  "auditChequeStatus": "Status changed from {from} to {to}",
   "@auditChequeStatus": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
   "auditChequeConfirmed": "Payment confirmed: {amount}",
   "@auditChequeConfirmed": {"placeholders": {"amount": {"type": "String"}}},
@@ -801,5 +801,10 @@
   "statementOfAccount": "Statement of account",
   "debitSale": "Debit (sale)",
   "creditReceived": "Credit (received)",
-  "balanceDue": "Balance due"
+  "balanceDue": "Balance due",
+  "autoBackupFileTitle": "Automatic copy on this phone",
+  "autoBackupFileBody": "A backup file is saved by itself every day, and when you leave the app after changes, in Download › Business Payment Register. The last 7 days are kept, even if the app is uninstalled. It does not help if the phone is lost: for that, use cloud backup or keep a file somewhere else.",
+  "autoBackupFileLast": "Last saved: {when}",
+  "@autoBackupFileLast": {"placeholders": {"when": {"type": "String"}}},
+  "autoBackupFileNone": "Not saved yet"
 }

@@ -110,15 +110,12 @@ class PaymentDetailScreen extends ConsumerWidget {
                     value: person.name,
                     child: InkWell(
                       onTap: () => context.push<void>('/people/${person.id}'),
-                      child: Row(
+                      // The type sits under the name, so a long name keeps the full width.
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Flexible(
-                            child: Text(
-                              person.name,
-                              style: theme.textTheme.titleMedium?.copyWith(color: AppColors.seed),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
+                          Text(person.name, style: theme.textTheme.titleMedium?.copyWith(color: AppColors.seed)),
+                          const SizedBox(height: 6),
                           CategoryPill(person.category),
                         ],
                       ),

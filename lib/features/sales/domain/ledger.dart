@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show OrderingTerm, Table, TableInfo;
 
+import '../../../core/utils/ref_code.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/date_ranges.dart';
 import '../../../shared/models/enums.dart';
@@ -161,6 +162,7 @@ class LedgerSnapshot {
       if (productId != null && !d.items.any((i) => i.productId == productId)) continue;
       if (q.isNotEmpty) {
         final hit = d.customer.name.toLowerCase().contains(q) ||
+            matchesRef(s.id, q) ||
             (s.remarks ?? '').toLowerCase().contains(q) ||
             d.items.any((i) => i.productNameSnapshot.toLowerCase().contains(q));
         if (!hit) continue;
@@ -294,6 +296,7 @@ class LedgerSnapshot {
       }
       if (q.isNotEmpty &&
           !(c.chequeNumber.toLowerCase().contains(q) ||
+              matchesRef(record.payment.id, q) ||
               customer.name.toLowerCase().contains(q) ||
               c.bankName.toLowerCase().contains(q))) {
         continue;

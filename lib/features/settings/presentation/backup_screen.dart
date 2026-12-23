@@ -377,6 +377,27 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               ),
             ),
           ),
+          SectionHeader(l.autoBackupFileTitle),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.autoBackupFileBody, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 6),
+                  ValueListenableBuilder<DateTime?>(
+                    valueListenable: ref.watch(autoBackupServiceProvider).lastSaved,
+                    builder: (context, last, _) => Text(
+                      last == null ? l.autoBackupFileNone : l.autoBackupFileLast(f.dateTime(last)),
+                      key: const ValueKey('auto-backup-last'),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );

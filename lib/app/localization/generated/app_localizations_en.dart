@@ -1538,8 +1538,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSalesYet => 'No sales yet';
 
   @override
-  String get noSalesYetHelp =>
-      'Tap \"Record Product Sale\" to add the first one.';
+  String get noSalesYetHelp => 'Tap \"Add\" to record the first sale.';
 
   @override
   String get noSalesInPeriod => 'No sales in this period.';
@@ -2027,7 +2026,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String auditSaleUpdated(String before, String after) {
-    return 'Sale changed: $before → $after';
+    return 'Sale changed from $before to $after';
   }
 
   @override
@@ -2050,7 +2049,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String auditChequeStatus(String from, String to) {
-    return 'Status changed: $from → $to';
+    return 'Status changed from $from to $to';
   }
 
   @override
@@ -2418,4 +2417,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get balanceDue => 'Balance due';
+
+  @override
+  String get autoBackupFileTitle => 'Automatic copy on this phone';
+
+  @override
+  String get autoBackupFileBody =>
+      'A backup file is saved by itself every day, and when you leave the app after changes, in Download › Business Payment Register. The last 7 days are kept, even if the app is uninstalled. It does not help if the phone is lost: for that, use cloud backup or keep a file somewhere else.';
+
+  @override
+  String autoBackupFileLast(String when) {
+    return 'Last saved: $when';
+  }
+
+  @override
+  String get autoBackupFileNone => 'Not saved yet';
 }

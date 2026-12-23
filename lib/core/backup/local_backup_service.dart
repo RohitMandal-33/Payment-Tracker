@@ -66,7 +66,11 @@ class LocalBackupService {
   final SyncRegistry _registry;
 
   /// Includes deleted records so deletions and restorable items survive.
-  Future<BackupDocument> export() async {
+  ///
+  /// [recordExport] notes the time as the last file backup. The automatic
+  /// daily copy passes false: it stays on the phone, so it should not quiet
+  /// the reminder to set up a backup that survives losing the phone.
+  Future<BackupDocument> export({bool recordExport = true}) async {
     final data = <String, List<Map<String, Object?>>>{
       for (final spec in _registry.specs) spec.name: await spec.exportAll(),
     };
@@ -81,9 +85,11 @@ class LocalBackupService {
       'checksum': checksumOf(data),
       'data': data,
     };
-    await (_db.update(_db.syncMetadata)..where((m) => m.id.equals(1))).write(
-      SyncMetadataCompanion(lastLocalExportAt: Value(now)),
-    );
+    if (recordExport) {
+      await (_db.update(_db.syncMetadata)..where((m) => m.id.equals(1))).write(
+        SyncMetadataCompanion(lastLocalExportAt: Value(now)),
+      );
+    }
     final stamp =
         '${now.year}-${_two(now.month)}-${_two(now.day)}_${_two(now.hour)}${_two(now.minute)}';
     return BackupDocument(

@@ -1529,7 +1529,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get noSalesYetHelp =>
-      'पहिलो बिक्री थप्न \"उत्पादन बिक्री दर्ता\" थिच्नुहोस्।';
+      'पहिलो बिक्री दर्ता गर्न \"थप्नुहोस्\" थिच्नुहोस्।';
 
   @override
   String get noSalesInPeriod => 'यस अवधिमा कुनै बिक्री छैन।';
@@ -2019,7 +2019,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String auditSaleUpdated(String before, String after) {
-    return 'बिक्री परिवर्तन: $before → $after';
+    return 'बिक्री $before बाट $after मा परिवर्तन';
   }
 
   @override
@@ -2042,7 +2042,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String auditChequeStatus(String from, String to) {
-    return 'स्थिति परिवर्तन: $from → $to';
+    return 'स्थिति $from बाट $to मा परिवर्तन';
   }
 
   @override
@@ -2403,4 +2403,19 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get balanceDue => 'बाँकी रकम';
+
+  @override
+  String get autoBackupFileTitle => 'यो फोनमा आफैं बन्ने प्रति';
+
+  @override
+  String get autoBackupFileBody =>
+      'हरेक दिन, र परिवर्तनपछि एपबाट निस्कँदा, Download › Business Payment Register मा ब्याकअप फाइल आफैं सेभ हुन्छ। एप हटाए पनि पछिल्ला ७ दिनका फाइल रहन्छन्। फोन हराएमा यसले बचाउँदैन: त्यसका लागि क्लाउड ब्याकअप प्रयोग गर्नुहोस् वा फाइल अर्को ठाउँमा राख्नुहोस्।';
+
+  @override
+  String autoBackupFileLast(String when) {
+    return 'पछिल्लो पटक सेभ: $when';
+  }
+
+  @override
+  String get autoBackupFileNone => 'अहिलेसम्म सेभ भएको छैन';
 }

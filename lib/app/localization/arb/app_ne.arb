@@ -488,7 +488,7 @@
   "saleDeleted": "बिक्री हटाइयो",
   "searchSales": "ग्राहक, उत्पादन वा टिप्पणी खोज्नुहोस्",
   "noSalesYet": "अहिलेसम्म कुनै बिक्री छैन",
-  "noSalesYetHelp": "पहिलो बिक्री थप्न \"उत्पादन बिक्री दर्ता\" थिच्नुहोस्।",
+  "noSalesYetHelp": "पहिलो बिक्री दर्ता गर्न \"थप्नुहोस्\" थिच्नुहोस्।",
   "noSalesInPeriod": "यस अवधिमा कुनै बिक्री छैन।",
   "salesCount": "{count, plural, =0{कुनै बिक्री छैन} =1{१ बिक्री} other{{count} बिक्री}}",
   "@salesCount": {"placeholders": {"count": {"type": "int"}}},
@@ -645,7 +645,7 @@
   "changeHistory": "परिवर्तनको इतिहास",
   "auditSaleCreated": "बिक्री दर्ता भयो: {total}",
   "@auditSaleCreated": {"placeholders": {"total": {"type": "String"}}},
-  "auditSaleUpdated": "बिक्री परिवर्तन: {before} → {after}",
+  "auditSaleUpdated": "बिक्री {before} बाट {after} मा परिवर्तन",
   "@auditSaleUpdated": {"placeholders": {"before": {"type": "String"}, "after": {"type": "String"}}},
   "auditSaleDeleted": "बिक्री हटाइयो",
   "auditRestored": "फर्काइयो",
@@ -653,7 +653,7 @@
   "@auditPaymentCreated": {"placeholders": {"amount": {"type": "String"}}},
   "auditPaymentDeleted": "भुक्तानी हटाइयो",
   "auditAllocationChanged": "यो भुक्तानीले तिर्ने बिक्री परिवर्तन गरियो",
-  "auditChequeStatus": "स्थिति परिवर्तन: {from} → {to}",
+  "auditChequeStatus": "स्थिति {from} बाट {to} मा परिवर्तन",
   "@auditChequeStatus": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
   "auditChequeConfirmed": "भुक्तानी पुष्टि भयो: {amount}",
   "@auditChequeConfirmed": {"placeholders": {"amount": {"type": "String"}}},
@@ -759,5 +759,10 @@
   "statementOfAccount": "खाता विवरण",
   "debitSale": "डेबिट (बिक्री)",
   "creditReceived": "क्रेडिट (प्राप्त)",
-  "balanceDue": "बाँकी रकम"
+  "balanceDue": "बाँकी रकम",
+  "autoBackupFileTitle": "यो फोनमा आफैं बन्ने प्रति",
+  "autoBackupFileBody": "हरेक दिन, र परिवर्तनपछि एपबाट निस्कँदा, Download › Business Payment Register मा ब्याकअप फाइल आफैं सेभ हुन्छ। एप हटाए पनि पछिल्ला ७ दिनका फाइल रहन्छन्। फोन हराएमा यसले बचाउँदैन: त्यसका लागि क्लाउड ब्याकअप प्रयोग गर्नुहोस् वा फाइल अर्को ठाउँमा राख्नुहोस्।",
+  "autoBackupFileLast": "पछिल्लो पटक सेभ: {when}",
+  "@autoBackupFileLast": {"placeholders": {"when": {"type": "String"}}},
+  "autoBackupFileNone": "अहिलेसम्म सेभ भएको छैन"
 }

@@ -2800,7 +2800,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSalesYetHelp.
   ///
   /// In en, this message translates to:
-  /// **'Tap \"Record Product Sale\" to add the first one.'**
+  /// **'Tap \"Add\" to record the first sale.'**
   String get noSalesYetHelp;
 
   /// No description provided for @noSalesInPeriod.
@@ -3622,7 +3622,7 @@ abstract class AppLocalizations {
   /// No description provided for @auditSaleUpdated.
   ///
   /// In en, this message translates to:
-  /// **'Sale changed: {before} → {after}'**
+  /// **'Sale changed from {before} to {after}'**
   String auditSaleUpdated(String before, String after);
 
   /// No description provided for @auditSaleDeleted.
@@ -3658,7 +3658,7 @@ abstract class AppLocalizations {
   /// No description provided for @auditChequeStatus.
   ///
   /// In en, this message translates to:
-  /// **'Status changed: {from} → {to}'**
+  /// **'Status changed from {from} to {to}'**
   String auditChequeStatus(String from, String to);
 
   /// No description provided for @auditChequeConfirmed.
@@ -4230,6 +4230,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Balance due'**
   String get balanceDue;
+
+  /// No description provided for @autoBackupFileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic copy on this phone'**
+  String get autoBackupFileTitle;
+
+  /// No description provided for @autoBackupFileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A backup file is saved by itself every day, and when you leave the app after changes, in Download › Business Payment Register. The last 7 days are kept, even if the app is uninstalled. It does not help if the phone is lost: for that, use cloud backup or keep a file somewhere else.'**
+  String get autoBackupFileBody;
+
+  /// No description provided for @autoBackupFileLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last saved: {when}'**
+  String autoBackupFileLast(String when);
+
+  /// No description provided for @autoBackupFileNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved yet'**
+  String get autoBackupFileNone;
 }
 
 class _AppLocalizationsDelegate

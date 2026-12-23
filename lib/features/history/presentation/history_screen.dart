@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/utils/ref_code.dart';
 import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
 import '../../../core/exports/export_builders.dart';
@@ -233,9 +234,11 @@ class _PaymentsTabState extends ConsumerState<_PaymentsTab> with AutomaticKeepAl
                 return EmptyState(icon: Icons.receipt_long_outlined, title: l.noPaymentsFound);
               }
               final totals = PaymentTotals.from(rows);
-              return ListView(
-                padding: const EdgeInsets.only(bottom: 100),
-                children: [
+              return DayGroupedList<PaymentWithPerson>(
+                groups: groupByDay(rows, (r) => r.payment.paymentDate),
+                header: (g) => DateGroupHeader(day: g.day, total: g.total((r) => r.payment.amount)),
+                row: (r) => PaymentCard(row: r, onTap: () => context.push<void>('/payment/${r.payment.id}')),
+                leading: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 10, 8, 0),
                     child: Row(
@@ -255,7 +258,6 @@ class _PaymentsTabState extends ConsumerState<_PaymentsTab> with AutomaticKeepAl
                       ],
                     ),
                   ),
-                  ..._grouped(rows),
                 ],
               );
             },
@@ -263,23 +265,6 @@ class _PaymentsTabState extends ConsumerState<_PaymentsTab> with AutomaticKeepAl
         ),
       ],
     );
-  }
-
-  List<Widget> _grouped(List<PaymentWithPerson> rows) {
-    final widgets = <Widget>[];
-    DateTime? current;
-    for (final r in rows) {
-      final day = dateOnly(r.payment.paymentDate);
-      if (current != day) {
-        current = day;
-        final total = rows
-            .where((x) => dateOnly(x.payment.paymentDate) == day)
-            .fold<int>(0, (s, x) => s + x.payment.amount);
-        widgets.add(DateGroupHeader(day: day, total: total));
-      }
-      widgets.add(PaymentCard(row: r, onTap: () => context.push<void>('/payment/${r.payment.id}')));
-    }
-    return groupLedgerRows(widgets);
   }
 }
 
@@ -402,22 +387,11 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> with AutomaticKeepAl
                 return EmptyState(icon: Icons.receipt_long_outlined, title: l.noExpensesFound);
               }
               final totals = ExpenseTotals.from(rows);
-              final children = <Widget>[];
-              DateTime? current;
-              for (final r in rows) {
-                final day = dateOnly(r.expense.expenseDate);
-                if (current != day) {
-                  current = day;
-                  final total = rows
-                      .where((x) => dateOnly(x.expense.expenseDate) == day)
-                      .fold<int>(0, (s, x) => s + x.expense.amount);
-                  children.add(DateGroupHeader(day: day, total: total));
-                }
-                children.add(ExpenseCard(row: r, onTap: () => context.push<void>('/expense/${r.expense.id}')));
-              }
-              return ListView(
-                padding: const EdgeInsets.only(bottom: 100),
-                children: [
+              return DayGroupedList<ExpenseWithCategory>(
+                groups: groupByDay(rows, (r) => r.expense.expenseDate),
+                header: (g) => DateGroupHeader(day: g.day, total: g.total((r) => r.expense.amount)),
+                row: (r) => ExpenseCard(row: r, onTap: () => context.push<void>('/expense/${r.expense.id}')),
+                leading: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 10, 8, 0),
                     child: Row(
@@ -438,7 +412,6 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> with AutomaticKeepAl
                       ],
                     ),
                   ),
-                  ...groupLedgerRows(children),
                 ],
               );
             },
@@ -609,22 +582,15 @@ class _SalesTabState extends ConsumerState<_SalesTab> with AutomaticKeepAliveCli
                 );
               }
               final total = sales.fold<int>(0, (s, d) => s + d.sale.totalAmount);
-              final children = <Widget>[];
-              DateTime? current;
-              for (final d in sales) {
-                final day = dateOnly(d.sale.saleDate);
-                if (current != day) {
-                  current = day;
-                  final dayTotal = sales
-                      .where((x) => dateOnly(x.sale.saleDate) == day)
-                      .fold<int>(0, (s, x) => s + x.sale.totalAmount);
-                  children.add(DateGroupHeader(day: day, total: dayTotal, direction: MoneyDirection.value));
-                }
-                children.add(SaleCard(sale: d, onTap: () => context.push<void>('/sale/${d.sale.id}')));
-              }
-              return ListView(
-                padding: const EdgeInsets.only(bottom: 100),
-                children: [
+              return DayGroupedList<SaleWithDetails>(
+                groups: groupByDay(sales, (d) => d.sale.saleDate),
+                header: (g) => DateGroupHeader(
+                  day: g.day,
+                  total: g.total((d) => d.sale.totalAmount),
+                  direction: MoneyDirection.value,
+                ),
+                row: (d) => SaleCard(sale: d, onTap: () => context.push<void>('/sale/${d.sale.id}')),
+                leading: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 10, 8, 0),
                     child: Row(
@@ -642,7 +608,6 @@ class _SalesTabState extends ConsumerState<_SalesTab> with AutomaticKeepAliveCli
                       ],
                     ),
                   ),
-                  ...groupLedgerRows(children),
                 ],
               );
             },
@@ -672,6 +637,7 @@ class _ReceivedTabState extends ConsumerState<_ReceivedTab> with AutomaticKeepAl
       if (q.isEmpty) return true;
       final c = p.cheque;
       return (ledger.customers[p.payment.customerId]?.name ?? '').toLowerCase().contains(q) ||
+          matchesRef(p.payment.id, q) ||
           (p.payment.remarks ?? '').toLowerCase().contains(q) ||
           (c != null && c.bankName.toLowerCase().contains(q)) ||
           (c != null && hasChequeNumber(c.chequeNumber) && c.chequeNumber.toLowerCase().contains(q));
@@ -713,36 +679,24 @@ class _ReceivedTabState extends ConsumerState<_ReceivedTab> with AutomaticKeepAl
               final total = sum(rows);
               final anyPending = rows.any((p) => p.state == PaymentState.pending);
               final counted = sum(rows.where((p) => p.state == PaymentState.confirmed));
-              final children = <Widget>[];
-              DateTime? current;
-              for (final p in rows) {
-                final day = dateOnly(p.payment.paymentDate);
-                if (current != day) {
-                  current = day;
-                  final ofDay = rows.where((x) => dateOnly(x.payment.paymentDate) == day);
-                  // "+" means confirmed money. A day with a cheque still
-                  // pending shows its total without a sign.
-                  final allConfirmed = ofDay.every((x) => x.state != PaymentState.pending);
-                  children.add(
-                    DateGroupHeader(
-                      day: day,
-                      total: sum(ofDay),
-                      direction: allConfirmed ? MoneyDirection.incoming : MoneyDirection.neutral,
-                    ),
-                  );
-                }
-                children.add(
-                  IncomingPaymentTile(
-                    record: p,
-                    showCustomer: true,
-                    customerName: ledger.customers[p.payment.customerId]?.name,
-                    onTap: () => context.push<void>('/incoming/${p.payment.id}'),
-                  ),
-                );
-              }
-              return ListView(
-                padding: const EdgeInsets.only(bottom: 100),
-                children: [
+              return DayGroupedList<PaymentRecord>(
+                groups: groupByDay(rows, (p) => p.payment.paymentDate),
+                // "+" means confirmed money. A day with a cheque still
+                // pending shows its total without a sign.
+                header: (g) => DateGroupHeader(
+                  day: g.day,
+                  total: sum(g.rows),
+                  direction: g.rows.every((x) => x.state != PaymentState.pending)
+                      ? MoneyDirection.incoming
+                      : MoneyDirection.neutral,
+                ),
+                row: (p) => IncomingPaymentTile(
+                  record: p,
+                  showCustomer: true,
+                  customerName: ledger.customers[p.payment.customerId]?.name,
+                  onTap: () => context.push<void>('/incoming/${p.payment.id}'),
+                ),
+                leading: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 10, 8, 0),
                     child: Row(
@@ -770,7 +724,6 @@ class _ReceivedTabState extends ConsumerState<_ReceivedTab> with AutomaticKeepAl
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ),
-                  ...groupLedgerRows(children),
                 ],
               );
             },

@@ -236,7 +236,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
             GridView(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              // Tall enough for the icon and a two-line name at any text size.
+              // Tall enough for the icon and a three-line name at any text size.
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 3,
                 mainAxisSpacing: 8,
@@ -369,7 +369,7 @@ class _CategoryTile extends StatelessWidget {
   static double height(BuildContext context) {
     final fontSize = Theme.of(context).textTheme.labelMedium?.fontSize ?? 14;
     final line = MediaQuery.textScalerOf(context).scale(fontSize) * _lineHeight;
-    return 16 + _iconSize + _gap + 2 * line + 6;
+    return 16 + _iconSize + _gap + 3 * line + 6;
   }
 
   @override
@@ -386,7 +386,7 @@ class _CategoryTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -399,10 +399,13 @@ class _CategoryTile extends StatelessWidget {
               Text(
                 name,
                 textAlign: TextAlign.center,
-                maxLines: 2,
+                maxLines: 3,
                 overflow: TextOverflow.ellipsis,
+                // No extra letter spacing, so long words such as
+                // "Refreshment" fit the tile without breaking.
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   height: _lineHeight,
+                  letterSpacing: 0,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: selected ? AppColors.primaryDark : AppColors.text,
                 ),

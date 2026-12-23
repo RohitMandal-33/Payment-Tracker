@@ -339,6 +339,52 @@ class _InGroup extends InheritedWidget {
   bool updateShouldNotify(_InGroup oldWidget) => false;
 }
 
+/// [LedgerGroup] for long lists, inside a [CustomScrollView]: the same
+/// rounded card with hairlines, but only the rows on screen are built.
+class SliverLedgerGroup extends StatelessWidget {
+  const SliverLedgerGroup({
+    super.key,
+    required this.itemCount,
+    required this.itemBuilder,
+    this.margin = const EdgeInsets.fromLTRB(16, 4, 16, 6),
+  });
+
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+  final EdgeInsetsGeometry margin;
+
+  @override
+  Widget build(BuildContext context) {
+    if (itemCount == 0) return const SliverToBoxAdapter(child: SizedBox.shrink());
+    final style = LedgerStyle.of(context);
+    const corner = Radius.circular(18);
+    return SliverPadding(
+      padding: margin,
+      sliver: DecoratedSliver(
+        decoration: softSurface(context, radius: 18),
+        sliver: SliverList.separated(
+          itemCount: itemCount,
+          separatorBuilder: (_, _) => Divider(height: 1, thickness: 1, color: style.rule),
+          itemBuilder: (context, i) {
+            final row = _InGroup(child: itemBuilder(context, i));
+            final first = i == 0;
+            final last = i == itemCount - 1;
+            if (!first && !last) return row;
+            // Keep the first and last rows' tap ripple inside the card's corners.
+            return ClipRRect(
+              borderRadius: BorderRadius.vertical(
+                top: first ? corner : Radius.zero,
+                bottom: last ? corner : Radius.zero,
+              ),
+              child: row,
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
 /// Ledger rows on one rounded white card, divided by hairlines, the way a
 /// statement lists its lines: easy to scan, with room between taps.
 class LedgerGroup extends StatelessWidget {

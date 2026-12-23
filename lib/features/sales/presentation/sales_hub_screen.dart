@@ -98,42 +98,53 @@ class _SalesTabState extends ConsumerState<_SalesTab> {
           final range = _date.resolve(DateTime.now(), context.fmt.calendar);
           final sales = snapshot.saleDetails(range: range, search: _search.text);
           final total = sales.fold<int>(0, (s, d) => s + d.sale.totalAmount);
-          return ListView(
-            padding: const EdgeInsets.only(bottom: 100, top: 12),
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: TextField(
-                  controller: _search,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(hintText: l.searchSales, prefixIcon: const Icon(Icons.search)),
-                ),
-              ),
-              DatePresetChips(value: _date, onChanged: (v) => setState(() => _date = v)),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-                child: Row(
+          return CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.only(top: 12),
+                sliver: SliverList.list(
                   children: [
-                    Expanded(child: Text(f.digits(l.salesCount(sales.length)), style: theme.textTheme.titleSmall)),
-                    Text(f.money(total), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: TextField(
+                        controller: _search,
+                        onChanged: (_) => setState(() {}),
+                        decoration: InputDecoration(hintText: l.searchSales, prefixIcon: const Icon(Icons.search)),
+                      ),
+                    ),
+                    DatePresetChips(value: _date, onChanged: (v) => setState(() => _date = v)),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(f.digits(l.salesCount(sales.length)), style: theme.textTheme.titleSmall),
+                          ),
+                          Text(
+                            f.money(total),
+                            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (sales.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 48),
+                        child: EmptyState(
+                          icon: Icons.point_of_sale,
+                          title: snapshot.sales.isEmpty ? l.noSalesYet : l.noSalesInPeriod,
+                          message: snapshot.sales.isEmpty ? l.noSalesYetHelp : null,
+                        ),
+                      ),
                   ],
                 ),
               ),
-              if (sales.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 48),
-                  child: EmptyState(
-                    icon: Icons.point_of_sale,
-                    title: snapshot.sales.isEmpty ? l.noSalesYet : l.noSalesInPeriod,
-                    message: snapshot.sales.isEmpty ? l.noSalesYetHelp : null,
-                  ),
-                )
-              else
-                LedgerGroup(
-                  children: [
-                    for (final s in sales) SaleCard(sale: s, onTap: () => context.push<void>('/sale/${s.sale.id}')),
-                  ],
-                ),
+              SliverLedgerGroup(
+                itemCount: sales.length,
+                itemBuilder: (context, i) =>
+                    SaleCard(sale: sales[i], onTap: () => context.push<void>('/sale/${sales[i].sale.id}')),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 100)),
             ],
           );
         },
@@ -297,135 +308,121 @@ class _ChequeTrackerTabState extends ConsumerState<ChequeTrackerTab> {
             for (final c in snapshot.liveCustomers)
               if (snapshot.payments.any((p) => p.cheque != null && p.payment.customerId == c.id)) c,
           ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-          return ListView(
-            padding: const EdgeInsets.only(bottom: 100, top: 12),
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: _ChequeSummary(totals: totals, outstanding: snapshot.totalOutstanding),
-              ),
-              if (upcoming.isNotEmpty) ...[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-                  child: Text(l.upcomingChequeDates, style: theme.textTheme.titleMedium),
-                ),
-                for (final d in upcoming)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                    child: Card(
-                      child: ListTile(
-                        dense: true,
-                        leading: const Icon(Icons.event, color: AppColors.warning),
-                        title: Text('${d.customer.name} · ${f.money(d.cheque.chequeAmount)}'),
-                        subtitle: Text(
-                          '${f.date(d.cheque.chequeDate)} · ${d.cheque.bankName}${hasChequeNumber(d.cheque.chequeNumber) ? ' ${d.cheque.chequeNumber}' : ''}',
+          return CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.only(top: 12),
+                sliver: SliverList.list(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: _ChequeSummary(totals: totals, outstanding: snapshot.totalOutstanding),
+                    ),
+                    if (upcoming.isNotEmpty) ...[
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+                        child: Text(l.upcomingChequeDates, style: theme.textTheme.titleMedium),
+                      ),
+                      for (final d in upcoming)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                          child: Card(
+                            child: ListTile(
+                              dense: true,
+                              leading: const Icon(Icons.event, color: AppColors.warning),
+                              title: Text('${d.customer.name} · ${f.money(d.cheque.chequeAmount)}'),
+                              subtitle: Text(
+                                '${f.date(d.cheque.chequeDate)} · ${d.cheque.bankName}${hasChequeNumber(d.cheque.chequeNumber) ? ' ${d.cheque.chequeNumber}' : ''}',
+                              ),
+                              trailing: ChequeStatusPill(d.cheque.status),
+                              onTap: () => context.push<void>('/incoming/${d.record.payment.id}'),
+                            ),
+                          ),
                         ),
-                        trailing: ChequeStatusPill(d.cheque.status),
-                        onTap: () => context.push<void>('/incoming/${d.record.payment.id}'),
+                    ],
+                    const SizedBox(height: 12),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: TextField(
+                        key: const ValueKey('cheque-search'),
+                        controller: _search,
+                        onChanged: (_) => setState(() {}),
+                        decoration: InputDecoration(hintText: l.searchCheques, prefixIcon: const Icon(Icons.search)),
                       ),
                     ),
-                  ),
-              ],
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: TextField(
-                  key: const ValueKey('cheque-search'),
-                  controller: _search,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(hintText: l.searchCheques, prefixIcon: const Icon(Icons.search)),
-                ),
-              ),
-              const SizedBox(height: 8),
-              FilterBar(
-                children: [
-                  DropdownPill<ChequeStatus>(
-                    key: const ValueKey('cheque-status-filter'),
-                    placeholder: l.allCheques,
-                    allLabel: l.allCheques,
-                    items: {for (final s in ChequeStatus.values) s: chequeStatusLabel(s, l)},
-                    value: _status,
-                    onChanged: (v) => setState(() => _status = v),
-                  ),
-                  DateFilterPill(
-                    value: _date,
-                    onChanged: (v) => setState(() => _date = v),
-                    presets: const [DatePreset.all, DatePreset.thisWeek, DatePreset.thisMonth, DatePreset.custom],
-                  ),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: DropdownButtonFormField<String?>(
-                        initialValue: _customerId,
-                        isExpanded: true,
-                        decoration: InputDecoration(labelText: l.customer, isDense: true),
-                        items: [
-                          DropdownMenuItem(value: null, child: Text(l.allCustomers)),
-                          for (final c in customers)
-                            DropdownMenuItem(
-                              value: c.id,
-                              child: Text(c.name, overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: 8),
+                    FilterBar(
+                      children: [
+                        DropdownPill<ChequeStatus>(
+                          key: const ValueKey('cheque-status-filter'),
+                          placeholder: l.allCheques,
+                          allLabel: l.allCheques,
+                          items: {for (final s in ChequeStatus.values) s: chequeStatusLabel(s, l)},
+                          value: _status,
+                          onChanged: (v) => setState(() => _status = v),
+                        ),
+                        DateFilterPill(
+                          value: _date,
+                          onChanged: (v) => setState(() => _date = v),
+                          presets: const [DatePreset.all, DatePreset.thisWeek, DatePreset.thisMonth, DatePreset.custom],
+                        ),
+                        DropdownPill<String>(
+                          key: const ValueKey('cheque-customer-filter'),
+                          placeholder: l.customer,
+                          allLabel: l.allCustomers,
+                          items: {for (final c in customers) c.id: c.name},
+                          value: _customerId,
+                          onChanged: (v) => setState(() => _customerId = v),
+                        ),
+                        DropdownPill<String>(
+                          key: const ValueKey('cheque-bank-filter'),
+                          placeholder: l.issuingBank,
+                          allLabel: l.allBanks,
+                          items: {for (final b in banks) b: b},
+                          value: _bank,
+                          onChanged: (v) => setState(() => _bank = v),
+                        ),
+                      ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              context.fmt.digits(l.chequesCount(list.length)),
+                              style: theme.textTheme.titleSmall,
                             ),
+                          ),
+                          ExportMenuButton(
+                            buildDocument: () async {
+                              final fresh = await ref.read(salesRepositoryProvider).loadLedger();
+                              return ExportBuilders(l).chequeList(fresh, _filter());
+                            },
+                          ),
                         ],
-                        onChanged: (v) => setState(() => _customerId = v),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: DropdownButtonFormField<String?>(
-                        initialValue: _bank,
-                        isExpanded: true,
-                        decoration: InputDecoration(labelText: l.issuingBank, isDense: true),
-                        items: [
-                          DropdownMenuItem(value: null, child: Text(l.allBanks)),
-                          for (final b in banks)
-                            DropdownMenuItem(
-                              value: b,
-                              child: Text(b, overflow: TextOverflow.ellipsis),
-                            ),
-                        ],
-                        onChanged: (v) => setState(() => _bank = v),
+                    if (list.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 32),
+                        child: EmptyState(
+                          icon: Icons.edit_note,
+                          title: snapshot.payments.any((p) => p.cheque != null) ? l.noMatches : l.noChequesYet,
+                          message: snapshot.payments.any((p) => p.cheque != null) ? null : l.noChequesYetHelp,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(context.fmt.digits(l.chequesCount(list.length)), style: theme.textTheme.titleSmall),
-                    ),
-                    ExportMenuButton(
-                      buildDocument: () async {
-                        final fresh = await ref.read(salesRepositoryProvider).loadLedger();
-                        return ExportBuilders(l).chequeList(fresh, _filter());
-                      },
-                    ),
-                  ],
+              SliverLedgerGroup(
+                itemCount: list.length,
+                itemBuilder: (context, i) => ChequeCard(
+                  details: list[i],
+                  onTap: () => context.push<void>('/incoming/${list[i].record.payment.id}'),
                 ),
               ),
-              if (list.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 32),
-                  child: EmptyState(
-                    icon: Icons.edit_note,
-                    title: snapshot.payments.any((p) => p.cheque != null) ? l.noMatches : l.noChequesYet,
-                    message: snapshot.payments.any((p) => p.cheque != null) ? null : l.noChequesYetHelp,
-                  ),
-                )
-              else
-                LedgerGroup(
-                  children: [
-                    for (final d in list)
-                      ChequeCard(details: d, onTap: () => context.push<void>('/incoming/${d.record.payment.id}')),
-                  ],
-                ),
+              const SliverToBoxAdapter(child: SizedBox(height: 100)),
             ],
           );
         },
@@ -456,36 +453,35 @@ class _ChequeSummary extends StatelessWidget {
         child: StatTile(label: label, value: f.money(amount), color: color),
       ),
     );
+    // Received and "customers still owe" always show; the other totals
+    // only when they have something in them, so the list starts higher.
+    final tiles = <Widget>[
+      tile(l.chequesReceivedTotal, totals.received, AppColors.textMuted, key: const ValueKey('cheque-received')),
+      if (totals.pending > 0)
+        tile(l.chequesPendingTotal, totals.pending, AppColors.valueInk, key: const ValueKey('cheque-pending')),
+      if (totals.deposited > 0)
+        tile(l.chequesDepositedTotal, totals.deposited, AppColors.valueInk, key: const ValueKey('cheque-deposited')),
+      if (totals.cleared > 0)
+        tile(l.chequesClearedTotal, totals.cleared, AppColors.inInk, key: const ValueKey('cheque-cleared')),
+      if (totals.bounced > 0)
+        tile(l.chequesBouncedTotal, totals.bounced, AppColors.danger, key: const ValueKey('cheque-bounced')),
+      tile(l.customersOweShort, outstanding, AppColors.danger, key: const ValueKey('cheque-outstanding')),
+    ];
     return Column(
       children: [
-        Row(
-          children: [
-            tile(l.chequesReceivedTotal, totals.received, AppColors.textMuted, key: const ValueKey('cheque-received')),
-            const SizedBox(width: 10),
-            tile(l.chequesPendingTotal, totals.pending, AppColors.valueInk, key: const ValueKey('cheque-pending')),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            tile(
-              l.chequesDepositedTotal,
-              totals.deposited,
-              AppColors.valueInk,
-              key: const ValueKey('cheque-deposited'),
+        for (var i = 0; i < tiles.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 10),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                tiles[i],
+                const SizedBox(width: 10),
+                if (i + 1 < tiles.length) tiles[i + 1] else const Spacer(),
+              ],
             ),
-            const SizedBox(width: 10),
-            tile(l.chequesClearedTotal, totals.cleared, AppColors.inInk, key: const ValueKey('cheque-cleared')),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            tile(l.chequesBouncedTotal, totals.bounced, AppColors.danger, key: const ValueKey('cheque-bounced')),
-            const SizedBox(width: 10),
-            tile(l.customersOweShort, outstanding, AppColors.danger, key: const ValueKey('cheque-outstanding')),
-          ],
-        ),
+          ),
+        ],
       ],
     );
   }

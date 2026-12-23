@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../../core/utils/ref_code.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/app_exception.dart';
 import '../../../core/utils/clock.dart';
@@ -41,10 +42,12 @@ class ExpensesRepository {
     final search = filter.search.trim();
     if (search.isNotEmpty) {
       final pattern = '%$search%';
+      final ref = refSearchPrefix(search);
       where = where &
           (_expenses.description.like(pattern) |
               _expenses.remarks.like(pattern) |
-              _expenses.vendorName.like(pattern));
+              _expenses.vendorName.like(pattern) |
+              (ref == null ? const Constant(false) : _expenses.id.like('$ref%')));
     }
     query
       ..where(where)

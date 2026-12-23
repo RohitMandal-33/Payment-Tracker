@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,6 +28,11 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    ref.listenManual<bool>(
+      settingsProvider.select((s) => s.value?.pinEnabled ?? false),
+      (_, hide) => _hideInRecents(hide),
+      fireImmediately: true,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(appCoordinatorProvider).start();
       final reminders = ref.read(reminderServiceProvider);
@@ -52,12 +58,20 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
     switch (state) {
       case AppLifecycleState.paused:
         lock.onPaused();
+        ref.read(appCoordinatorProvider).onPaused();
       case AppLifecycleState.resumed:
         unawaited(lock.onResumed());
         ref.read(appCoordinatorProvider).onResume();
       default:
         break;
     }
+  }
+
+  static const _settingsChannel = MethodChannel('business_payment_register/settings');
+
+  /// With the app PIN on, hide the last screen in Android's recent apps.
+  void _hideInRecents(bool hide) {
+    unawaited(_settingsChannel.invokeMethod<void>('setHideInRecents', hide).catchError((Object _) {}));
   }
 
   @override

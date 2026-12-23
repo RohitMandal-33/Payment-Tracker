@@ -7,7 +7,6 @@ import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/exports/export_builders.dart';
-import '../../../core/utils/date_ranges.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/models/enums.dart';
 import '../../../shared/widgets/cards.dart';
@@ -197,22 +196,13 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                 );
               }
               final totals = PaymentTotals.from(rows);
-              final children = <Widget>[];
-              DateTime? currentDay;
-              for (var i = 0; i < rows.length; i++) {
-                final r = rows[i];
-                final day = dateOnly(r.payment.paymentDate);
-                if (currentDay != day) {
-                  currentDay = day;
-                  final dayTotal = rows
-                      .where((x) => dateOnly(x.payment.paymentDate) == day)
-                      .fold<int>(0, (s, x) => s + x.payment.amount);
-                  children.add(DateGroupHeader(day: day, total: dayTotal));
-                }
-                children.add(
-                  PaymentCard(row: r, showPerson: false, onTap: () => context.push<void>('/payment/${r.payment.id}')),
-                );
-              }
+              final children = <Widget>[
+                for (final g in groupByDay(rows, (r) => r.payment.paymentDate)) ...[
+                  DateGroupHeader(day: g.day, total: g.total((r) => r.payment.amount)),
+                  for (final r in g.rows)
+                    PaymentCard(row: r, showPerson: false, onTap: () => context.push<void>('/payment/${r.payment.id}')),
+                ],
+              ];
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

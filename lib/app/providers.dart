@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/backup/auto_backup_service.dart';
 import '../core/backup/backup_status_repository.dart';
 import '../core/backup/cloud_config.dart';
 import '../core/backup/cloud_sync_service.dart';
@@ -99,6 +100,12 @@ final settingsProvider = StreamProvider<AppSettingsData>(
 final localBackupServiceProvider = Provider(
   (ref) => LocalBackupService(ref.watch(databaseProvider), clock: ref.watch(clockProvider)),
 );
+
+final autoBackupServiceProvider = Provider((ref) {
+  final service = AutoBackupService(ref.watch(localBackupServiceProvider), clock: ref.watch(clockProvider));
+  ref.onDispose(service.dispose);
+  return service;
+});
 
 final backupStatusRepositoryProvider = Provider(
   (ref) => BackupStatusRepository(ref.watch(databaseProvider)),

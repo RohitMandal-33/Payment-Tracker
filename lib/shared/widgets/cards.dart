@@ -5,6 +5,7 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/theme/ledger_tokens.dart';
 import '../../core/database/app_database.dart';
+import '../../core/utils/date_ranges.dart';
 import '../../core/utils/formatters.dart';
 import '../../features/expenses/domain/expense_models.dart';
 import '../../features/people/domain/person_models.dart';
@@ -576,4 +577,64 @@ List<Widget> groupLedgerRows(List<Widget> items, {EdgeInsetsGeometry? margin}) {
   }
   flush();
   return out;
+}
+
+/// One day of records, in the order they were given.
+class DayGroup<T> {
+  DayGroup(this.day);
+
+  final DateTime day;
+  final List<T> rows = [];
+
+  /// Adds up [amount] over this day's rows.
+  int total(int Function(T row) amount) => rows.fold<int>(0, (sum, r) => sum + amount(r));
+}
+
+/// Splits date-sorted [rows] into days in a single pass, so a long history
+/// costs one walk through the list rather than one walk per day.
+List<DayGroup<T>> groupByDay<T>(Iterable<T> rows, DateTime Function(T row) dateOf) {
+  final groups = <DayGroup<T>>[];
+  for (final r in rows) {
+    final day = dateOnly(dateOf(r));
+    if (groups.isEmpty || groups.last.day != day) groups.add(DayGroup<T>(day));
+    groups.last.rows.add(r);
+  }
+  return groups;
+}
+
+/// A scrolling list of days: [leading] widgets, then for each day its
+/// header and a card of its rows. Only the days on screen are built, so it
+/// stays quick however many years of records there are.
+class DayGroupedList<T> extends StatelessWidget {
+  const DayGroupedList({
+    super.key,
+    required this.groups,
+    required this.header,
+    required this.row,
+    this.leading = const [],
+    this.padding = const EdgeInsets.only(bottom: 100),
+  });
+
+  final List<DayGroup<T>> groups;
+  final Widget Function(DayGroup<T> group) header;
+  final Widget Function(T row) row;
+  final List<Widget> leading;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) => ListView.builder(
+    padding: padding,
+    itemCount: leading.length + groups.length,
+    itemBuilder: (context, i) {
+      if (i < leading.length) return leading[i];
+      final g = groups[i - leading.length];
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          header(g),
+          LedgerGroup(children: [for (final r in g.rows) row(r)]),
+        ],
+      );
+    },
+  );
 }
