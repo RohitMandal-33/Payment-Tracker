@@ -123,8 +123,7 @@ class AmountText extends StatelessWidget {
   }
 }
 
-/// One tappable row: on its own a small white card; inside a [LedgerGroup] a
-/// flat line, with the group drawing the card and the dividers.
+/// One tappable record on its own rounded card, with a gap above and below.
 class LedgerRow extends StatelessWidget {
   const LedgerRow({super.key, required this.child, this.onTap, this.padding = const EdgeInsets.all(14), this.tint});
 
@@ -144,7 +143,6 @@ class LedgerRow extends StatelessWidget {
       child: Padding(padding: padding, child: child),
     );
     final color = tint ?? style.surface;
-    if (_InGroup.of(context)) return Material(color: color, child: line);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: DecoratedBox(
@@ -273,18 +271,8 @@ class AmountInWords extends StatelessWidget {
   }
 }
 
-/// Marks rows drawn inside a [LedgerGroup].
-class _InGroup extends InheritedWidget {
-  const _InGroup({required super.child});
-
-  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_InGroup>() != null;
-
-  @override
-  bool updateShouldNotify(_InGroup oldWidget) => false;
-}
-
 /// [LedgerGroup] for long lists, inside a [CustomScrollView]: the same
-/// rounded card with hairlines, but only the rows on screen are built.
+/// separate cards, but only the ones on screen are built.
 class SliverLedgerGroup extends StatelessWidget {
   const SliverLedgerGroup({
     super.key,
@@ -298,84 +286,25 @@ class SliverLedgerGroup extends StatelessWidget {
   final EdgeInsetsGeometry margin;
 
   @override
-  Widget build(BuildContext context) {
-    if (itemCount == 0) return const SliverToBoxAdapter(child: SizedBox.shrink());
-    final style = LedgerStyle.of(context);
-    const corner = AppRadius.card;
-    return SliverPadding(
-      padding: margin,
-      sliver: DecoratedSliver(
-        decoration: softSurface(context),
-        sliver: SliverList.separated(
-          itemCount: itemCount,
-          separatorBuilder: (_, _) => Divider(height: 1, thickness: 1, color: style.rule),
-          itemBuilder: (context, i) {
-            final row = _InGroup(child: itemBuilder(context, i));
-            final first = i == 0;
-            final last = i == itemCount - 1;
-            if (!first && !last) return row;
-            // Keep the first and last rows' tap ripple inside the card's corners.
-            return ClipRRect(
-              borderRadius: BorderRadius.vertical(
-                top: first ? corner : Radius.zero,
-                bottom: last ? corner : Radius.zero,
-              ),
-              child: row,
-            );
-          },
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SliverPadding(
+    padding: margin,
+    sliver: SliverList.builder(itemCount: itemCount, itemBuilder: itemBuilder),
+  );
 }
 
-/// Ledger rows on one rounded white card, divided by hairlines, the way a
-/// statement lists its lines: easy to scan, with room between taps.
+/// A list of [LedgerRow]s, each on its own rounded card with a gap between.
 class LedgerGroup extends StatelessWidget {
-  const LedgerGroup({
-    super.key,
-    required this.children,
-    this.margin = const EdgeInsets.fromLTRB(16, 4, 16, 6),
-    this.separate = false,
-  });
+  const LedgerGroup({super.key, required this.children, this.margin = const EdgeInsets.fromLTRB(16, 4, 16, 6)});
 
   final List<Widget> children;
   final EdgeInsetsGeometry margin;
 
-  /// Gives each row its own rounded card with a gap between, instead of one
-  /// shared card. Used for payments and expenses.
-  final bool separate;
-
   @override
   Widget build(BuildContext context) {
     if (children.isEmpty) return const SizedBox.shrink();
-    if (separate) {
-      return Padding(
-        padding: margin,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-      );
-    }
-    final style = LedgerStyle.of(context);
-    const r = AppRadius.cardAll;
     return Padding(
       padding: margin,
-      child: DecoratedBox(
-        decoration: softSurface(context),
-        child: ClipRRect(
-          borderRadius: r,
-          child: _InGroup(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0) Divider(height: 1, thickness: 1, color: style.rule),
-                  children[i],
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
     );
   }
 }

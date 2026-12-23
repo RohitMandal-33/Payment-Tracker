@@ -121,7 +121,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                             padding: const EdgeInsets.symmetric(horizontal: _margin),
                             child: LedgerGroup(
                               margin: EdgeInsets.zero,
-                              separate: true,
                               children: [
                                 for (final r in rows)
                                   PaymentCard(
@@ -149,7 +148,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                       padding: const EdgeInsets.symmetric(horizontal: _margin),
                       child: LedgerGroup(
                         margin: EdgeInsets.zero,
-                        separate: true,
                         children: [
                           for (final r in recentExpenses.value!)
                             ExpenseCard(

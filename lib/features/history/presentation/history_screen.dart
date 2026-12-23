@@ -248,7 +248,6 @@ class _PaymentsTabState extends ConsumerState<_PaymentsTab> with AutomaticKeepAl
               }
               final totals = PaymentTotals.from(rows);
               return DayGroupedList<PaymentWithPerson>(
-                separate: true,
                 groups: groupByDay(rows, (r) => r.payment.paymentDate),
                 header: (g) => DateGroupHeader(day: g.day, total: g.total((r) => r.payment.amount)),
                 row: (r) => PaymentCard(row: r, onTap: () => context.push<void>('/payment/${r.payment.id}')),
@@ -403,7 +402,6 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> with AutomaticKeepAl
               }
               final totals = ExpenseTotals.from(rows);
               return DayGroupedList<ExpenseWithCategory>(
-                separate: true,
                 groups: groupByDay(rows, (r) => r.expense.expenseDate),
                 header: (g) => DateGroupHeader(day: g.day, total: g.total((r) => r.expense.amount)),
                 row: (r) => ExpenseCard(row: r, onTap: () => context.push<void>('/expense/${r.expense.id}')),
@@ -697,7 +695,6 @@ class _ReceivedTabState extends ConsumerState<_ReceivedTab> with AutomaticKeepAl
               final anyPending = rows.any((p) => p.state == PaymentState.pending);
               final counted = sum(rows.where((p) => p.state == PaymentState.confirmed));
               return DayGroupedList<PaymentRecord>(
-                separate: true,
                 groups: groupByDay(rows, (p) => p.payment.paymentDate),
                 // "+" means confirmed money. A day with a cheque still
                 // pending shows its total without a sign.
