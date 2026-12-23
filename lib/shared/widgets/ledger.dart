@@ -168,8 +168,8 @@ enum ChipLook { wash, outline }
 
 /// A small labelled status: an icon and a word, never colour alone.
 ///
-/// Pending = gold wash, deposited = gold outline, cleared = green wash,
-/// bounced = red wash, cancelled = neutral and struck through,
+/// Pending = gold wash, deposited = gold outline, cleared = green wash
+/// and outline, bounced = red wash and outline, cancelled = neutral and struck through,
 /// partly paid = red outline.
 class StatusChip extends StatelessWidget {
   const StatusChip({
@@ -197,13 +197,13 @@ class StatusChip extends StatelessWidget {
   const StatusChip.confirmed(this.label, {super.key, this.icon = Icons.check_rounded})
     : ink = AppColors.inInk,
       wash = AppColors.inWash,
-      outline = null,
+      outline = AppColors.inMarker,
       struck = false;
 
   const StatusChip.attention(this.label, {super.key, this.icon = Icons.priority_high_rounded})
     : ink = AppColors.outInk,
       wash = AppColors.outWash,
-      outline = null,
+      outline = AppColors.outMarker,
       struck = false;
 
   const StatusChip.owed(this.label, {super.key, this.icon})
@@ -237,7 +237,7 @@ class StatusChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
         color: wash,
-        border: outline == null ? null : Border.all(color: outline!),
+        border: outline == null ? null : Border.all(color: outline!, width: 1.5),
         borderRadius: AppRadius.pillAll,
       ),
       child: Row(
