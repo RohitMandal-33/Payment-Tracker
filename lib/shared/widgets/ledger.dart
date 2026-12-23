@@ -139,7 +139,8 @@ class LedgerRow extends StatelessWidget {
       onTap: onTap,
       child: Padding(padding: padding, child: child),
     );
-    if (_InGroup.of(context)) return Material(color: style.surface, child: line);
+    final group = _InGroup.of(context);
+    if (group != null) return Material(color: group.tint ?? style.surface, child: line);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: DecoratedBox(
@@ -270,12 +271,14 @@ class AmountInWords extends StatelessWidget {
 
 /// Marks rows drawn inside a [LedgerGroup].
 class _InGroup extends InheritedWidget {
-  const _InGroup({required super.child});
+  const _InGroup({required this.tint, required super.child});
 
-  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_InGroup>() != null;
+  final Color? tint;
+
+  static _InGroup? of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_InGroup>();
 
   @override
-  bool updateShouldNotify(_InGroup oldWidget) => false;
+  bool updateShouldNotify(_InGroup oldWidget) => oldWidget.tint != tint;
 }
 
 /// [LedgerGroup] for long lists, inside a [CustomScrollView]: the same
@@ -305,7 +308,7 @@ class SliverLedgerGroup extends StatelessWidget {
           itemCount: itemCount,
           separatorBuilder: (_, _) => Divider(height: 1, thickness: 1, color: style.rule),
           itemBuilder: (context, i) {
-            final row = _InGroup(child: itemBuilder(context, i));
+            final row = _InGroup(tint: null, child: itemBuilder(context, i));
             final first = i == 0;
             final last = i == itemCount - 1;
             if (!first && !last) return row;
@@ -327,10 +330,21 @@ class SliverLedgerGroup extends StatelessWidget {
 /// Ledger rows on one rounded white card, divided by hairlines, the way a
 /// statement lists its lines: easy to scan, with room between taps.
 class LedgerGroup extends StatelessWidget {
-  const LedgerGroup({super.key, required this.children, this.margin = const EdgeInsets.fromLTRB(16, 4, 16, 6)});
+  const LedgerGroup({
+    super.key,
+    required this.children,
+    this.margin = const EdgeInsets.fromLTRB(16, 4, 16, 6),
+    this.tint,
+  });
 
   final List<Widget> children;
   final EdgeInsetsGeometry margin;
+
+  /// A light colour for the rows instead of white.
+  final Color? tint;
+
+  /// Whether [context] is inside a tinted group.
+  static bool isTinted(BuildContext context) => _InGroup.of(context)?.tint != null;
 
   @override
   Widget build(BuildContext context) {
@@ -344,11 +358,12 @@ class LedgerGroup extends StatelessWidget {
         child: ClipRRect(
           borderRadius: r,
           child: _InGroup(
+            tint: tint,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0) Divider(height: 1, thickness: 1, color: style.rule),
+                  if (i > 0) Divider(height: 1, thickness: 1, color: tint == null ? style.rule : AppColors.outWash),
                   children[i],
                 ],
               ],

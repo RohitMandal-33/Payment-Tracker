@@ -50,6 +50,9 @@ abstract final class LedgerTokens {
   static const goldWash = Color(0xFFEAD6AC);
   static const greenWash = Color(0xFFD9F1E3);
   static const moneyOutWash = Color(0xFFF9DEDC);
+
+  /// A lighter red, for whole lists of money out.
+  static const moneyOutTint = Color(0xFFFDEFEE);
   static const neutralWash = Color(0xFFE1E3E2);
 }
 

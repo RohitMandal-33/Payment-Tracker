@@ -208,7 +208,7 @@ class ExpenseCard extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 20,
-            backgroundColor: AppColors.softCream,
+            backgroundColor: LedgerGroup.isTinted(context) ? Colors.white : AppColors.softCream,
             child: Icon(expenseIcon(row.category.iconKey), color: AppColors.text, size: 22),
           ),
           const SizedBox(width: 12),

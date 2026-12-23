@@ -70,87 +70,100 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
     return Scaffold(
       body: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: 32),
+        child: Column(
           children: [
-            _HomeHeader(
-              today: _today,
-              alerts: _AttentionRow(ledger: ledger, day: _today),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(_margin, 16, _margin, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+            // Stays in place while the page scrolls under it.
+            _HomeHeader(today: _today),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.only(bottom: 32),
                 children: [
-                  report.when(
-                    loading: () => const SizedBox(height: 200, child: Center(child: CircularProgressIndicator())),
-                    error: (e, _) =>
-                        ErrorView(e, onRetry: () => ref.invalidate(periodReportProvider(DateRange.day(_today)))),
-                    // Without the sales records the net would be wrong, so wait.
-                    data: (r) => ledger != null
-                        ? _MoneyCard(report: r, ledger: ledger, day: _today)
-                        : sales.hasError
-                        ? ErrorView(sales.error!, onRetry: () => ref.invalidate(ledgerProvider))
-                        : const SizedBox(height: 200, child: Center(child: CircularProgressIndicator())),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(_margin, 16, _margin, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _AttentionRow(ledger: ledger, day: _today),
+                        report.when(
+                          loading: () => const SizedBox(height: 200, child: Center(child: CircularProgressIndicator())),
+                          error: (e, _) =>
+                              ErrorView(e, onRetry: () => ref.invalidate(periodReportProvider(DateRange.day(_today)))),
+                          // Without the sales records the net would be wrong, so wait.
+                          data: (r) => ledger != null
+                              ? _MoneyCard(report: r, ledger: ledger, day: _today)
+                              : sales.hasError
+                              ? ErrorView(sales.error!, onRetry: () => ref.invalidate(ledgerProvider))
+                              : const SizedBox(height: 200, child: Center(child: CircularProgressIndicator())),
+                        ),
+                        const SizedBox(height: 16),
+                        const _QuickActions(),
+                        if (report.value case final r? when ledger != null)
+                          _TodayDetail(report: r, ledger: ledger, day: _today),
+                        SectionHeader(
+                          l.recentPayments,
+                          trailing: TextButton(
+                            onPressed: () => context.go('/history?tab=payments'),
+                            child: Text(l.seeAll),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 16),
-                  const _QuickActions(),
-                  if (report.value case final r? when ledger != null)
-                    _TodayDetail(report: r, ledger: ledger, day: _today),
-                  SectionHeader(
-                    l.recentPayments,
-                    trailing: TextButton(onPressed: () => context.go('/history?tab=payments'), child: Text(l.seeAll)),
+                  recentPayments.when(
+                    loading: () => const SizedBox.shrink(),
+                    error: (e, _) => const SizedBox.shrink(),
+                    data: (rows) => rows.isEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.fromLTRB(_margin, 4, _margin, 8),
+                            child: Text(l.noPaymentsToday, style: theme.textTheme.bodyMedium),
+                          )
+                        : Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: _margin),
+                            child: LedgerGroup(
+                              margin: EdgeInsets.zero,
+                              tint: LedgerTokens.moneyOutTint,
+                              children: [
+                                for (final r in rows)
+                                  PaymentCard(
+                                    row: r,
+                                    showDate: !isSameDay(r.payment.paymentDate, _today),
+                                    onTap: () => context.push<void>('/payment/${r.payment.id}'),
+                                  ),
+                              ],
+                            ),
+                          ),
                   ),
-                ],
-              ),
-            ),
-            recentPayments.when(
-              loading: () => const SizedBox.shrink(),
-              error: (e, _) => const SizedBox.shrink(),
-              data: (rows) => rows.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.fromLTRB(_margin, 4, _margin, 8),
-                      child: Text(l.noPaymentsToday, style: theme.textTheme.bodyMedium),
-                    )
-                  : Padding(
+                  if ((recentExpenses.value ?? const []).isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: _margin),
+                      child: SectionHeader(
+                        l.recentExpenses,
+                        trailing: TextButton(
+                          onPressed: () => context.go('/history?tab=expenses'),
+                          child: Text(l.seeAll),
+                        ),
+                      ),
+                    ),
+                    Padding(
                       padding: const EdgeInsets.symmetric(horizontal: _margin),
                       child: LedgerGroup(
                         margin: EdgeInsets.zero,
+                        tint: LedgerTokens.moneyOutTint,
                         children: [
-                          for (final r in rows)
-                            PaymentCard(
+                          for (final r in recentExpenses.value!)
+                            ExpenseCard(
                               row: r,
-                              showDate: !isSameDay(r.payment.paymentDate, _today),
-                              onTap: () => context.push<void>('/payment/${r.payment.id}'),
+                              showDate: !isSameDay(r.expense.expenseDate, _today),
+                              onTap: () => context.push<void>('/expense/${r.expense.id}'),
                             ),
                         ],
                       ),
                     ),
-            ),
-            if ((recentExpenses.value ?? const []).isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: _margin),
-                child: SectionHeader(
-                  l.recentExpenses,
-                  trailing: TextButton(onPressed: () => context.go('/history?tab=expenses'), child: Text(l.seeAll)),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: _margin),
-                child: LedgerGroup(
-                  margin: EdgeInsets.zero,
-                  children: [
-                    for (final r in recentExpenses.value!)
-                      ExpenseCard(
-                        row: r,
-                        showDate: !isSameDay(r.expense.expenseDate, _today),
-                        onTap: () => context.push<void>('/expense/${r.expense.id}'),
-                      ),
                   ],
-                ),
+                ],
               ),
-            ],
+            ),
           ],
         ),
       ),
@@ -158,28 +171,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   }
 }
 
-/// A solid darker-teal inset on the header: settings and the alerts.
-class _Inset extends StatelessWidget {
-  const _Inset({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: LedgerTokens.tealDeep,
-    shape: const RoundedRectangleBorder(borderRadius: AppRadius.pillAll),
-    clipBehavior: Clip.antiAlias,
-    child: child,
-  );
-}
-
-/// Deep teal band with rounded lower corners: the wordmark, today's date
-/// in Bikram Sambat with the AD date beneath, settings, and any alerts.
+/// A slim teal bar, the same shape as on other screens: the ledger mark, the
+/// name, today's date (Bikram Sambat, then AD), and settings.
 class _HomeHeader extends StatelessWidget {
-  const _HomeHeader({required this.today, required this.alerts});
+  const _HomeHeader({required this.today});
 
   final DateTime today;
-  final Widget alerts;
 
   @override
   Widget build(BuildContext context) {
@@ -187,62 +184,52 @@ class _HomeHeader extends StatelessWidget {
     final f = context.fmt;
     final theme = Theme.of(context);
     const cream = LedgerTokens.ledgerCream;
-    return ClipRRect(
+    final secondary = f.secondaryDate(today);
+    return Material(
+      color: LedgerTokens.forestGreen,
       borderRadius: const BorderRadius.vertical(bottom: AppRadius.card),
-      child: ColoredBox(
-        color: LedgerTokens.forestGreen,
-        child: Stack(
-          children: [
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(_margin, 12, _margin, 18),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(_margin, 10, 4, 14),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(color: LedgerTokens.paperWhite, borderRadius: AppRadius.controlAll),
+                child: const Icon(Icons.menu_book_rounded, size: 24, color: LedgerTokens.forestGreen),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(l.appShortTitle, style: theme.textTheme.headlineSmall?.copyWith(color: cream)),
-                              const SizedBox(height: 4),
-                              Text(
-                                f.fullDate(today),
-                                key: const ValueKey('home-date'),
-                                style: theme.textTheme.titleMedium?.copyWith(color: cream),
-                              ),
-                              if (f.secondaryDate(today).isNotEmpty)
-                                Text(
-                                  f.secondaryDate(today),
-                                  style: theme.textTheme.bodyMedium?.copyWith(color: cream.withValues(alpha: 0.85)),
-                                ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        _Inset(
-                          child: SizedBox.square(
-                            dimension: 48,
-                            child: IconButton(
-                              key: const ValueKey('open-settings'),
-                              tooltip: l.settingsTitle,
-                              color: cream,
-                              icon: const Icon(Icons.settings_outlined),
-                              onPressed: () => context.push<void>('/settings'),
-                            ),
-                          ),
-                        ),
-                      ],
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(l.appShortTitle, style: theme.textTheme.titleLarge?.copyWith(color: cream)),
                     ),
-                    alerts,
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        [f.weekdayDateYear(today), if (secondary.isNotEmpty) secondary].join('  ·  '),
+                        key: const ValueKey('home-date'),
+                        style: theme.textTheme.bodySmall?.copyWith(color: cream),
+                      ),
+                    ),
                   ],
                 ),
               ),
-            ),
-          ],
+              IconButton(
+                key: const ValueKey('open-settings'),
+                tooltip: l.settingsTitle,
+                color: cream,
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: () => context.push<void>('/settings'),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -313,7 +300,7 @@ class _MoneyCard extends ConsumerWidget {
                   Expanded(
                     child: _MoneyTile(
                       key: const ValueKey('home-confirmed-incoming'),
-                      wash: AppColors.inWash,
+                      fill: AppColors.inWash,
                       label: l.moneyCameIn,
                       paisa: incoming,
                       direction: MoneyDirection.incoming,
@@ -324,7 +311,7 @@ class _MoneyCard extends ConsumerWidget {
                   Expanded(
                     child: _MoneyTile(
                       key: const ValueKey('today-total'),
-                      wash: AppColors.outWash,
+                      fill: AppColors.outWash,
                       label: l.moneyWentOut,
                       paisa: outgoing,
                       direction: MoneyDirection.outgoing,
@@ -352,18 +339,18 @@ class _MoneyCard extends ConsumerWidget {
   }
 }
 
-/// Money in or out as a small tinted tile. Tapping opens the entries.
+/// Money in or out as a light green or red tile. Tapping opens the entries.
 class _MoneyTile extends StatelessWidget {
   const _MoneyTile({
     super.key,
-    required this.wash,
+    required this.fill,
     required this.label,
     required this.paisa,
     required this.direction,
     required this.onTap,
   });
 
-  final Color wash;
+  final Color fill;
   final String label;
   final int paisa;
   final MoneyDirection direction;
@@ -371,7 +358,7 @@ class _MoneyTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: wash,
+    color: fill,
     borderRadius: AppRadius.controlAll,
     child: InkWell(
       borderRadius: AppRadius.controlAll,
@@ -683,8 +670,8 @@ class _AttentionRow extends ConsumerWidget {
             icon: Icons.event_available_rounded,
             label: f.digits(l.attentionChequesDue(due)),
             semantics: f.digits(l.chequesReachedDate(due)),
-            tone: LedgerTokens.paperWhite,
-            iconColor: LedgerTokens.forestGreen,
+            tone: LedgerTokens.actionGold,
+            iconColor: LedgerTokens.ledgerInk,
             onTap: () => context.go('/sales'),
           ),
         );
@@ -692,37 +679,18 @@ class _AttentionRow extends ConsumerWidget {
     }
 
     if (chips.isEmpty) return const SizedBox.shrink();
-    // One bar: a single alert keeps its own width; two share the
-    // bar in halves, split by a hairline.
     return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: chips.length == 1
-          ? Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: _Inset(child: chips.single),
-            )
-          : _Inset(
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < chips.length; i++) ...[
-                      if (i > 0)
-                        Container(
-                          width: 1,
-                          margin: const EdgeInsets.symmetric(vertical: 10),
-                          color: LedgerTokens.forestGreen,
-                        ),
-                      Expanded(child: chips[i]),
-                    ],
-                  ],
-                ),
-              ),
-            ),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          for (var i = 0; i < chips.length; i++) ...[if (i > 0) const SizedBox(width: 10), Expanded(child: chips[i])],
+        ],
+      ),
     );
   }
 }
 
+/// One alert as a small white card; only its icon is coloured.
 class _AttentionChip extends StatelessWidget {
   const _AttentionChip({
     super.key,
@@ -749,35 +717,42 @@ class _AttentionChip extends StatelessWidget {
       label: semantics,
       button: true,
       excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 7, 10, 7),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
-                  child: Icon(icon, size: 17, color: iconColor),
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      label,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.labelLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+      child: DecoratedBox(
+        decoration: softSurface(context),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: AppRadius.cardAll,
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+                      child: Icon(icon, size: 17, color: iconColor),
                     ),
-                  ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          label,
+                          style: Theme.of(
+                            context,
+                          ).textTheme.labelLarge?.copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
