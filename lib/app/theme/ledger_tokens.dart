@@ -73,10 +73,14 @@ abstract final class AppRadius {
   /// Cards, sheets, dialogs and the green header.
   static const card = Radius.circular(20);
 
+  /// A record on a card of its own, such as one payment.
+  static const record = Radius.circular(28);
+
   /// Chips, filter pills, the Add button and progress bars.
   static const pill = Radius.circular(999);
 
   static const controlAll = BorderRadius.all(control);
   static const cardAll = BorderRadius.all(card);
+  static const recordAll = BorderRadius.all(record);
   static const pillAll = BorderRadius.all(pill);
 }

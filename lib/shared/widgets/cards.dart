@@ -549,14 +549,18 @@ class DateGroupHeader extends StatelessWidget {
 /// Convenience: the first/last Person row from a [Person].
 String personSubtitle(Person p, AppLocalizations l) => [p.category.label(l), if (p.phone != null) p.phone!].join(' · ');
 
-/// Puts each run of rows between [DateGroupHeader]s on one [LedgerGroup],
-/// so a day reads as one block of statement lines.
+/// Puts each run of payments between [DateGroupHeader]s in a [LedgerGroup],
+/// each on its own card.
 List<Widget> groupLedgerRows(List<Widget> items, {EdgeInsetsGeometry? margin}) {
   final out = <Widget>[];
   var run = <Widget>[];
   void flush() {
     if (run.isEmpty) return;
-    out.add(margin == null ? LedgerGroup(children: run) : LedgerGroup(margin: margin, children: run));
+    out.add(
+      margin == null
+          ? LedgerGroup(separate: true, children: run)
+          : LedgerGroup(separate: true, margin: margin, children: run),
+    );
     run = <Widget>[];
   }
 
@@ -596,7 +600,7 @@ List<DayGroup<T>> groupByDay<T>(Iterable<T> rows, DateTime Function(T row) dateO
 }
 
 /// A scrolling list of days: [leading] widgets, then for each day its
-/// header and a card of its rows. Only the days on screen are built, so it
+/// header and its rows, on one card or [separate] ones. Only the days on screen are built, so it
 /// stays quick however many years of records there are.
 class DayGroupedList<T> extends StatelessWidget {
   const DayGroupedList({
@@ -605,6 +609,7 @@ class DayGroupedList<T> extends StatelessWidget {
     required this.header,
     required this.row,
     this.leading = const [],
+    this.separate = false,
     this.padding = const EdgeInsets.only(bottom: 100),
   });
 
@@ -612,6 +617,7 @@ class DayGroupedList<T> extends StatelessWidget {
   final Widget Function(DayGroup<T> group) header;
   final Widget Function(T row) row;
   final List<Widget> leading;
+  final bool separate;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -625,7 +631,7 @@ class DayGroupedList<T> extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           header(g),
-          LedgerGroup(children: [for (final r in g.rows) row(r)]),
+          LedgerGroup(separate: separate, children: [for (final r in g.rows) row(r)]),
         ],
       );
     },

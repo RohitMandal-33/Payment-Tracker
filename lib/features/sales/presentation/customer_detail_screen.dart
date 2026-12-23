@@ -217,6 +217,7 @@ class CustomerDetailScreen extends ConsumerWidget {
           else
             LedgerGroup(
               margin: const EdgeInsets.symmetric(vertical: 4),
+              separate: true,
               children: [
                 for (final p in payments)
                   IncomingPaymentTile(record: p, onTap: () => context.push<void>('/incoming/${p.payment.id}')),

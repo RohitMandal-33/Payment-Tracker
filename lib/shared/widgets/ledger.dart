@@ -148,11 +148,11 @@ class LedgerRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: DecoratedBox(
-        decoration: BoxDecoration(borderRadius: AppRadius.cardAll, boxShadow: style.sun ? null : softShadow),
+        decoration: BoxDecoration(borderRadius: AppRadius.recordAll, boxShadow: style.sun ? null : softShadow),
         child: Material(
           color: color,
           shape: RoundedRectangleBorder(
-            borderRadius: AppRadius.cardAll,
+            borderRadius: AppRadius.recordAll,
             side: style.sun ? BorderSide(color: style.rule) : BorderSide.none,
           ),
           clipBehavior: Clip.antiAlias,
@@ -332,14 +332,29 @@ class SliverLedgerGroup extends StatelessWidget {
 /// Ledger rows on one rounded white card, divided by hairlines, the way a
 /// statement lists its lines: easy to scan, with room between taps.
 class LedgerGroup extends StatelessWidget {
-  const LedgerGroup({super.key, required this.children, this.margin = const EdgeInsets.fromLTRB(16, 4, 16, 6)});
+  const LedgerGroup({
+    super.key,
+    required this.children,
+    this.margin = const EdgeInsets.fromLTRB(16, 4, 16, 6),
+    this.separate = false,
+  });
 
   final List<Widget> children;
   final EdgeInsetsGeometry margin;
 
+  /// Gives each row its own rounded card with a gap between, instead of one
+  /// shared card. Used for payments and expenses.
+  final bool separate;
+
   @override
   Widget build(BuildContext context) {
     if (children.isEmpty) return const SizedBox.shrink();
+    if (separate) {
+      return Padding(
+        padding: margin,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+      );
+    }
     final style = LedgerStyle.of(context);
     const r = AppRadius.cardAll;
     return Padding(
