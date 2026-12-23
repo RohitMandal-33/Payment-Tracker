@@ -121,7 +121,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                             padding: const EdgeInsets.symmetric(horizontal: _margin),
                             child: LedgerGroup(
                               margin: EdgeInsets.zero,
-                              tint: LedgerTokens.moneyOutTint,
                               children: [
                                 for (final r in rows)
                                   PaymentCard(
@@ -149,7 +148,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                       padding: const EdgeInsets.symmetric(horizontal: _margin),
                       child: LedgerGroup(
                         margin: EdgeInsets.zero,
-                        tint: LedgerTokens.moneyOutTint,
                         children: [
                           for (final r in recentExpenses.value!)
                             ExpenseCard(
@@ -186,12 +184,15 @@ class _HomeHeader extends StatelessWidget {
     const cream = LedgerTokens.ledgerCream;
     final secondary = f.secondaryDate(today);
     return Material(
+      key: const ValueKey('home-bar'),
       color: LedgerTokens.forestGreen,
       borderRadius: const BorderRadius.vertical(bottom: AppRadius.card),
       child: SafeArea(
         bottom: false,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(_margin, 10, 4, 14),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: AppBarSize.height),
+          alignment: Alignment.center,
+          padding: const EdgeInsetsDirectional.only(start: _margin, end: 4),
           child: Row(
             children: [
               Container(

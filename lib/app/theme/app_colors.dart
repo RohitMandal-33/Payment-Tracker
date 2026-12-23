@@ -31,6 +31,7 @@ class AppColors {
   static const inMarker = LedgerTokens.moneyIn;
   static const inInk = LedgerTokens.moneyIn;
   static const inWash = LedgerTokens.greenWash;
+  static const inTint = LedgerTokens.moneyInTint;
 
   /// Value that is not money yet: sales value, pending cheques.
   static const valueMarker = LedgerTokens.harvestGold;
@@ -41,6 +42,7 @@ class AppColors {
   static const outMarker = LedgerTokens.moneyOut;
   static const outInk = LedgerTokens.moneyOutInk;
   static const outWash = LedgerTokens.moneyOutWash;
+  static const outTint = LedgerTokens.moneyOutTint;
 
   /// Neutral, cancelled or voided.
   static const neutralWash = LedgerTokens.neutralWash;

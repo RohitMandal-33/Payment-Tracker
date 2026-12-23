@@ -649,4 +649,26 @@ void main() {
     expect(find.text('−\u00a0Rs.\u00a00'), findsNothing);
     expect(find.text('+\u00a0Rs.\u00a010,000'), findsNWidgets(3));
   });
+
+  testWidgets('the top bar is the same height on every page', (tester) async {
+    await pumpApp(tester);
+    final height = tester.getSize(find.byKey(const ValueKey('home-bar'))).height;
+    final router = ProviderScope.containerOf(tester.element(find.byType(_Harness))).read(routerProvider);
+    for (final page in ['/sales', '/people', '/history', '/reports', '/settings', '/expense/new', '/people/$ramId']) {
+      router.go(page);
+      await settle(tester);
+      expect(tester.getSize(find.byType(AppBar).last).height, height, reason: page);
+    }
+  });
+
+  testWidgets('the report tabs change the period', (tester) async {
+    await pumpApp(tester);
+    ProviderScope.containerOf(tester.element(find.byType(_Harness))).read(routerProvider).go('/reports');
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('report-month')));
+    await settle(tester);
+    final now = BsDate.fromAd(DateTime.now());
+    expect(find.textContaining('${now.year}'), findsWidgets);
+    expect(find.textContaining('${now.day} '), findsNothing);
+  });
 }

@@ -30,6 +30,7 @@ class SalesHubScreen extends ConsumerWidget {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
+          toolbarHeight: AppBarSize.titleRow,
           title: Text(l.salesTitle),
           actions: [
             IconButton(

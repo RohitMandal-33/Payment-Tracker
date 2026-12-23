@@ -151,7 +151,7 @@ class AppTheme {
         scrolledUnderElevation: 0,
         elevation: 0,
         centerTitle: false,
-        toolbarHeight: 64,
+        toolbarHeight: AppBarSize.height,
         titleSpacing: 16,
         titleTextStyle: textTheme.titleLarge?.copyWith(color: cream),
         iconTheme: const IconThemeData(color: cream),

@@ -276,6 +276,7 @@ class IncomingPaymentTile extends StatelessWidget {
       PaymentState.voided => MoneyDirection.neutral,
     };
     return LedgerRow(
+      tint: direction == MoneyDirection.incoming ? AppColors.inTint : null,
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,7 +286,7 @@ class IncomingPaymentTile extends StatelessWidget {
           else
             CircleAvatar(
               radius: 20,
-              backgroundColor: AppColors.softCream,
+              backgroundColor: direction == MoneyDirection.incoming ? Colors.white : AppColors.softCream,
               child: Icon(methodIcon(p.method), color: AppColors.text, size: 22),
             ),
           const SizedBox(width: 12),

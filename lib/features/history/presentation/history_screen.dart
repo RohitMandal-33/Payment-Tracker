@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme/ledger_tokens.dart';
 import '../../../core/utils/ref_code.dart';
 import '../../../app/localization/l10n.dart';
 import '../../../app/providers.dart';
@@ -75,6 +76,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> with SingleTicker
     };
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: AppBarSize.titleRow,
         title: Text(l.historyTitle),
         bottom: TabBar(
           controller: _tabs,

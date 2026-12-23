@@ -278,6 +278,9 @@ void main() {
     await shot(tester, '$tag-02-home-full');
     await go(tester, c, '/sales');
     await shot(tester, '$tag-03-sales');
+    await tester.tap(find.byKey(const ValueKey('tab-customers')));
+    await settle(tester);
+    await shot(tester, '$tag-03b-customers');
     await tester.tap(find.byKey(const ValueKey('tab-cheques')));
     await settle(tester);
     await shot(tester, '$tag-04-cheques');

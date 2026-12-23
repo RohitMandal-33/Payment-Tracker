@@ -319,6 +319,7 @@ class SaleCard extends StatelessWidget {
     final m = sale.money;
     final paidUp = m.outstanding <= 0;
     return LedgerRow(
+      tint: paidUp ? AppColors.inTint : AppColors.outTint,
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -385,7 +386,14 @@ class CustomerCard extends StatelessWidget {
     final theme = Theme.of(context);
     final c = summary.customer;
     final owes = summary.outstanding > 0;
+    final tint = owes
+        ? AppColors.outTint
+        // Settled or in advance; a customer with no dealings yet stays white.
+        : !c.isArchived && (summary.saleCount > 0 || summary.credit > 0)
+        ? AppColors.inTint
+        : null;
     return LedgerRow(
+      tint: tint,
       onTap: onTap,
       child: Row(
         children: [
@@ -450,6 +458,11 @@ class ChequeCard extends StatelessWidget {
     final today = DateTime.now();
     final due = waiting && !c.chequeDate.isAfter(DateTime(today.year, today.month, today.day, 23, 59, 59));
     return LedgerRow(
+      tint: switch (c.status) {
+        ChequeStatus.cleared => AppColors.inTint,
+        ChequeStatus.bounced => AppColors.outTint,
+        _ => null,
+      },
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

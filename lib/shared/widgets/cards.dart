@@ -104,6 +104,7 @@ class PaymentCard extends StatelessWidget {
     final p = row.payment;
     final when = showDate ? f.dateTime(p.paymentDate) : f.time(p.paymentDate);
     return LedgerRow(
+      tint: AppColors.outTint,
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,13 +203,14 @@ class ExpenseCard extends StatelessWidget {
     final theme = Theme.of(context);
     final e = row.expense;
     return LedgerRow(
+      tint: AppColors.outTint,
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CircleAvatar(
             radius: 20,
-            backgroundColor: LedgerGroup.isTinted(context) ? Colors.white : AppColors.softCream,
+            backgroundColor: Colors.white,
             child: Icon(expenseIcon(row.category.iconKey), color: AppColors.text, size: 22),
           ),
           const SizedBox(width: 12),
@@ -264,6 +266,7 @@ class PersonCard extends StatelessWidget {
     final theme = Theme.of(context);
     final person = stats.person;
     return LedgerRow(
+      tint: stats.paymentCount == 0 ? null : AppColors.outTint,
       onTap: onTap,
       padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
       child: Row(

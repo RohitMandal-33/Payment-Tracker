@@ -1,4 +1,4 @@
-import 'package:flutter/painting.dart';
+import 'package:flutter/material.dart';
 
 /// Colour tokens: a light grey page, white cards, mint, teal and deep teal,
 /// gold for "Add", green for money in and red for money out or overdue.
@@ -51,9 +51,18 @@ abstract final class LedgerTokens {
   static const greenWash = Color(0xFFD9F1E3);
   static const moneyOutWash = Color(0xFFF9DEDC);
 
-  /// A lighter red, for whole lists of money out.
+  /// Lighter still, for whole rows in a list: money out or owed, and money
+  /// received.
   static const moneyOutTint = Color(0xFFFDEFEE);
+  static const moneyInTint = Color(0xFFEBF7F0);
   static const neutralWash = Color(0xFFE1E3E2);
+}
+
+/// The green top bar is the same height on every page. With tabs, the title
+/// row and the tab row share it; without, the title sits in the middle.
+abstract final class AppBarSize {
+  static const height = 112.0;
+  static const titleRow = height - kTextTabBarHeight;
 }
 
 /// The app's three corner styles.

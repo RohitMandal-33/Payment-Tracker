@@ -32,9 +32,16 @@ class ReportsScreen extends ConsumerStatefulWidget {
   ConsumerState<ReportsScreen> createState() => _ReportsScreenState();
 }
 
-class _ReportsScreenState extends ConsumerState<ReportsScreen> {
+class _ReportsScreenState extends ConsumerState<ReportsScreen> with SingleTickerProviderStateMixin {
+  late final _tabs = TabController(length: ReportPeriod.values.length, vsync: this);
   ReportPeriod _period = ReportPeriod.day;
   late DateTime _anchor = dateOnly(widget.initialDay ?? DateTime.now());
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(ReportsScreen old) {
@@ -45,6 +52,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         _period = ReportPeriod.day;
         _anchor = dateOnly(d);
       });
+      _tabs.index = ReportPeriod.day.index;
     }
   }
 
@@ -83,6 +91,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: AppBarSize.titleRow,
         title: Text(l.reportsTitle),
         actions: [
           ExportMenuButton(
@@ -95,24 +104,28 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             },
           ),
         ],
+        bottom: TabBar(
+          controller: _tabs,
+          onTap: (i) => setState(() => _period = ReportPeriod.values[i]),
+          tabs: [
+            for (final p in ReportPeriod.values)
+              Tab(
+                key: ValueKey('report-${p.name}'),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(switch (p) {
+                    ReportPeriod.day => l.periodDay,
+                    ReportPeriod.week => l.periodWeek,
+                    ReportPeriod.month => l.periodMonth,
+                  }),
+                ),
+              ),
+          ],
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
-          SegmentedButton<ReportPeriod>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(value: ReportPeriod.day, label: Text(l.periodDay)),
-              ButtonSegment(value: ReportPeriod.week, label: Text(l.periodWeek)),
-              ButtonSegment(value: ReportPeriod.month, label: Text(l.periodMonth)),
-            ],
-            selected: {_period},
-            onSelectionChanged: (s) => setState(() {
-              _period = s.first;
-              if (_period != ReportPeriod.day && widget.initialDay == null) _anchor = dateOnly(_anchor);
-            }),
-          ),
-          const SizedBox(height: 12),
           Row(
             children: [
               IconButton.filledTonal(

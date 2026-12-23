@@ -126,11 +126,15 @@ class AmountText extends StatelessWidget {
 /// One tappable row: on its own a small white card; inside a [LedgerGroup] a
 /// flat line, with the group drawing the card and the dividers.
 class LedgerRow extends StatelessWidget {
-  const LedgerRow({super.key, required this.child, this.onTap, this.padding = const EdgeInsets.all(14)});
+  const LedgerRow({super.key, required this.child, this.onTap, this.padding = const EdgeInsets.all(14), this.tint});
 
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
+
+  /// Light red for money out or owed, light green for money received. Null
+  /// is white: nothing has moved yet.
+  final Color? tint;
 
   @override
   Widget build(BuildContext context) {
@@ -139,14 +143,14 @@ class LedgerRow extends StatelessWidget {
       onTap: onTap,
       child: Padding(padding: padding, child: child),
     );
-    final group = _InGroup.of(context);
-    if (group != null) return Material(color: group.tint ?? style.surface, child: line);
+    final color = tint ?? style.surface;
+    if (_InGroup.of(context)) return Material(color: color, child: line);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: DecoratedBox(
         decoration: BoxDecoration(borderRadius: AppRadius.cardAll, boxShadow: style.sun ? null : softShadow),
         child: Material(
-          color: style.surface,
+          color: color,
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.cardAll,
             side: style.sun ? BorderSide(color: style.rule) : BorderSide.none,
@@ -271,14 +275,12 @@ class AmountInWords extends StatelessWidget {
 
 /// Marks rows drawn inside a [LedgerGroup].
 class _InGroup extends InheritedWidget {
-  const _InGroup({required this.tint, required super.child});
+  const _InGroup({required super.child});
 
-  final Color? tint;
-
-  static _InGroup? of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_InGroup>();
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_InGroup>() != null;
 
   @override
-  bool updateShouldNotify(_InGroup oldWidget) => oldWidget.tint != tint;
+  bool updateShouldNotify(_InGroup oldWidget) => false;
 }
 
 /// [LedgerGroup] for long lists, inside a [CustomScrollView]: the same
@@ -308,7 +310,7 @@ class SliverLedgerGroup extends StatelessWidget {
           itemCount: itemCount,
           separatorBuilder: (_, _) => Divider(height: 1, thickness: 1, color: style.rule),
           itemBuilder: (context, i) {
-            final row = _InGroup(tint: null, child: itemBuilder(context, i));
+            final row = _InGroup(child: itemBuilder(context, i));
             final first = i == 0;
             final last = i == itemCount - 1;
             if (!first && !last) return row;
@@ -330,21 +332,10 @@ class SliverLedgerGroup extends StatelessWidget {
 /// Ledger rows on one rounded white card, divided by hairlines, the way a
 /// statement lists its lines: easy to scan, with room between taps.
 class LedgerGroup extends StatelessWidget {
-  const LedgerGroup({
-    super.key,
-    required this.children,
-    this.margin = const EdgeInsets.fromLTRB(16, 4, 16, 6),
-    this.tint,
-  });
+  const LedgerGroup({super.key, required this.children, this.margin = const EdgeInsets.fromLTRB(16, 4, 16, 6)});
 
   final List<Widget> children;
   final EdgeInsetsGeometry margin;
-
-  /// A light colour for the rows instead of white.
-  final Color? tint;
-
-  /// Whether [context] is inside a tinted group.
-  static bool isTinted(BuildContext context) => _InGroup.of(context)?.tint != null;
 
   @override
   Widget build(BuildContext context) {
@@ -358,12 +349,11 @@ class LedgerGroup extends StatelessWidget {
         child: ClipRRect(
           borderRadius: r,
           child: _InGroup(
-            tint: tint,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0) Divider(height: 1, thickness: 1, color: tint == null ? style.rule : AppColors.outWash),
+                  if (i > 0) Divider(height: 1, thickness: 1, color: style.rule),
                   children[i],
                 ],
               ],
